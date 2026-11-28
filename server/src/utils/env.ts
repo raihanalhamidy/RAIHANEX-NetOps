@@ -1,0 +1,20 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const envSchema = z.object({
+  PORT: z.coerce.number().int().positive().default(5000),
+  DATABASE_URL: z.string().min(1, 'DATABASE_URL wajib diisi di .env'),
+  GOOGLE_GENERATIVE_AI_API_KEY: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().min(1).optional().default('gemini-2.5-flash'),
+  NETWORK_MODE: z.enum(['SIMULATION', 'LIVE']).default('SIMULATION'),
+  CLIENT_URL: z.string().default('http://localhost:5173'),
+});
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  console.error('Konfigurasi environment tidak valid:', parsed.error.flatten().fieldErrors);
+  process.exit(1);
+}
+
+export const env = parsed.data;

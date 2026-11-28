@@ -1,0 +1,168 @@
+import {
+  pgTable,
+  uuid,
+  text,
+  integer,
+  numeric,
+  timestamp,
+  jsonb,
+  index,
+} from 'drizzle-orm/pg-core';
+
+// 1. Tabel packages
+export const packages = pgTable('packages', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  name: text('name').notNull().unique(),
+  speedMbps: integer('speed_mbps').notNull(),
+  price: integer('price').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+// 2. Tabel customers
+export const customers = pgTable(
+  'customers',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    fullName: text('full_name').notNull(),
+    phone: text('phone').notNull(),
+    address: text('address').notNull(),
+    packageId: uuid('package_id')
+      .notNull()
+      .references(() => packages.id, { onDelete: 'restrict' }),
+    pppoeUsername: text('pppoe_username').notNull().unique(),
+    ontSn: text('ont_sn').notNull().unique(),
+    billingStatus: text('billing_status').notNull().default('paid'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_customers_package_id').on(table.packageId),
+    index('idx_customers_billing_status').on(table.billingStatus),
+  ]
+);
+
+// 3. Tabel network_states
+export const networkStates = pgTable(
+  'network_states',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .unique()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    pppoeStatus: text('pppoe_status').notNull().default('online'),
+    opticalStatus: text('optical_status').notNull().default('online'),
+    rxPowerDbm: numeric('rx_power_dbm', { precision: 5, scale: 2 }),
+    ontRamUsagePct: integer('ont_ram_usage_pct').notNull().default(35),
+    currentTrafficMbps: numeric('current_traffic_mbps', { precision: 6, scale: 2 })
+      .notNull()
+      .default('0'),
+    uptimeSeconds: integer('uptime_seconds').notNull().default(0),
+    scenarioTag: text('scenario_tag').notNull().default('normal'),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_network_states_scenario_tag').on(table.scenarioTag),
+    index('idx_network_states_optical_status').on(table.opticalStatus),
+    index('idx_network_states_pppoe_status').on(table.pppoeStatus),
+  ]
+);
+
+// 4. Tabel chat_sessions
+export const chatSessions = pgTable(
+  'chat_sessions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    title: text('title').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('idx_chat_sessions_updated_at').on(table.updatedAt)]
+);
+
+// 5. Tabel chat_messages
+export const chatMessages = pgTable(
+  'chat_messages',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    sessionId: uuid('session_id')
+      .notNull()
+      .references(() => chatSessions.id, { onDelete: 'cascade' }),
+    role: text('role').notNull(),
+    content: text('content').notNull().default(''),
+    toolInvocations: jsonb('tool_invocations').$type<unknown[] | null>(),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('idx_chat_messages_session_created').on(table.sessionId, table.createdAt)]
+);
+
+// 6. Tabel ai_action_requests
+export const aiActionRequests = pgTable(
+  'ai_action_requests',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    sessionId: uuid('session_id').references(() => chatSessions.id, { onDelete: 'set null' }),
+    actionType: text('action_type').notNull(),
+    reason: text('reason').notNull(),
+    payload: jsonb('payload').$type<Record<string, unknown>>().notNull().default({}),
+    status: text('status').notNull().default('pending'),
+    decidedAt: timestamp('decided_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_ai_action_requests_status_created').on(table.status, table.createdAt),
+    index('idx_ai_action_requests_customer_id').on(table.customerId),
+  ]
+);
+
+// 7. Tabel tickets
+export const tickets = pgTable(
+  'tickets',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    title: text('title').notNull(),
+    description: text('description').notNull(),
+    priority: text('priority').notNull().default('medium'),
+    status: text('status').notNull().default('open'),
+    createdBy: text('created_by').notNull().default('admin'),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_tickets_status_priority').on(table.status, table.priority),
+    index('idx_tickets_customer_id').on(table.customerId),
+  ]
+);
+
+// 8. Tabel ai_audit_logs
+export const aiAuditLogs = pgTable(
+  'ai_audit_logs',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    customerId: uuid('customer_id').references(() => customers.id, { onDelete: 'set null' }),
+    sessionId: uuid('session_id').references(() => chatSessions.id, { onDelete: 'set null' }),
+    eventType: text('event_type').notNull(),
+    summary: text('summary').notNull(),
+    details: jsonb('details').$type<Record<string, unknown>>().notNull().default({}),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_ai_audit_logs_created_at').on(table.createdAt),
+    index('idx_ai_audit_logs_customer_id').on(table.customerId),
+    index('idx_ai_audit_logs_event_type').on(table.eventType),
+  ]
+);
+
+export type PackageRow = typeof packages.$inferSelect;
+export type CustomerRow = typeof customers.$inferSelect;
+export type NetworkStateRow = typeof networkStates.$inferSelect;
+export type ChatSessionRow = typeof chatSessions.$inferSelect;
+export type ChatMessageRow = typeof chatMessages.$inferSelect;
+export type AiActionRequestRow = typeof aiActionRequests.$inferSelect;
+export type TicketRow = typeof tickets.$inferSelect;
+export type AiAuditLogRow = typeof aiAuditLogs.$inferSelect;

@@ -1,0 +1,50 @@
+export const BILLING_STATUSES = ['paid', 'unpaid', 'isolated'] as const;
+export type BillingStatus = (typeof BILLING_STATUSES)[number];
+
+export const PPPOE_STATUSES = ['online', 'offline', 'stuck'] as const;
+export type PppoeStatus = (typeof PPPOE_STATUSES)[number];
+
+export const OPTICAL_STATUSES = ['online', 'los', 'dying_gasp'] as const;
+export type OpticalStatus = (typeof OPTICAL_STATUSES)[number];
+
+export const SCENARIO_TAGS = [
+  'normal',
+  'isolated',
+  'pppoe_stuck',
+  'ont_hang',
+  'high_attenuation',
+  'los',
+  'dying_gasp',
+  'bandwidth_full',
+] as const;
+export type ScenarioTag = (typeof SCENARIO_TAGS)[number];
+
+export const ACTION_TYPES = [
+  'kick_pppoe',
+  'reboot_ont',
+  'open_isolation',
+  'boost_bandwidth',
+  'create_ticket',
+] as const;
+export type ActionType = (typeof ACTION_TYPES)[number];
+
+export const ACTION_STATUSES = ['pending', 'approved', 'rejected', 'executed'] as const;
+export type ActionStatus = (typeof ACTION_STATUSES)[number];
+
+export const TICKET_PRIORITIES = ['low', 'medium', 'high', 'critical'] as const;
+export type TicketPriority = (typeof TICKET_PRIORITIES)[number];
+
+export const TICKET_STATUSES = ['open', 'in_progress', 'resolved'] as const;
+export type TicketStatus = (typeof TICKET_STATUSES)[number];
+
+export const AUDIT_EVENT_TYPES = [
+  'tool_call',
+  'diagnosis',
+  'action_approved',
+  'action_rejected',
+  'action_executed',
+] as const;
+export type AuditEventType = (typeof AUDIT_EVENT_TYPES)[number];
+
+export const CHAT_ROLES = ['user', 'assistant', 'tool'] as const;
+export type ChatRole = (typeof CHAT_ROLES)[number];
