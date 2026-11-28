@@ -127,13 +127,52 @@ export interface ActionRequestItem {
     fullName: string;
     pppoeUsername: string;
     ontSn: string;
-    billingStatus: BillingStatus;
+    billingStatus?: BillingStatus;
+  };
+  package?: {
+    id: string;
+    name: string;
+    speedMbps: number;
+  };
+}
+
+export interface TicketItem {
+  id: string;
+  customerId: string;
+  title: string;
+  description: string;
+  priority: TicketPriority;
+  status: TicketStatus;
+  createdBy: 'ai' | 'admin';
+  createdAt: string;
+  updatedAt: string;
+  customer: {
+    id: string;
+    fullName: string;
+    phone: string;
+    address: string;
+    pppoeUsername: string;
+    ontSn: string;
   };
   package: {
     id: string;
     name: string;
     speedMbps: number;
   };
+}
+
+export interface CreateTicketPayload {
+  customerId: string;
+  title: string;
+  description: string;
+  priority: TicketPriority;
+}
+
+export interface UpdateTicketPayload {
+  title?: string;
+  description?: string;
+  priority?: TicketPriority;
+  status?: TicketStatus;
 }
 
 export interface AuditLogItem {
@@ -150,6 +189,35 @@ export interface AuditLogItem {
     fullName: string;
     pppoeUsername: string;
   } | null;
+}
+
+export interface ChatSessionItem {
+  id: string;
+  title: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ToolInvocationItem {
+  toolCallId: string;
+  toolName: string;
+  input?: unknown;
+  output?: unknown;
+}
+
+export interface ChatMessageItem {
+  id: string;
+  sessionId: string;
+  role: 'user' | 'assistant' | 'tool';
+  content: string;
+  toolInvocations: ToolInvocationItem[] | null;
+  createdAt: string;
+}
+
+export interface ChatSessionMessagesResponse {
+  session: ChatSessionItem;
+  messages: ChatMessageItem[];
+  actionRequests: ActionRequestItem[];
 }
 
 export interface DashboardSummary {

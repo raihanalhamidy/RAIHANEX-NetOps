@@ -2,17 +2,28 @@ import type {
   ActionRequestItem,
   ActionStatus,
   ApiResponse,
+  AuditEventType,
+  AuditLogItem,
   BillingStatus,
+  ChatSessionItem,
+  ChatSessionMessagesResponse,
   CreateCustomerPayload,
+  CreateTicketPayload,
   CustomerItem,
   DashboardSummary,
   DiagnosticAlert,
   HealthStatus,
   PackageItem,
   ScenarioTag,
+  TicketItem,
+  TicketPriority,
+  TicketStatus,
+  ToolInvocationItem,
+  UpdateTicketPayload,
 } from '../types/netops';
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ||
+const API_BASE_URL =
+  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ||
   'http://localhost:5000/api';
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -31,6 +42,15 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   return payload.data as T;
+}
+
+export interface StreamChatCallbacks {
+  sessionId?: string;
+  message: string;
+  onSessionId?: (sessionId: string) => void;
+  onTextDelta?: (delta: string) => void;
+  onToolUpdate?: (invocation: ToolInvocationItem) => void;
+  onStreamError?: (errorText: string) => void;
 }
 
 export const netopsApi = {
@@ -85,4 +105,161 @@ export const netopsApi = {
       method: 'POST',
       body: JSON.stringify(note ? { note } : {}),
     }),
+
+  getTickets: (params?: { status?: TicketStatus | ''; priority?: TicketPriority | '' }) => {
+    const query = new URLSearchParams();
+    if (params?.status) query.set('status', params.status);
+    if (params?.priority) query.set('priority', params.priority);
+    const qs = query.toString();
+    return request<TicketItem[]>(`/tickets${qs ? `?${qs}` : ''}`);
+  },
+
+  createTicket: (payload: CreateTicketPayload) =>
+    request<TicketItem>('/tickets', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  updateTicket: (ticketId: string, payload: UpdateTicketPayload) =>
+    request<TicketItem>(`/tickets/${ticketId}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+
+  getAuditLogs: (params?: { event_type?: AuditEventType | ''; limit?: number }) => {
+    const query = new URLSearchParams();
+    if (params?.event_type) query.set('event_type', params.event_type);
+    if (params?.limit) query.set('limit', String(params.limit));
+    const qs = query.toString();
+    return request<AuditLogItem[]>(`/audit-logs${qs ? `?${qs}` : ''}`);
+  },
+
+  getChatSessions: () => request<ChatSessionItem[]>('/chat/sessions'),
+
+  createChatSession: (title?: string) =>
+    request<ChatSessionItem>('/chat/sessions', {
+      method: 'POST',
+      body: JSON.stringify(title ? { title } : {}),
+    }),
+
+  getChatSessionMessages: (sessionId: string) =>
+    request<ChatSessionMessagesResponse>(`/chat/sessions/${sessionId}/messages`),
+
+  deleteChatSession: (sessionId: string) =>
+    request<ChatSessionItem>(`/chat/sessions/${sessionId}`, {
+      method: 'DELETE',
+    }),
+
+  streamChat: async ({
+    sessionId,
+    message,
+    onSessionId,
+    onTextDelta,
+    onToolUpdate,
+    onStreamError,
+  }: StreamChatCallbacks): Promise<string | undefined> => {
+    const response = await fetch(`${API_BASE_URL}/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        ...(sessionId ? { sessionId } : {}),
+        message,
+        stream: true,
+      }),
+    });
+
+    const resolvedSessionId = response.headers.get('X-Session-Id') ?? sessionId;
+    if (resolvedSessionId) {
+      onSessionId?.(resolvedSessionId);
+    }
+
+    if (!response.ok) {
+      const errPayload = (await response.json().catch(() => null)) as ApiResponse<unknown> | null;
+      throw new Error(errPayload?.error ?? `Gagal menghubungi AI Copilot (${response.status})`);
+    }
+
+    if (!response.body) {
+      throw new Error('Response stream tidak tersedia.');
+    }
+
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    const toolMap = new Map<string, ToolInvocationItem>();
+    let buffer = '';
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop() ?? '';
+
+      for (const rawLine of lines) {
+        const line = rawLine.trim();
+        if (!line.startsWith('data:')) continue;
+        const dataStr = line.slice(5).trim();
+        if (!dataStr || dataStr === '[DONE]') continue;
+
+        try {
+          const chunk = JSON.parse(dataStr) as {
+            type?: string;
+            delta?: string;
+            toolCallId?: string;
+            toolName?: string;
+            input?: unknown;
+            output?: unknown;
+            errorText?: string;
+          };
+
+          if (chunk.type === 'text-delta' && typeof chunk.delta === 'string') {
+            onTextDelta?.(chunk.delta);
+          } else if (
+            chunk.type === 'tool-input-start' &&
+            chunk.toolCallId &&
+            chunk.toolName
+          ) {
+            const entry: ToolInvocationItem = {
+              toolCallId: chunk.toolCallId,
+              toolName: chunk.toolName,
+            };
+            toolMap.set(chunk.toolCallId, entry);
+            onToolUpdate?.(entry);
+          } else if (
+            chunk.type === 'tool-input-available' &&
+            chunk.toolCallId &&
+            chunk.toolName
+          ) {
+            const existing = toolMap.get(chunk.toolCallId);
+            const entry: ToolInvocationItem = {
+              toolCallId: chunk.toolCallId,
+              toolName: chunk.toolName,
+              input: chunk.input,
+              output: existing?.output,
+            };
+            toolMap.set(chunk.toolCallId, entry);
+            onToolUpdate?.(entry);
+          } else if (chunk.type === 'tool-output-available' && chunk.toolCallId) {
+            const existing = toolMap.get(chunk.toolCallId);
+            if (existing) {
+              const updated: ToolInvocationItem = {
+                ...existing,
+                output: chunk.output,
+              };
+              toolMap.set(chunk.toolCallId, updated);
+              onToolUpdate?.(updated);
+            }
+          } else if (chunk.type === 'error' && chunk.errorText) {
+            onStreamError?.(chunk.errorText);
+          }
+        } catch {
+          // Abaikan chunk SSE non-JSON yang terpotong
+        }
+      }
+    }
+
+    return resolvedSessionId;
+  },
 };
