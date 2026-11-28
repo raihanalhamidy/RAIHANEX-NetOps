@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Bot, Plus, Ticket as TicketIcon, UserCheck } from 'lucide-react';
+import { Bot, Eye, Plus, Ticket as TicketIcon, UserCheck } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
@@ -46,6 +46,7 @@ export function TicketsPage() {
   const [statusFilter, setStatusFilter] = useState<TicketStatus | ''>('');
   const [priorityFilter, setPriorityFilter] = useState<TicketPriority | ''>('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   const [formState, setFormState] = useState<CreateTicketPayload>(INITIAL_TICKET_FORM);
   const [formErrors, setFormErrors] = useState<Partial<Record<keyof CreateTicketPayload, string>>>(
     {}
@@ -135,6 +136,9 @@ export function TicketsPage() {
 
   const tickets = ticketsQuery.data ?? [];
   const customers = customersQuery.data ?? [];
+  const selectedTicket = selectedTicketId
+    ? (tickets.find((t) => t.id === selectedTicketId) ?? null)
+    : null;
 
   return (
     <div className="space-y-6">
@@ -146,7 +150,7 @@ export function TicketsPage() {
           </h1>
         </div>
 
-        <Button variant="primary" onClick={handleOpenCreateModal}>
+        <Button variant="primary" onClick={handleOpenCreateModal} className="whitespace-nowrap">
           <Plus className="h-4 w-4" aria-hidden="true" />
           Buat Tiket
         </Button>
@@ -209,20 +213,26 @@ export function TicketsPage() {
                 >
                   Tiket Gangguan
                 </th>
-                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
+                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5 whitespace-nowrap">
                   Pelanggan & SN ONT
                 </th>
-                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
+                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5 whitespace-nowrap">
                   Prioritas
                 </th>
-                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
+                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5 whitespace-nowrap">
                   Sumber
                 </th>
-                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
+                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5 whitespace-nowrap">
                   Status
                 </th>
-                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
+                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5 whitespace-nowrap">
                   Dibuat
+                </th>
+                <th
+                  scope="col"
+                  className="border-b border-slate-800 bg-slate-900 px-4 py-3.5 text-right whitespace-nowrap"
+                >
+                  Aksi
                 </th>
               </tr>
             </thead>
@@ -248,11 +258,14 @@ export function TicketsPage() {
                     <td className="px-4 py-3.5">
                       <Skeleton className="h-5 w-32" />
                     </td>
+                    <td className="px-4 py-3.5">
+                      <Skeleton className="h-8 w-20 ml-auto" />
+                    </td>
                   </tr>
                 ))
               ) : tickets.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-400">
+                  <td colSpan={7} className="px-4 py-12 text-center text-sm text-slate-400">
                     Tidak ada tiket gangguan yang sesuai filter.
                   </td>
                 </tr>
@@ -264,12 +277,21 @@ export function TicketsPage() {
                     updateStatusMutation.variables?.id === ticket.id;
 
                   return (
-                    <tr key={ticket.id} className="transition-colors hover:bg-slate-800/35">
+                    <tr
+                      key={ticket.id}
+                      className="group transition-colors hover:bg-slate-800/35"
+                    >
                       <th
                         scope="row"
                         className="sticky left-0 z-10 max-w-sm border-b border-slate-800/80 bg-slate-900 px-4 py-3.5 font-normal"
                       >
-                        <div className="font-semibold text-slate-100">{ticket.title}</div>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedTicketId(ticket.id)}
+                          className="text-left font-semibold text-slate-100 hover:text-sky-400 transition-colors focus-visible:outline-2 focus-visible:outline-sky-500 rounded"
+                        >
+                          {ticket.title}
+                        </button>
                         <p className="mt-1 line-clamp-2 text-xs text-slate-400">
                           {ticket.description}
                         </p>
@@ -279,16 +301,16 @@ export function TicketsPage() {
                         <div className="font-medium text-slate-100 whitespace-nowrap">
                           {ticket.customer.fullName}
                         </div>
-                        <div className="mt-0.5 font-mono text-xs tabular-nums text-slate-400">
+                        <div className="mt-0.5 font-mono text-xs tabular-nums text-slate-400 whitespace-nowrap">
                           {ticket.customer.ontSn}
                         </div>
                       </td>
 
-                      <td className="border-b border-slate-800/80 px-4 py-3.5">
+                      <td className="border-b border-slate-800/80 px-4 py-3.5 whitespace-nowrap">
                         <Badge variant={priorityMeta.variant}>{priorityMeta.label}</Badge>
                       </td>
 
-                      <td className="border-b border-slate-800/80 px-4 py-3.5">
+                      <td className="border-b border-slate-800/80 px-4 py-3.5 whitespace-nowrap">
                         {ticket.createdBy === 'ai' ? (
                           <Badge variant="sky">
                             <Bot className="h-3 w-3" aria-hidden="true" />
@@ -324,6 +346,18 @@ export function TicketsPage() {
                       <td className="border-b border-slate-800/80 px-4 py-3.5 font-mono text-xs tabular-nums text-slate-400 whitespace-nowrap">
                         {formatDateTime(ticket.createdAt)}
                       </td>
+
+                      <td className="border-b border-slate-800/80 px-4 py-3.5 text-right whitespace-nowrap">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setSelectedTicketId(ticket.id)}
+                          className="whitespace-nowrap"
+                        >
+                          <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                          Detail
+                        </Button>
+                      </td>
                     </tr>
                   );
                 })
@@ -332,6 +366,116 @@ export function TicketsPage() {
           </table>
         </div>
       </Card>
+
+      {/* Modal Detail Tiket */}
+      <Dialog
+        open={Boolean(selectedTicket)}
+        onClose={() => setSelectedTicketId(null)}
+        title="Detail Tiket Gangguan"
+        className="max-w-2xl"
+      >
+        {selectedTicket && (
+          <div className="space-y-5">
+            <div className="space-y-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant={PRIORITY_BADGES[selectedTicket.priority].variant}>
+                  Prioritas: {PRIORITY_BADGES[selectedTicket.priority].label}
+                </Badge>
+                {selectedTicket.createdBy === 'ai' ? (
+                  <Badge variant="sky">
+                    <Bot className="h-3 w-3" aria-hidden="true" />
+                    AI Copilot
+                  </Badge>
+                ) : (
+                  <Badge variant="slate">
+                    <UserCheck className="h-3 w-3" aria-hidden="true" />
+                    Admin
+                  </Badge>
+                )}
+              </div>
+
+              <h2 className="text-base font-bold text-slate-100">{selectedTicket.title}</h2>
+            </div>
+
+            <div className="rounded-lg border border-slate-800 bg-slate-950/90 p-4">
+              <div className="mb-1.5 text-xs font-medium uppercase tracking-wider text-slate-400">
+                Deskripsi Lengkap
+              </div>
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-200">
+                {selectedTicket.description}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 rounded-lg border border-slate-800 bg-slate-950/70 p-4 sm:grid-cols-2">
+              <div>
+                <div className="text-xs font-medium uppercase tracking-wider text-slate-400">
+                  Pelanggan
+                </div>
+                <div className="mt-1 font-semibold text-slate-100">
+                  {selectedTicket.customer.fullName}
+                </div>
+                <div className="mt-1 font-mono text-xs text-slate-300">
+                  {selectedTicket.customer.pppoeUsername}
+                </div>
+                <div className="mt-0.5 font-mono text-xs tabular-nums text-slate-400">
+                  SN ONT: {selectedTicket.customer.ontSn}
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <label
+                    htmlFor="detail-ticket-status"
+                    className="mb-1 block text-xs font-medium uppercase tracking-wider text-slate-400"
+                  >
+                    Status Tiket
+                  </label>
+                  <Select
+                    id="detail-ticket-status"
+                    value={selectedTicket.status}
+                    disabled={
+                      updateStatusMutation.isPending &&
+                      updateStatusMutation.variables?.id === selectedTicket.id
+                    }
+                    onChange={(e) =>
+                      updateStatusMutation.mutate({
+                        id: selectedTicket.id,
+                        status: e.target.value as TicketStatus,
+                      })
+                    }
+                    className="h-9 text-xs"
+                  >
+                    <option value="open">Open</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="resolved">Resolved</option>
+                  </Select>
+                </div>
+
+                <div className="space-y-1 text-xs text-slate-400">
+                  <div className="flex justify-between gap-2">
+                    <span>Dibuat:</span>
+                    <span className="font-mono tabular-nums text-slate-300">
+                      {formatDateTime(selectedTicket.createdAt)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between gap-2">
+                    <span>Diperbarui:</span>
+                    <span className="font-mono tabular-nums text-slate-300">
+                      {formatDateTime(selectedTicket.updatedAt)}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex justify-end border-t border-slate-800 pt-3">
+              <Button variant="secondary" size="sm" onClick={() => setSelectedTicketId(null)}>
+                Tutup
+              </Button>
+            </div>
+          </div>
+        )}
+      </Dialog>
 
       {/* Modal Buat Tiket */}
       <Dialog open={modalOpen} onClose={() => setModalOpen(false)} title="Buat Tiket Gangguan Baru">

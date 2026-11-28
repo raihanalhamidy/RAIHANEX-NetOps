@@ -11,9 +11,9 @@ import { netopsApi } from '@/lib/api';
 import type { AuditEventType, AuditLogItem } from '@/types/netops';
 
 const EVENT_BADGE_MAP: Record<AuditEventType, { label: string; variant: BadgeVariant }> = {
-  tool_call: { label: 'Tool Call', variant: 'sky' },
+  tool_call: { label: 'Tool Call', variant: 'violet' },
   diagnosis: { label: 'Diagnosis', variant: 'amber' },
-  action_approved: { label: 'Approved', variant: 'emerald' },
+  action_approved: { label: 'Approved', variant: 'sky' },
   action_rejected: { label: 'Rejected', variant: 'rose' },
   action_executed: { label: 'Executed', variant: 'emerald' },
 };
@@ -78,6 +78,7 @@ export function AuditLogsPage() {
             size="md"
             onClick={() => void logsQuery.refetch()}
             disabled={logsQuery.isFetching}
+            className="whitespace-nowrap"
           >
             <RefreshCw
               className={`h-4 w-4 ${logsQuery.isFetching ? 'animate-spin' : ''}`}
@@ -101,20 +102,23 @@ export function AuditLogsPage() {
               <tr>
                 <th
                   scope="col"
-                  className="sticky left-0 z-30 border-b border-slate-800 bg-slate-900 px-4 py-3.5"
+                  className="sticky left-0 z-30 border-b border-slate-800 bg-slate-900 px-4 py-3.5 whitespace-nowrap"
                 >
                   Timestamp
                 </th>
-                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
+                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5 whitespace-nowrap">
                   Event Type
                 </th>
-                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
+                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5 whitespace-nowrap">
                   Pelanggan
                 </th>
                 <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
                   Ringkasan
                 </th>
-                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5 text-right">
+                <th
+                  scope="col"
+                  className="border-b border-slate-800 bg-slate-900 px-4 py-3.5 text-right whitespace-nowrap"
+                >
                   Details
                 </th>
               </tr>
@@ -158,22 +162,24 @@ export function AuditLogsPage() {
                         {formatDateTime(log.createdAt)}
                       </th>
 
-                      <td className="border-b border-slate-800/80 px-4 py-3.5">
+                      <td className="border-b border-slate-800/80 px-4 py-3.5 whitespace-nowrap">
                         <Badge variant={meta.variant}>{meta.label}</Badge>
                       </td>
 
-                      <td className="border-b border-slate-800/80 px-4 py-3.5">
+                      <td className="border-b border-slate-800/80 px-4 py-3.5 whitespace-nowrap">
                         {log.customer ? (
                           <div>
                             <div className="font-medium text-slate-100 whitespace-nowrap">
                               {log.customer.fullName}
                             </div>
-                            <div className="font-mono text-xs text-slate-400">
+                            <div className="font-mono text-xs text-slate-400 whitespace-nowrap">
                               {log.customer.pppoeUsername}
                             </div>
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-500">— Sistem / Global —</span>
+                          <span className="text-xs text-slate-500 whitespace-nowrap">
+                            — Sistem / Global —
+                          </span>
                         )}
                       </td>
 
@@ -181,13 +187,14 @@ export function AuditLogsPage() {
                         {log.summary}
                       </td>
 
-                      <td className="border-b border-slate-800/80 px-4 py-3.5 text-right">
+                      <td className="border-b border-slate-800/80 px-4 py-3.5 text-right whitespace-nowrap">
                         <Button
                           size="sm"
                           variant="outline"
                           onClick={() => setSelectedLog(log)}
+                          className="whitespace-nowrap"
                         >
-                          <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          <Code2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           Detail JSON
                         </Button>
                       </td>

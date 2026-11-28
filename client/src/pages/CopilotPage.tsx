@@ -2,9 +2,10 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Bot,
   Check,
+  ChevronDown,
   ChevronRight,
+  History,
   Loader2,
-  MessageSquare,
   Plus,
   Send,
   ShieldAlert,
@@ -20,6 +21,7 @@ import { toast } from 'sonner';
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { netopsApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -48,7 +50,7 @@ const ACTION_BADGE_VARIANT: Record<ActionType, BadgeVariant> = {
 
 const STATUS_BADGE_VARIANT: Record<ActionStatus, BadgeVariant> = {
   pending: 'amber',
-  approved: 'emerald',
+  approved: 'sky',
   executed: 'emerald',
   rejected: 'rose',
 };
@@ -76,7 +78,7 @@ function ToolInvocationsDisclosure({ invocations }: { invocations: ToolInvocatio
         <span>Tool dipanggil:</span>
         <span className="flex flex-wrap gap-1.5">
           {invocations.map((inv) => (
-            <Badge key={inv.toolCallId} variant="sky" className="font-mono text-[10px] py-0">
+            <Badge key={inv.toolCallId} variant="violet" className="font-mono text-[10px] py-0">
               {inv.toolName}
             </Badge>
           ))}
@@ -151,6 +153,7 @@ export function CopilotPage() {
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
+  const [sessionsDrawerOpen, setSessionsDrawerOpen] = useState(false);
   const [inputText, setInputText] = useState('');
   const [isStreaming, setIsStreaming] = useState(false);
   const [pendingUserMessage, setPendingUserMessage] = useState<string | null>(null);
@@ -202,6 +205,7 @@ export function CopilotPage() {
     mutationFn: (title?: string) => netopsApi.createChatSession(title),
     onSuccess: (created) => {
       setActiveSessionId(created.id);
+      setSessionsDrawerOpen(false);
       void queryClient.invalidateQueries({ queryKey: ['chat-sessions'] });
     },
     onError: (err) => {
@@ -310,7 +314,6 @@ export function CopilotPage() {
     }
   };
 
-  // Auto-select sesi terbaru jika belum ada sesi aktif (dan tidak ada autoPrompt)
   useEffect(() => {
     const autoPrompt = searchParams.get('autoPrompt');
     if (autoPrompt) return;
@@ -319,7 +322,6 @@ export function CopilotPage() {
     }
   }, [activeSessionId, sessionsQuery.data, searchParams]);
 
-  // Guard URL query param ?customerId=...&autoPrompt=... (StrictMode-safe)
   useEffect(() => {
     const autoPrompt = searchParams.get('autoPrompt');
     const customerId = searchParams.get('customerId');
@@ -378,7 +380,8 @@ export function CopilotPage() {
     !isStreaming && !pendingUserMessage && storedMessages.length === 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
+      {/* Header Halaman Kompak */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
           <h1 className="text-xl font-bold tracking-tight text-slate-100">
@@ -392,91 +395,148 @@ export function CopilotPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12 xl:h-[calc(100vh-10rem)]">
-        {/* 1. Panel Sesi Chat (Kiri) */}
-        <Card className="xl:col-span-3 flex flex-col overflow-hidden max-h-[340px] xl:max-h-none">
-          <CardHeader className="border-b border-slate-800/80 py-3.5 px-4">
-            <CardTitle className="flex items-center gap-2 text-xs uppercase tracking-wider text-slate-400">
-              <MessageSquare className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
-              Sesi Diagnosa
-            </CardTitle>
-            <Button
-              size="sm"
-              variant="primary"
-              disabled={createSessionMutation.isPending || isStreaming}
-              onClick={() => {
-                setActiveSessionId(null);
-                createSessionMutation.mutate('Sesi Diagnosa Baru');
-              }}
-            >
-              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Sesi Baru
-            </Button>
-          </CardHeader>
-
-          <div className="flex-1 overflow-y-auto p-2.5 space-y-1.5">
-            {sessionsQuery.isLoading ? (
-              Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14 w-full" />)
-            ) : sessions.length === 0 ? (
-              <div className="rounded-lg border border-dashed border-slate-800 p-4 text-center text-xs text-slate-400">
-                Belum ada riwayat sesi. Klik <strong>Sesi Baru</strong> atau kirim pesan.
+      {/* Layout Side-by-Side Locked Viewport Height di Desktop (1024px+) */}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)] lg:h-[calc(100vh-7.5rem)]">
+        {/* Kolom Kiri (~62%): Area Percakapan Chat + Bar Sesi Kompak */}
+        <Card className="min-w-0 min-h-[520px] lg:min-h-0 flex flex-col overflow-hidden">
+          {/* Header Chat dengan Switcher Sesi Kompak & Drawer Toggle */}
+          <CardHeader className="shrink-0 flex-col items-stretch gap-2.5 border-b border-slate-800/80 py-3 px-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
+                  <Bot className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <CardTitle className="truncate">RAIHANEX Copilot</CardTitle>
+                <Badge variant={isStreaming ? 'sky' : 'emerald'} className="text-[11px]">
+                  {isStreaming ? 'Mendiagnosa...' : 'Siap'}
+                </Badge>
               </div>
-            ) : (
-              sessions.map((session) => {
-                const isActive = session.id === activeSessionId;
-                return (
-                  <div
-                    key={session.id}
+
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => setSessionsDrawerOpen((prev) => !prev)}
+                  aria-expanded={sessionsDrawerOpen}
+                  className="whitespace-nowrap"
+                >
+                  <History className="h-3.5 w-3.5" aria-hidden="true" />
+                  Riwayat ({sessions.length})
+                  <ChevronDown
                     className={cn(
-                      'group flex items-center justify-between gap-2 rounded-lg border px-3 py-2.5 transition-colors',
-                      isActive
-                        ? 'border-sky-500/40 bg-sky-500/10 text-slate-100'
-                        : 'border-transparent bg-slate-950/50 text-slate-300 hover:border-slate-800 hover:bg-slate-800/40'
+                      'h-3.5 w-3.5 transition-transform',
+                      sessionsDrawerOpen && 'rotate-180'
                     )}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => setActiveSessionId(session.id)}
-                      className="min-w-0 flex-1 text-left focus-visible:outline-2 focus-visible:outline-sky-500 rounded"
-                    >
-                      <div className="truncate text-xs font-medium">{session.title}</div>
-                      <div className="mt-1 font-mono text-[10px] tabular-nums text-slate-500">
-                        {formatShortDateTime(session.updatedAt)}
-                      </div>
-                    </button>
-                    <button
-                      type="button"
-                      aria-label={`Hapus sesi ${session.title}`}
-                      disabled={deleteSessionMutation.isPending || isStreaming}
-                      onClick={() => deleteSessionMutation.mutate(session.id)}
-                      className="rounded p-1.5 text-slate-500 opacity-70 transition-colors hover:bg-rose-500/15 hover:text-rose-400 group-hover:opacity-100 focus-visible:opacity-100"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        </Card>
+                    aria-hidden="true"
+                  />
+                </Button>
 
-        {/* 2. Area Percakapan (Tengah) */}
-        <Card className="xl:col-span-5 flex flex-col overflow-hidden min-h-[500px] xl:min-h-0">
-          <CardHeader className="border-b border-slate-800/80 py-3.5 px-4">
-            <div className="flex items-center gap-2 min-w-0">
-              <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400">
-                <Bot className="h-4 w-4" aria-hidden="true" />
+                <Button
+                  size="sm"
+                  variant="primary"
+                  disabled={createSessionMutation.isPending || isStreaming}
+                  onClick={() => {
+                    setActiveSessionId(null);
+                    createSessionMutation.mutate('Sesi Diagnosa Baru');
+                  }}
+                  className="whitespace-nowrap"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Sesi Baru
+                </Button>
+
+                {activeSessionId && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    aria-label="Hapus sesi aktif"
+                    disabled={deleteSessionMutation.isPending || isStreaming}
+                    onClick={() => deleteSessionMutation.mutate(activeSessionId)}
+                    className="text-slate-400 hover:bg-rose-500/15 hover:text-rose-400 px-2"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Button>
+                )}
               </div>
-              <CardTitle className="truncate">
-                {messagesQuery.data?.session.title ?? 'RAIHANEX NetOps Copilot'}
-              </CardTitle>
             </div>
-            <Badge variant={isStreaming ? 'sky' : 'emerald'} className="text-[11px]">
-              {isStreaming ? 'Mendiagnosa...' : 'Siap'}
-            </Badge>
+
+            {/* Session Switcher Dropdown Kompak */}
+            {sessions.length > 0 && (
+              <div className="flex items-center gap-2">
+                <label htmlFor="copilot-session-select" className="sr-only">
+                  Pilih sesi percakapan
+                </label>
+                <Select
+                  id="copilot-session-select"
+                  value={activeSessionId ?? ''}
+                  disabled={isStreaming}
+                  onChange={(e) => setActiveSessionId(e.target.value || null)}
+                  className="h-8 text-xs bg-slate-950"
+                >
+                  {!activeSessionId && <option value="">Pilih sesi percakapan...</option>}
+                  {sessions.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.title} — {formatShortDateTime(s.updatedAt)}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            )}
+
+            {/* Collapsible Drawer Riwayat Sesi untuk kelola/hapus cepat */}
+            {sessionsDrawerOpen && (
+              <div className="max-h-48 overflow-y-auto overscroll-contain rounded-lg border border-slate-800 bg-slate-950/95 p-2 space-y-1">
+                {sessionsQuery.isLoading ? (
+                  <Skeleton className="h-12 w-full" />
+                ) : sessions.length === 0 ? (
+                  <p className="py-3 text-center text-xs text-slate-500">
+                    Belum ada riwayat sesi chat.
+                  </p>
+                ) : (
+                  sessions.map((session) => {
+                    const isActive = session.id === activeSessionId;
+                    return (
+                      <div
+                        key={session.id}
+                        className={cn(
+                          'flex items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-xs transition-colors',
+                          isActive
+                            ? 'bg-sky-500/15 text-sky-200 border border-sky-500/30'
+                            : 'text-slate-300 hover:bg-slate-800/60 border border-transparent'
+                        )}
+                      >
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setActiveSessionId(session.id);
+                            setSessionsDrawerOpen(false);
+                          }}
+                          className="min-w-0 flex-1 text-left flex items-center justify-between gap-3"
+                        >
+                          <span className="truncate font-medium">{session.title}</span>
+                          <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-500">
+                            {formatShortDateTime(session.updatedAt)}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={`Hapus sesi ${session.title}`}
+                          disabled={deleteSessionMutation.isPending || isStreaming}
+                          onClick={() => deleteSessionMutation.mutate(session.id)}
+                          className="rounded p-1 text-slate-500 hover:bg-rose-500/15 hover:text-rose-400"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    );
+                  })
+                )}
+              </div>
+            )}
           </CardHeader>
 
-          <div className="flex-1 overflow-y-auto p-4 space-y-4">
+          {/* Feed Pesan (Scroll Independen) */}
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] p-4 space-y-4">
             {messagesQuery.isLoading && activeSessionId ? (
               <div className="space-y-3">
                 <Skeleton className="h-14 w-3/4 ml-auto" />
@@ -572,9 +632,10 @@ export function CopilotPage() {
             <div ref={messagesEndRef} />
           </div>
 
+          {/* Input Chat Menempel di Bawah */}
           <form
             onSubmit={handleSubmitForm}
-            className="border-t border-slate-800 bg-slate-900/95 p-3"
+            className="shrink-0 border-t border-slate-800 bg-slate-900/95 p-3"
           >
             <label htmlFor="copilot-chat-input" className="sr-only">
               Pesan untuk AI Copilot
@@ -589,13 +650,13 @@ export function CopilotPage() {
                 onKeyDown={handleKeyDown}
                 disabled={isStreaming}
                 placeholder="Tanya diagnosa pelanggan, cek alert, atau minta usulan perbaikan... (Enter untuk kirim)"
-                className="min-h-[48px] max-h-32 flex-1 resize-y rounded-lg border border-slate-800 bg-slate-950 px-3 py-2.5 text-base sm:text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-sky-500 disabled:opacity-60"
+                className="min-h-[48px] max-h-28 flex-1 resize-y rounded-lg border border-slate-800 bg-slate-950 px-3 py-2.5 text-base sm:text-sm text-slate-100 placeholder:text-slate-500 focus-visible:outline-2 focus-visible:outline-sky-500 disabled:opacity-60"
               />
               <Button
                 type="submit"
                 variant="primary"
                 disabled={isStreaming || !inputText.trim()}
-                className="h-11 px-4 shrink-0"
+                className="h-11 px-4 shrink-0 whitespace-nowrap"
                 aria-label="Kirim pesan"
               >
                 {isStreaming ? (
@@ -609,9 +670,9 @@ export function CopilotPage() {
           </form>
         </Card>
 
-        {/* 3. Panel Action Queue / HITL (Kanan) */}
-        <Card className="xl:col-span-4 flex flex-col overflow-hidden max-h-[480px] xl:max-h-none">
-          <CardHeader className="border-b border-slate-800/80 py-3.5 px-4">
+        {/* Kolom Kanan (~38%): Panel Action Queue (HITL) Selalu Berdampingan */}
+        <Card className="min-w-0 min-h-[380px] lg:min-h-0 flex flex-col overflow-hidden">
+          <CardHeader className="shrink-0 border-b border-slate-800/80 py-3.5 px-4">
             <CardTitle className="flex items-center gap-2 text-xs uppercase tracking-wider text-slate-400">
               <ShieldAlert className="h-4 w-4 text-amber-400" aria-hidden="true" />
               Action Queue (HITL)
@@ -624,7 +685,7 @@ export function CopilotPage() {
             </Badge>
           </CardHeader>
 
-          <CardContent className="flex-1 overflow-y-auto p-3 space-y-3">
+          <CardContent className="flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable] p-3 space-y-3">
             {actionsQuery.isLoading ? (
               Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-28 w-full" />)
             ) : orderedActions.length === 0 ? (
@@ -666,18 +727,19 @@ export function CopilotPage() {
 
                     <p className="text-xs leading-relaxed text-slate-300">{action.reason}</p>
 
-                    <div className="flex items-center justify-between pt-1">
-                      <span className="font-mono text-[10px] tabular-nums text-slate-500">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                      <span className="font-mono text-[10px] tabular-nums text-slate-500 whitespace-nowrap">
                         {formatShortDateTime(action.createdAt)}
                       </span>
 
                       {isPending && (
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <Button
                             size="sm"
                             variant="success"
                             disabled={isBusy}
                             onClick={() => approveMutation.mutate(action.id)}
+                            className="whitespace-nowrap"
                           >
                             <Check className="h-3.5 w-3.5" aria-hidden="true" />
                             Approve & Eksekusi
@@ -687,6 +749,7 @@ export function CopilotPage() {
                             variant="danger"
                             disabled={isBusy}
                             onClick={() => rejectMutation.mutate(action.id)}
+                            className="whitespace-nowrap"
                           >
                             <X className="h-3.5 w-3.5" aria-hidden="true" />
                             Reject
