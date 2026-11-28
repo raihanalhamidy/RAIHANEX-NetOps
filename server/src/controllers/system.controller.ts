@@ -5,7 +5,7 @@ import { db } from '../db/index.js';
 import { listActiveAlerts } from '../services/customer.service.js';
 import { getDashboardSummary } from '../services/dashboard.service.js';
 import { sendError, sendSuccess } from '../utils/apiResponse.js';
-import { env } from '../utils/env.js';
+import { env, getGeminiModelId, getGoogleApiKey } from '../utils/env.js';
 
 const alertsQuerySchema = z.object({
   severity: z.enum(['all', 'critical', 'warning']).optional().default('all'),
@@ -14,14 +14,13 @@ const alertsQuerySchema = z.object({
 export async function getHealth(_req: Request, res: Response) {
   try {
     await db.execute(sql`SELECT 1`);
+    const apiKey = getGoogleApiKey();
     return sendSuccess(res, {
       status: 'ok',
       database: 'connected',
       networkMode: env.NETWORK_MODE,
-      geminiConfigured:
-        Boolean(env.GOOGLE_GENERATIVE_AI_API_KEY) &&
-        env.GOOGLE_GENERATIVE_AI_API_KEY !== 'your_gemini_api_key_here',
-      geminiModel: env.GEMINI_MODEL,
+      geminiConfigured: Boolean(apiKey) && apiKey !== 'your_gemini_api_key_here',
+      geminiModel: getGeminiModelId(),
       timestamp: new Date().toISOString(),
     });
   } catch (error) {

@@ -5,7 +5,7 @@ import {
   streamText,
   type ModelMessage,
 } from 'ai';
-import { env } from '../utils/env.js';
+import { getGeminiModelId, getGoogleApiKey } from '../utils/env.js';
 import { AppError } from '../utils/apiResponse.js';
 import { recordAuditLog } from '../services/audit.service.js';
 import { createNetopsTools } from './tools.js';
@@ -29,10 +29,10 @@ export const NETOPS_SYSTEM_PROMPT = `Kamu adalah **RAIHANEX NetOps Copilot**, as
 - **Bandwidth Full:** \`current_traffic_mbps >= 95%\` dari \`speed_mbps\` paket pelanggan. Usulkan \`boost_bandwidth\` sementara atau sarankan upgrade paket.`;
 
 function getGoogleModel() {
-  if (
-    !env.GOOGLE_GENERATIVE_AI_API_KEY ||
-    env.GOOGLE_GENERATIVE_AI_API_KEY === 'your_gemini_api_key_here'
-  ) {
+  const apiKey = getGoogleApiKey();
+  const modelId = getGeminiModelId();
+
+  if (!apiKey || apiKey === 'your_gemini_api_key_here') {
     throw new AppError(
       'GOOGLE_GENERATIVE_AI_API_KEY belum dikonfigurasi pada server/.env.',
       503
@@ -40,10 +40,13 @@ function getGoogleModel() {
   }
 
   const googleProvider = createGoogleGenerativeAI({
-    apiKey: env.GOOGLE_GENERATIVE_AI_API_KEY,
+    apiKey,
   });
 
-  return googleProvider(env.GEMINI_MODEL);
+  return {
+    modelId,
+    model: googleProvider(modelId),
+  };
 }
 
 export interface SerializedToolInvocation {
@@ -90,7 +93,7 @@ export async function createNetopsStream(params: {
     toolInvocations: SerializedToolInvocation[];
   }) => Promise<void>;
 }) {
-  const model = getGoogleModel();
+  const { model, modelId } = getGoogleModel();
   const tools = createNetopsTools(params.sessionId);
 
   const result = streamText({
@@ -108,7 +111,7 @@ export async function createNetopsStream(params: {
         eventType: 'diagnosis',
         summary: `AI Copilot menyelesaikan analisis (${toolInvocations.length} tool dipanggil).`,
         details: {
-          model: env.GEMINI_MODEL,
+          model: modelId,
           stepCount: event.steps.length,
           toolsUsed: toolInvocations.map((t) => t.toolName),
           usage: event.usage,
@@ -129,7 +132,7 @@ export async function runNetopsGenerate(params: {
   sessionId: string;
   messages: ModelMessage[];
 }) {
-  const model = getGoogleModel();
+  const { model, modelId } = getGoogleModel();
   const tools = createNetopsTools(params.sessionId);
 
   const result = await generateText({
@@ -148,7 +151,7 @@ export async function runNetopsGenerate(params: {
     eventType: 'diagnosis',
     summary: `AI Copilot menyelesaikan analisis (${toolInvocations.length} tool dipanggil).`,
     details: {
-      model: env.GEMINI_MODEL,
+      model: modelId,
       stepCount: result.steps.length,
       toolsUsed: toolInvocations.map((t) => t.toolName),
       usage: result.usage,
