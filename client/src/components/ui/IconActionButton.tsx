@@ -17,12 +17,14 @@ interface IconActionButtonProps
   icon: ReactNode;
   label: string;
   variant?: IconActionVariant;
+  tooltipAlign?: 'center' | 'right';
 }
 
 export function IconActionButton({
   icon,
   label,
   variant = 'ghost',
+  tooltipAlign = 'center',
   type = 'button',
   className,
   ...props
@@ -44,7 +46,10 @@ export function IconActionButton({
       </button>
       <span
         role="tooltip"
-        className="pointer-events-none absolute bottom-full left-1/2 z-40 mb-1.5 -translate-x-1/2 whitespace-nowrap rounded-md border border-slate-700/90 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-100 opacity-0 shadow-md transition-opacity group-hover/tip:opacity-100 group-focus-within/tip:opacity-100"
+        className={cn(
+          'pointer-events-none absolute bottom-full z-40 mb-1.5 whitespace-nowrap rounded-md border border-slate-700/90 bg-slate-900 px-2 py-1 text-[11px] font-medium text-slate-100 opacity-0 shadow-md transition-opacity group-hover/tip:opacity-100 group-focus-within/tip:opacity-100',
+          tooltipAlign === 'right' ? 'right-0' : 'left-1/2 -translate-x-1/2'
+        )}
       >
         {label}
       </span>

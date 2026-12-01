@@ -1,0 +1,100 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { netopsApi } from '@/lib/api';
+import type { CreateCustomerPayload, ScenarioTag } from '@/types/netops';
+
+export function useCustomersData(filters: {
+  search: string;
+  scenario: ScenarioTag | '';
+}) {
+  const queryClient = useQueryClient();
+
+  const healthQuery = useQuery({
+    queryKey: ['health'],
+    queryFn: netopsApi.getHealth,
+    refetchInterval: 30_000,
+  });
+
+  const isLiveMode = healthQuery.data?.networkMode === 'LIVE';
+
+  const customersQuery = useQuery({
+    queryKey: [
+      'customers',
+      { search: filters.search, scenario: filters.scenario, billingStatus: '' },
+    ],
+    queryFn: () =>
+      netopsApi.getCustomers({
+        search: filters.search,
+        scenario: filters.scenario,
+      }),
+    refetchInterval: isLiveMode ? 15_000 : false,
+  });
+
+  const packagesQuery = useQuery({
+    queryKey: ['packages'],
+    queryFn: netopsApi.getPackages,
+  });
+
+  const invalidateAll = () => {
+    void queryClient.invalidateQueries({ queryKey: ['customers'] });
+    void queryClient.invalidateQueries({ queryKey: ['alerts'] });
+    void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    void queryClient.invalidateQueries({ queryKey: ['system-status'] });
+  };
+
+  const syncMutation = useMutation({
+    mutationFn: netopsApi.triggerLiveSync,
+    onSuccess: (summary) => {
+      toast.success(
+        `Sync selesai: ${summary.totalCustomers} pelanggan (${summary.importedCount} baru, ${summary.updatedCount} update).`
+      );
+      invalidateAll();
+    },
+    onError: (err) => {
+      toast.error(
+        err instanceof Error ? err.message : 'Gagal sinkronisasi dari MikroTik & GenieACS.'
+      );
+    },
+  });
+
+  const scenarioMutation = useMutation({
+    mutationFn: ({ customerId, scenario }: { customerId: string; scenario: ScenarioTag }) =>
+      netopsApi.applySimulatorScenario(customerId, scenario),
+    onSuccess: (updated) => {
+      toast.success(
+        `Skenario ${updated.fullName} diubah ke "${updated.networkState.scenarioTag}".`
+      );
+      invalidateAll();
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal mengubah skenario simulasi.');
+    },
+  });
+
+  const createMutation = useMutation({
+    mutationFn: (payload: CreateCustomerPayload) => netopsApi.createCustomer(payload),
+    onSuccess: (created) => {
+      toast.success(`Pelanggan ${created.fullName} berhasil ditambahkan.`);
+      invalidateAll();
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal menambahkan pelanggan.');
+    },
+  });
+
+  return {
+    isLiveMode,
+    customers: customersQuery.data ?? [],
+    packages: packagesQuery.data ?? [],
+    isLoading: customersQuery.isLoading,
+    isSyncing: syncMutation.isPending,
+    isCreating: createMutation.isPending,
+    simulatingCustomerId: scenarioMutation.isPending
+      ? (scenarioMutation.variables?.customerId ?? null)
+      : null,
+    triggerSync: () => syncMutation.mutate(),
+    applyScenario: (customerId: string, scenario: ScenarioTag) =>
+      scenarioMutation.mutate({ customerId, scenario }),
+    createCustomer: createMutation.mutateAsync,
+  };
+}

@@ -52,37 +52,34 @@ export function ActiveAlertsPanel({
           />
         </div>
       ) : (
-        <div className="max-h-[372px] divide-y divide-slate-800/60 overflow-y-auto overscroll-contain">
+        <div className="max-h-[372px] divide-y divide-slate-800/60 overflow-y-auto overflow-x-hidden overscroll-contain">
           {alerts.map((alert) => {
             const ramEval = evaluateRamUsage(alert.ontRamUsagePct);
 
             return (
               <div
                 key={alert.customerId}
-                className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-slate-800/30"
+                className="flex items-center justify-between gap-2.5 px-4 py-2.5 transition-colors hover:bg-slate-800/30"
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2 min-w-0">
                     <span className="truncate text-sm font-semibold text-slate-100">
                       {alert.fullName}
                     </span>
-                    <StatusPill scenario={alert.scenarioTag} />
+                    <StatusPill scenario={alert.scenarioTag} className="shrink-0" />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-[11px] tabular-nums text-slate-400">
-                    <span>{alert.ontSn}</span>
-                    <span aria-hidden="true">·</span>
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums text-slate-400 min-w-0">
+                    <span className="truncate">{alert.ontSn}</span>
                     <RxPowerBadge
                       rxPowerDbm={alert.rxPowerDbm}
                       opticalStatus={alert.opticalStatus}
                       className="py-0 text-[11px]"
                     />
-                    <span aria-hidden="true">·</span>
-                    <span className={TONE_TEXT_CLASSES[ramEval.tone]}>
+                    <span className={cn('whitespace-nowrap', TONE_TEXT_CLASSES[ramEval.tone])}>
                       RAM {ramEval.pct}%
                     </span>
-                    <span aria-hidden="true">·</span>
-                    <span className="text-slate-300">
+                    <span className="whitespace-nowrap text-slate-300">
                       {alert.currentTrafficMbps.toFixed(1)}/{alert.speedMbps} Mbps
                     </span>
                   </div>
@@ -91,6 +88,7 @@ export function ActiveAlertsPanel({
                 <div className="shrink-0">
                   <IconActionButton
                     variant="primary"
+                    tooltipAlign="right"
                     icon={<Bot className="h-4 w-4" aria-hidden="true" />}
                     label="Analisa AI"
                     onClick={() => onAnalyzeAlert(alert)}
