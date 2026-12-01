@@ -16,6 +16,7 @@ export const SCENARIO_TAGS = [
   'los',
   'dying_gasp',
   'bandwidth_full',
+  'offline',
 ] as const;
 export type ScenarioTag = (typeof SCENARIO_TAGS)[number];
 

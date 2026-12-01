@@ -20,7 +20,15 @@ import {
   patchSimulatorScenario,
   postCustomer,
 } from '../controllers/customer.controller.js';
-import { getAlerts, getDashboard, getHealth } from '../controllers/system.controller.js';
+import {
+  getAlerts,
+  getDashboard,
+  getHealth,
+  getSystemStatus,
+  postSystemMode,
+  postSystemSync,
+  postTestConnection,
+} from '../controllers/system.controller.js';
 import { getTickets, patchTicket, postTicket } from '../controllers/ticket.controller.js';
 import { asyncHandler } from '../middleware/error.middleware.js';
 
@@ -30,6 +38,10 @@ export const apiRouter = Router();
 apiRouter.get('/health', asyncHandler(getHealth));
 apiRouter.get('/dashboard/summary', asyncHandler(getDashboard));
 apiRouter.get('/alerts', asyncHandler(getAlerts));
+apiRouter.get('/system/status', asyncHandler(getSystemStatus));
+apiRouter.post('/system/mode', asyncHandler(postSystemMode));
+apiRouter.post('/system/test-connection', asyncHandler(postTestConnection));
+apiRouter.post('/system/sync', asyncHandler(postSystemSync));
 
 // Packages, Customers & Simulator
 apiRouter.get('/packages', asyncHandler(getPackages));

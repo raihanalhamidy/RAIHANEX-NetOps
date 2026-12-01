@@ -40,6 +40,7 @@ const SCENARIO_COLORS: Record<string, string> = {
   los: '#e11d48',
   dying_gasp: '#fbbf24',
   bandwidth_full: '#f59e0b',
+  offline: '#94a3b8',
 };
 
 export function DashboardPage() {

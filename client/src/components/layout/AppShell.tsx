@@ -5,6 +5,7 @@ import {
   LayoutDashboard,
   Menu,
   Network,
+  ServerCog,
   Ticket,
   Users,
   X,
@@ -36,14 +37,20 @@ export function AppShell({ children }: AppShellProps) {
 
   const pendingCount = pendingActionsQuery.data?.length ?? 0;
   const networkMode = healthQuery.data?.networkMode ?? 'SIMULATION';
+  const isLiveMode = networkMode === 'LIVE';
   const dbConnected = healthQuery.data?.database === 'connected';
 
   const navItems = [
     { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
     { to: '/copilot', label: 'AI Copilot', icon: Bot, badge: pendingCount },
-    { to: '/customers', label: 'Pelanggan & Simulasi', icon: Users },
+    {
+      to: '/customers',
+      label: isLiveMode ? 'Pelanggan' : 'Pelanggan & Simulasi',
+      icon: Users,
+    },
     { to: '/tickets', label: 'Tiket Gangguan', icon: Ticket },
     { to: '/audit-logs', label: 'Audit Log AI', icon: FileClock },
+    { to: '/settings', label: 'Integrasi & Sistem', icon: ServerCog },
   ];
 
   const sidebarContent = (
@@ -59,7 +66,16 @@ export function AppShell({ children }: AppShellProps) {
                 RAIHANEX NetOps
               </div>
               <div className="mt-0.5 flex items-center gap-1.5">
-                <Badge variant={networkMode === 'SIMULATION' ? 'sky' : 'amber'} className="px-2 py-0 text-[10px]">
+                <Badge
+                  variant={isLiveMode ? 'emerald' : 'amber'}
+                  className="px-2 py-0 text-[10px]"
+                >
+                  {isLiveMode && (
+                    <span
+                      className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"
+                      aria-hidden="true"
+                    />
+                  )}
                   {networkMode}
                 </Badge>
               </div>
@@ -138,7 +154,16 @@ export function AppShell({ children }: AppShellProps) {
         <div className="flex items-center gap-2.5">
           <Network className="h-5 w-5 text-sky-400" aria-hidden="true" />
           <span className="text-sm font-bold tracking-tight">RAIHANEX NetOps</span>
-          <Badge variant={networkMode === 'SIMULATION' ? 'sky' : 'amber'} className="px-2 py-0 text-[10px]">
+          <Badge
+            variant={isLiveMode ? 'emerald' : 'amber'}
+            className="px-2 py-0 text-[10px]"
+          >
+            {isLiveMode && (
+              <span
+                className="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-pulse"
+                aria-hidden="true"
+              />
+            )}
             {networkMode}
           </Badge>
         </div>

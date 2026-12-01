@@ -9,7 +9,8 @@ export type ScenarioTag =
   | 'high_attenuation'
   | 'los'
   | 'dying_gasp'
-  | 'bandwidth_full';
+  | 'bandwidth_full'
+  | 'offline';
 
 export type ActionType =
   | 'kick_pppoe'
@@ -262,7 +263,61 @@ export const SCENARIO_OPTIONS: Array<{
   { value: 'los', label: 'LOS (Fiber Cut)', tone: 'rose' },
   { value: 'dying_gasp', label: 'Dying Gasp (Listrik)', tone: 'amber' },
   { value: 'bandwidth_full', label: 'Bandwidth Penuh', tone: 'amber' },
+  { value: 'offline', label: 'PPPoE Offline', tone: 'amber' },
 ];
+
+export interface MikrotikStatusInfo {
+  connected: boolean;
+  host: string;
+  latencyMs: number;
+  version?: string;
+  boardName?: string;
+  uptime?: string;
+  secretsCount?: number;
+  activeCount?: number;
+  error?: string;
+}
+
+export interface GenieacsStatusInfo {
+  connected: boolean;
+  nbiUrl: string;
+  latencyMs: number;
+  devicesCount?: number;
+  error?: string;
+}
+
+export interface LiveSyncSummary {
+  syncedAt: string;
+  importedCount: number;
+  updatedCount: number;
+  totalCustomers: number;
+  activePppoeCount: number;
+  genieacsOntCount: number;
+  warnings: string[];
+}
+
+export interface SystemStatusResponse {
+  networkMode: 'SIMULATION' | 'LIVE';
+  lastSyncedAt: string | null;
+  lastSyncSummary: LiveSyncSummary | null;
+  lastSyncError: string | null;
+  mikrotik: MikrotikStatusInfo;
+  genieacs: GenieacsStatusInfo;
+}
+
+export interface TestConnectionResponse {
+  testedAt: string;
+  allConnected: boolean;
+  mikrotik: MikrotikStatusInfo;
+  genieacs: GenieacsStatusInfo;
+}
+
+export interface SetSystemModeResponse {
+  previousMode: 'SIMULATION' | 'LIVE';
+  networkMode: 'SIMULATION' | 'LIVE';
+  syncSummary: LiveSyncSummary | null;
+  syncError: string | null;
+}
 
 export const ACTION_LABELS: Record<ActionType, string> = {
   kick_pppoe: 'Reset Sesi PPPoE',

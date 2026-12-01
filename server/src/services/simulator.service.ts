@@ -87,6 +87,15 @@ const SCENARIO_PRESETS: Record<ScenarioTag, ScenarioPreset> = {
     currentTrafficMbps: (speed) => speed.toFixed(2),
     uptimeSeconds: 345600,
   },
+  offline: {
+    billingStatus: 'paid',
+    pppoeStatus: 'offline',
+    opticalStatus: 'online',
+    rxPowerDbm: '-19.80',
+    ontRamUsagePct: 40,
+    currentTrafficMbps: () => '0.00',
+    uptimeSeconds: 0,
+  },
 };
 
 export async function applyCustomerScenario(customerId: string, scenario: ScenarioTag) {

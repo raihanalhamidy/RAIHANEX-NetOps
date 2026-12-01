@@ -13,8 +13,12 @@ import type {
   DashboardSummary,
   DiagnosticAlert,
   HealthStatus,
+  LiveSyncSummary,
   PackageItem,
   ScenarioTag,
+  SetSystemModeResponse,
+  SystemStatusResponse,
+  TestConnectionResponse,
   TicketItem,
   TicketPriority,
   TicketStatus,
@@ -55,6 +59,24 @@ export interface StreamChatCallbacks {
 
 export const netopsApi = {
   getHealth: () => request<HealthStatus>('/health'),
+
+  getSystemStatus: () => request<SystemStatusResponse>('/system/status'),
+
+  setSystemMode: (mode: 'LIVE' | 'SIMULATION') =>
+    request<SetSystemModeResponse>('/system/mode', {
+      method: 'POST',
+      body: JSON.stringify({ mode }),
+    }),
+
+  testSystemConnection: () =>
+    request<TestConnectionResponse>('/system/test-connection', {
+      method: 'POST',
+    }),
+
+  triggerLiveSync: () =>
+    request<LiveSyncSummary>('/system/sync', {
+      method: 'POST',
+    }),
 
   getDashboardSummary: () => request<DashboardSummary>('/dashboard/summary'),
 

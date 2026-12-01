@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Plus, Search, SlidersHorizontal } from 'lucide-react';
+import { Plus, RefreshCw, Search, SlidersHorizontal } from 'lucide-react';
 import { useId, useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import {
@@ -15,7 +15,7 @@ import { Input, Textarea } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { netopsApi } from '@/lib/api';
-import { formatCurrencyIdr, formatRxPower, formatUptime } from '@/lib/utils';
+import { cn, formatCurrencyIdr, formatRxPower, formatUptime } from '@/lib/utils';
 import {
   SCENARIO_OPTIONS,
   type BillingStatus,
@@ -44,6 +44,14 @@ export function CustomersPage() {
     {}
   );
 
+  const healthQuery = useQuery({
+    queryKey: ['health'],
+    queryFn: netopsApi.getHealth,
+    refetchInterval: 30_000,
+  });
+
+  const isLiveMode = healthQuery.data?.networkMode === 'LIVE';
+
   const customersQuery = useQuery({
     queryKey: ['customers', { search: searchTerm, scenario: scenarioFilter, billingStatus: '' }],
     queryFn: () =>
@@ -51,6 +59,7 @@ export function CustomersPage() {
         search: searchTerm,
         scenario: scenarioFilter,
       }),
+    refetchInterval: isLiveMode ? 15_000 : false,
   });
 
   const packagesQuery = useQuery({
@@ -62,7 +71,21 @@ export function CustomersPage() {
     void queryClient.invalidateQueries({ queryKey: ['customers'] });
     void queryClient.invalidateQueries({ queryKey: ['alerts'] });
     void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
+    void queryClient.invalidateQueries({ queryKey: ['system-status'] });
   };
+
+  const syncMutation = useMutation({
+    mutationFn: netopsApi.triggerLiveSync,
+    onSuccess: (summary) => {
+      toast.success(
+        `Sync selesai: ${summary.totalCustomers} pelanggan (${summary.importedCount} baru, ${summary.updatedCount} diperbarui).`
+      );
+      invalidateAll();
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : 'Gagal sinkronisasi dari MikroTik & GenieACS.');
+    },
+  });
 
   const scenarioMutation = useMutation({
     mutationFn: ({ customerId, scenario }: { customerId: string; scenario: ScenarioTag }) =>
@@ -146,14 +169,30 @@ export function CustomersPage() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 id={tableTitleId} className="text-xl font-bold tracking-tight text-slate-100">
-            Pelanggan & Simulasi FTTH
+            {isLiveMode ? 'Daftar Pelanggan FTTH' : 'Pelanggan & Simulasi FTTH'}
           </h1>
         </div>
 
-        <Button variant="primary" onClick={handleOpenCreateModal}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          Tambah Pelanggan
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          {isLiveMode && (
+            <Button
+              variant="outline"
+              onClick={() => syncMutation.mutate()}
+              disabled={syncMutation.isPending}
+            >
+              <RefreshCw
+                className={cn('h-4 w-4', syncMutation.isPending && 'animate-spin')}
+                aria-hidden="true"
+              />
+              {syncMutation.isPending ? 'Menyinkronkan...' : 'Sync MikroTik & GenieACS'}
+            </Button>
+          )}
+
+          <Button variant="primary" onClick={handleOpenCreateModal}>
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            Tambah Pelanggan
+          </Button>
+        </div>
       </div>
 
       {/* Filter & Search Bar */}
@@ -192,7 +231,7 @@ export function CustomersPage() {
             onChange={(e) => setScenarioFilter(e.target.value as ScenarioTag | '')}
             className="bg-slate-900"
           >
-            <option value="">Semua Skenario</option>
+            <option value="">{isLiveMode ? 'Semua Status' : 'Semua Skenario'}</option>
             {SCENARIO_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
                 {opt.label}
@@ -223,7 +262,7 @@ export function CustomersPage() {
                   PPPoE & SN ONT
                 </th>
                 <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
-                  Billing
+                  {isLiveMode ? 'Billing & Status' : 'Billing'}
                 </th>
                 <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
                   Optik & Redaman
@@ -231,9 +270,11 @@ export function CustomersPage() {
                 <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
                   RAM ONT & Trafik
                 </th>
-                <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
-                  Simulator Skenario
-                </th>
+                {!isLiveMode && (
+                  <th scope="col" className="border-b border-slate-800 bg-slate-900 px-4 py-3.5">
+                    Simulator Skenario
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/80">
@@ -255,14 +296,19 @@ export function CustomersPage() {
                     <td className="px-4 py-3.5">
                       <Skeleton className="h-9 w-32" />
                     </td>
-                    <td className="px-4 py-3.5">
-                      <Skeleton className="h-9 w-44" />
-                    </td>
+                    {!isLiveMode && (
+                      <td className="px-4 py-3.5">
+                        <Skeleton className="h-9 w-44" />
+                      </td>
+                    )}
                   </tr>
                 ))
               ) : customers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-12 text-center text-sm text-slate-400">
+                  <td
+                    colSpan={isLiveMode ? 5 : 6}
+                    className="px-4 py-12 text-center text-sm text-slate-400"
+                  >
                     Tidak ada data pelanggan yang sesuai filter.
                   </td>
                 </tr>
@@ -307,7 +353,10 @@ export function CustomersPage() {
                       </td>
 
                       <td className="border-b border-slate-800/80 px-4 py-3.5">
-                        <BillingBadge status={customer.billingStatus} />
+                        <div className="flex flex-col items-start gap-1.5">
+                          <BillingBadge status={customer.billingStatus} />
+                          {isLiveMode && <ScenarioBadge scenario={ns.scenarioTag} />}
+                        </div>
                       </td>
 
                       <td className="border-b border-slate-800/80 px-4 py-3.5">
@@ -343,29 +392,31 @@ export function CustomersPage() {
                         </div>
                       </td>
 
-                      <td className="border-b border-slate-800/80 px-4 py-3.5 min-w-[215px]">
-                        <div className="flex items-center gap-2">
-                          <Select
-                            aria-label={`Skenario simulasi untuk ${customer.fullName}`}
-                            value={ns.scenarioTag}
-                            disabled={isSimulating}
-                            onChange={(e) =>
-                              scenarioMutation.mutate({
-                                customerId: customer.id,
-                                scenario: e.target.value as ScenarioTag,
-                              })
-                            }
-                            className="h-9 text-xs"
-                          >
-                            {SCENARIO_OPTIONS.map((opt) => (
-                              <option key={opt.value} value={opt.value}>
-                                {opt.label}
-                              </option>
-                            ))}
-                          </Select>
-                          <ScenarioBadge scenario={ns.scenarioTag} />
-                        </div>
-                      </td>
+                      {!isLiveMode && (
+                        <td className="border-b border-slate-800/80 px-4 py-3.5 min-w-[215px]">
+                          <div className="flex items-center gap-2">
+                            <Select
+                              aria-label={`Skenario simulasi untuk ${customer.fullName}`}
+                              value={ns.scenarioTag}
+                              disabled={isSimulating}
+                              onChange={(e) =>
+                                scenarioMutation.mutate({
+                                  customerId: customer.id,
+                                  scenario: e.target.value as ScenarioTag,
+                                })
+                              }
+                              className="h-9 text-xs"
+                            >
+                              {SCENARIO_OPTIONS.map((opt) => (
+                                <option key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </option>
+                              ))}
+                            </Select>
+                            <ScenarioBadge scenario={ns.scenarioTag} />
+                          </div>
+                        </td>
+                      )}
                     </tr>
                   );
                 })

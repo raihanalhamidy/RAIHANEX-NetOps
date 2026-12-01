@@ -84,6 +84,12 @@ export function evaluateCustomerAlert(row: CustomerWithState): DiagnosticAlert |
     issueTitle = `Bandwidth Penuh (${utilizationPct}%)`;
     diagnosisHint = `Trafik mencapai ${traffic.toFixed(2)} Mbps dari kapasitas ${pkg.speedMbps} Mbps. Usulkan boost_bandwidth sementara atau upgrade paket.`;
     recommendedAction = 'boost_bandwidth';
+  } else if (networkState.scenarioTag === 'offline') {
+    severity = 'warning';
+    issueTitle = 'PPPoE Offline (ONT Terjangkau)';
+    diagnosisHint =
+      'Sesi PPPoE tidak aktif di MikroTik sementara ONT masih terdeteksi normal di GenieACS. Periksa koneksi PPPoE atau lakukan reset sesi jika diperlukan.';
+    recommendedAction = 'kick_pppoe';
   } else if (networkState.pppoeStatus !== 'online' || networkState.scenarioTag !== 'normal') {
     severity = 'warning';
     issueTitle = `Anomali Koneksi (${networkState.scenarioTag})`;

@@ -1,7 +1,9 @@
-import 'dotenv/config';
+import dotenv from 'dotenv';
 import { z } from 'zod';
 
-const DEFAULT_GEMINI_MODEL = 'gemini-3.6-flash';
+dotenv.config({ override: true });
+
+const DEFAULT_GEMINI_MODEL = 'gemini-3-flash-preview';
 
 const envSchema = z.object({
   PORT: z.coerce.number().int().positive().default(5000),
@@ -10,6 +12,10 @@ const envSchema = z.object({
   GEMINI_MODEL: z.string().min(1).optional().default(DEFAULT_GEMINI_MODEL),
   NETWORK_MODE: z.enum(['SIMULATION', 'LIVE']).default('SIMULATION'),
   CLIENT_URL: z.string().default('http://localhost:5173'),
+  MIKROTIK_HOST: z.string().optional().default(''),
+  MIKROTIK_USER: z.string().optional().default(''),
+  MIKROTIK_PASS: z.string().optional().default(''),
+  GENIEACS_NBI_URL: z.string().optional().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);

@@ -52,7 +52,8 @@ CREATE TABLE IF NOT EXISTS network_states (
             'high_attenuation',
             'los',
             'dying_gasp',
-            'bandwidth_full'
+            'bandwidth_full',
+            'offline'
         )),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );

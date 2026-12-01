@@ -1,8 +1,24 @@
 import { eq } from 'drizzle-orm';
+import {
+  findDeviceBySn,
+  parseOntTelemetry,
+  rebootDevice,
+} from '../clients/genieacs.client.js';
+import {
+  boostCustomerBandwidth,
+  getPppSecrets,
+  kickPppActive,
+  setPppSecretProfile,
+} from '../clients/mikrotik.client.js';
 import { db } from '../db/index.js';
 import { customers, networkStates, packages } from '../db/schema.js';
+import { parseSecretComment, runLiveSync } from '../services/live-sync.service.js';
+import { getNetworkMode } from '../services/network-mode.service.js';
 import { AppError } from '../utils/apiResponse.js';
-import { env } from '../utils/env.js';
+
+function delay(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 export interface NetworkActionResult {
   success: boolean;
@@ -194,32 +210,131 @@ export class SimulationNetworkAdapter implements INetworkAdapter {
 }
 
 export class LiveNetworkAdapter implements INetworkAdapter {
-  private throwNotConfigured(): never {
-    throw new AppError(
-      'Mode LIVE belum dihubungkan ke perangkat MikroTik/OLT. Silakan atur NETWORK_MODE=SIMULATION atau lengkapi integrasi API perangkat.',
-      501
+  async kickPppoe(customerId: string): Promise<NetworkActionResult> {
+    const ctx = await getCustomerContextOrThrow(customerId);
+    const kickResult = await kickPppActive(ctx.customer.pppoeUsername);
+
+    await delay(2000);
+    const syncSummary = await runLiveSync();
+
+    return {
+      success: true,
+      mode: 'LIVE',
+      message:
+        kickResult.kickedCount > 0
+          ? `Sesi PPPoE ${ctx.customer.pppoeUsername} berhasil diputus di MikroTik (${kickResult.kickedCount} sesi) dan disinkronkan ulang.`
+          : `Tidak ada sesi aktif untuk ${ctx.customer.pppoeUsername} di MikroTik; status pelanggan telah disinkronkan ulang.`,
+      details: {
+        pppoeUsername: ctx.customer.pppoeUsername,
+        kickedCount: kickResult.kickedCount,
+        kickedSessions: kickResult.sessions,
+        syncedAt: syncSummary.syncedAt,
+      },
+    };
+  }
+
+  async rebootOnt(customerId: string): Promise<NetworkActionResult> {
+    const ctx = await getCustomerContextOrThrow(customerId);
+    const device = await findDeviceBySn(ctx.customer.ontSn);
+
+    if (!device) {
+      throw new AppError(
+        `Perangkat ONT dengan SN ${ctx.customer.ontSn} tidak ditemukan di GenieACS.`,
+        404
+      );
+    }
+
+    const beforeTelemetry = parseOntTelemetry(device);
+    const taskResult = await rebootDevice(device._id);
+
+    // Beri jeda agar ONT menyelesaikan reboot & mengirim 1 BOOT Inform ke GenieACS
+    await delay(2500);
+    const syncSummary = await runLiveSync();
+    const updatedCtx = await getCustomerContextOrThrow(customerId);
+
+    return {
+      success: true,
+      mode: 'LIVE',
+      message: `Task reboot CWMP dikirim ke ONT ${ctx.customer.ontSn} (${device._id}). RAM kini ${updatedCtx.networkState.ontRamUsagePct}%.`,
+      details: {
+        deviceId: device._id,
+        ontSn: ctx.customer.ontSn,
+        previousRamPct: beforeTelemetry.ramUsagePct,
+        newRamPct: updatedCtx.networkState.ontRamUsagePct,
+        newScenarioTag: updatedCtx.networkState.scenarioTag,
+        genieacsTask: taskResult,
+        syncedAt: syncSummary.syncedAt,
+      },
+    };
+  }
+
+  async openIsolation(customerId: string): Promise<NetworkActionResult> {
+    const ctx = await getCustomerContextOrThrow(customerId);
+    const secrets = await getPppSecrets();
+    const matchingSecret = secrets.find((s) => s.name === ctx.customer.pppoeUsername);
+    const commentMeta = parseSecretComment(matchingSecret?.comment);
+
+    const targetProfile = commentMeta.pkg ?? ctx.pkg.name;
+
+    await setPppSecretProfile(ctx.customer.pppoeUsername, targetProfile);
+    const kickResult = await kickPppActive(ctx.customer.pppoeUsername);
+
+    await db
+      .update(customers)
+      .set({ billingStatus: 'paid' })
+      .where(eq(customers.id, customerId));
+
+    await delay(2000);
+    const syncSummary = await runLiveSync();
+
+    return {
+      success: true,
+      mode: 'LIVE',
+      message: `Isolir ${ctx.customer.fullName} dibuka di MikroTik (profile diubah ke ${targetProfile}).`,
+      details: {
+        pppoeUsername: ctx.customer.pppoeUsername,
+        previousProfile: matchingSecret?.profile ?? 'isolir',
+        restoredProfile: targetProfile,
+        kickedActiveSessions: kickResult.kickedCount,
+        syncedAt: syncSummary.syncedAt,
+      },
+    };
+  }
+
+  async boostBandwidth(
+    customerId: string,
+    boostMbps?: number,
+    durationMinutes = 60
+  ): Promise<NetworkActionResult> {
+    const ctx = await getCustomerContextOrThrow(customerId);
+    const effectiveBoostMbps = boostMbps ?? ctx.pkg.speedMbps * 2;
+    const boostResult = await boostCustomerBandwidth(
+      ctx.customer.pppoeUsername,
+      effectiveBoostMbps
     );
-  }
 
-  async kickPppoe(): Promise<NetworkActionResult> {
-    this.throwNotConfigured();
-  }
+    await delay(2000);
+    const syncSummary = await runLiveSync();
 
-  async rebootOnt(): Promise<NetworkActionResult> {
-    this.throwNotConfigured();
-  }
-
-  async openIsolation(): Promise<NetworkActionResult> {
-    this.throwNotConfigured();
-  }
-
-  async boostBandwidth(): Promise<NetworkActionResult> {
-    this.throwNotConfigured();
+    return {
+      success: true,
+      mode: 'LIVE',
+      message: `Boost bandwidth ${effectiveBoostMbps} Mbps (${boostResult.profileName}) diterapkan di MikroTik untuk ${ctx.customer.fullName}.`,
+      details: {
+        pppoeUsername: ctx.customer.pppoeUsername,
+        basePackage: ctx.pkg.name,
+        boostProfile: boostResult.profileName,
+        rateLimit: boostResult.rateLimit,
+        durationMinutes,
+        kickedActiveSessions: boostResult.kickedActiveCount,
+        syncedAt: syncSummary.syncedAt,
+      },
+    };
   }
 }
 
 export function getNetworkAdapter(): INetworkAdapter {
-  if (env.NETWORK_MODE === 'LIVE') {
+  if (getNetworkMode() === 'LIVE') {
     return new LiveNetworkAdapter();
   }
   return new SimulationNetworkAdapter();

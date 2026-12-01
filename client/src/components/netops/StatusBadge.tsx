@@ -41,6 +41,7 @@ export function ScenarioBadge({ scenario }: { scenario: ScenarioTag }) {
     los: { label: 'LOS', variant: 'rose' },
     dying_gasp: { label: 'Dying Gasp', variant: 'amber' },
     bandwidth_full: { label: 'BW Penuh', variant: 'amber' },
+    offline: { label: 'PPPoE Offline', variant: 'amber' },
   };
   const item = map[scenario] ?? { label: scenario, variant: 'slate' };
   return <Badge variant={item.variant}>{item.label}</Badge>;

@@ -6,6 +6,7 @@ import { AuditLogsPage } from './pages/AuditLogsPage';
 import { CopilotPage } from './pages/CopilotPage';
 import { CustomersPage } from './pages/CustomersPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { SettingsPage } from './pages/SettingsPage';
 import { TicketsPage } from './pages/TicketsPage';
 
 const queryClient = new QueryClient({
@@ -29,6 +30,7 @@ export function App() {
             <Route path="/customers" element={<CustomersPage />} />
             <Route path="/tickets" element={<TicketsPage />} />
             <Route path="/audit-logs" element={<AuditLogsPage />} />
+            <Route path="/settings" element={<SettingsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AppShell>
