@@ -11,7 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { netopsApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { Badge } from '../ui/Badge';
@@ -22,6 +22,8 @@ interface AppShellProps {
 
 export function AppShell({ children }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const location = useLocation();
+  const isCopilotRoute = location.pathname === '/copilot';
 
   const healthQuery = useQuery({
     queryKey: ['health'],
@@ -148,9 +150,14 @@ export function AppShell({ children }: AppShellProps) {
   );
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 flex flex-col lg:flex-row">
+    <div
+      className={cn(
+        'bg-slate-950 text-slate-100 flex flex-col lg:flex-row',
+        isCopilotRoute ? 'h-dvh overflow-hidden' : 'min-h-screen'
+      )}
+    >
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-800 bg-slate-950/95 px-4 py-3 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 shrink-0 flex items-center justify-between border-b border-slate-800 bg-slate-950/95 px-4 py-3 backdrop-blur lg:hidden">
         <div className="flex items-center gap-2.5">
           <Network className="h-5 w-5 text-sky-400" aria-hidden="true" />
           <span className="text-sm font-bold tracking-tight">RAIHANEX NetOps</span>
@@ -195,9 +202,13 @@ export function AppShell({ children }: AppShellProps) {
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
-        <div className="mx-auto max-w-7xl">{children}</div>
-      </main>
+      {isCopilotRoute ? (
+        <main className="flex-1 min-w-0 min-h-0 flex flex-col overflow-hidden">{children}</main>
+      ) : (
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8">
+          <div className="mx-auto max-w-7xl">{children}</div>
+        </main>
+      )}
     </div>
   );
 }

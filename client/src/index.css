@@ -53,3 +53,11 @@ dialog::backdrop {
   container-type: inline-size;
   overflow: auto;
 }
+
+/* Auto-resize textarea composer dengan progressive enhancement field-sizing */
+.copilot-composer-input {
+  field-sizing: content;
+  width: 100%;
+  min-height: 1.75rem;
+  max-height: 160px;
+}

@@ -1,0 +1,158 @@
+import { MessageSquare, Plus, Trash2, X } from 'lucide-react';
+import { useEffect } from 'react';
+import { Button } from '@/components/ui/Button';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { cn } from '@/lib/utils';
+import type { ChatSessionItem } from '@/types/netops';
+
+interface CopilotHistoryDrawerProps {
+  open: boolean;
+  onClose: () => void;
+  sessions: ChatSessionItem[];
+  isLoading: boolean;
+  activeSessionId: string | null;
+  disabled: boolean;
+  onSelectSession: (sessionId: string) => void;
+  onNewChat: () => void;
+  onDeleteSession: (sessionId: string) => void;
+}
+
+function formatShortTime(iso: string): string {
+  return new Date(iso).toLocaleString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function CopilotHistoryDrawer({
+  open,
+  onClose,
+  sessions,
+  isLoading,
+  activeSessionId,
+  disabled,
+  onSelectSession,
+  onNewChat,
+  onDeleteSession,
+}: CopilotHistoryDrawerProps) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && window.innerWidth < 1024) {
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  if (!open) return null;
+
+  const drawerBody = (
+    <div className="flex h-full w-72 flex-col bg-slate-900/95 lg:bg-slate-900/50 border-r border-slate-800/80">
+      <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 px-3 py-2.5">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={disabled}
+          onClick={() => {
+            onNewChat();
+            if (window.innerWidth < 1024) onClose();
+          }}
+          className="flex-1 justify-start bg-slate-950/60 border-slate-700/80"
+        >
+          <Plus className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+          Sesi Baru
+        </Button>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Tutup panel riwayat chat"
+          className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100 cursor-pointer"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-2 space-y-1">
+        {isLoading ? (
+          Array.from({ length: 4 }).map((_, idx) => <Skeleton key={idx} className="h-12 w-full" />)
+        ) : sessions.length === 0 ? (
+          <div className="px-3 py-8 text-center text-xs text-slate-500">
+            Belum ada riwayat percakapan.
+          </div>
+        ) : (
+          sessions.map((session) => {
+            const isActive = session.id === activeSessionId;
+            return (
+              <div
+                key={session.id}
+                className={cn(
+                  'group relative flex items-center gap-2 rounded-lg border px-2.5 py-2 transition-colors',
+                  isActive
+                    ? 'border-sky-500/30 bg-slate-800/90 text-slate-100'
+                    : 'border-transparent text-slate-300 hover:bg-slate-800/50 hover:text-slate-100'
+                )}
+              >
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => {
+                    onSelectSession(session.id);
+                    if (window.innerWidth < 1024) onClose();
+                  }}
+                  className="flex min-w-0 flex-1 items-start gap-2 text-left cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <MessageSquare
+                    className={cn(
+                      'mt-0.5 h-3.5 w-3.5 shrink-0',
+                      isActive ? 'text-sky-400' : 'text-slate-500'
+                    )}
+                    aria-hidden="true"
+                  />
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-xs font-medium">{session.title}</div>
+                    <div className="mt-0.5 font-mono text-[10px] tabular-nums text-slate-500">
+                      {formatShortTime(session.updatedAt)}
+                    </div>
+                  </div>
+                </button>
+
+                <button
+                  type="button"
+                  aria-label={`Hapus sesi ${session.title}`}
+                  disabled={disabled}
+                  onClick={() => onDeleteSession(session.id)}
+                  className="shrink-0 rounded p-1 text-slate-500 opacity-100 lg:opacity-0 lg:group-hover:opacity-100 focus:opacity-100 transition-opacity hover:bg-rose-500/15 hover:text-rose-400 cursor-pointer disabled:cursor-not-allowed"
+                >
+                  <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            );
+          })
+        )}
+      </div>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Side Rail */}
+      <aside aria-label="Riwayat percakapan" className="hidden lg:flex lg:shrink-0">
+        {drawerBody}
+      </aside>
+
+      {/* Mobile / Tablet Overlay Drawer */}
+      <div className="fixed inset-0 z-40 flex lg:hidden">
+        {drawerBody}
+        <div
+          className="flex-1 bg-slate-950/75 backdrop-blur-xs"
+          onClick={onClose}
+          aria-hidden="true"
+        />
+      </div>
+    </>
+  );
+}
