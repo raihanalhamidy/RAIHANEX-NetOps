@@ -1,0 +1,93 @@
+import { Bot, Check, X } from 'lucide-react';
+import { StatusPill } from '@/components/noc/StatusPill';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { IconActionButton } from '@/components/ui/IconActionButton';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { ACTION_LABELS, type ActionRequestItem } from '@/types/netops';
+
+interface PendingActionsPanelProps {
+  actions: ActionRequestItem[];
+  isLoading: boolean;
+  busyActionId: string | null;
+  onApprove: (actionId: string) => void;
+  onReject: (actionId: string) => void;
+}
+
+export function PendingActionsPanel({
+  actions,
+  isLoading,
+  busyActionId,
+  onApprove,
+  onReject,
+}: PendingActionsPanelProps) {
+  return (
+    <SurfaceCard
+      title="Action Queue (HITL)"
+      noPadding
+      actions={
+        <StatusPill
+          label={`${actions.length} Pending`}
+          tone={actions.length > 0 ? 'amber' : 'slate'}
+          pulse={actions.length > 0}
+        />
+      }
+    >
+      {isLoading ? (
+        <div className="space-y-2.5 p-4">
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-12 w-full" />
+        </div>
+      ) : actions.length === 0 ? (
+        <div className="p-4">
+          <EmptyState
+            icon={<Bot className="h-4 w-4 text-slate-400" aria-hidden="true" />}
+            message="Tidak ada usulan aksi AI menunggu persetujuan"
+          />
+        </div>
+      ) : (
+        <div className="divide-y divide-slate-800/60">
+          {actions.map((action) => {
+            const isBusy = busyActionId === action.id;
+            return (
+              <div
+                key={action.id}
+                className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-slate-800/30"
+              >
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusPill label={ACTION_LABELS[action.actionType]} tone="sky" />
+                    <span className="truncate text-sm font-semibold text-slate-100">
+                      {action.customer.fullName}
+                    </span>
+                    <span className="font-mono text-[11px] tabular-nums text-slate-400">
+                      {action.customer.ontSn}
+                    </span>
+                  </div>
+                  <p className="truncate text-xs text-slate-400">{action.reason}</p>
+                </div>
+
+                <div className="flex shrink-0 items-center gap-1.5">
+                  <IconActionButton
+                    variant="primary"
+                    icon={<Check className="h-4 w-4" aria-hidden="true" />}
+                    label="Approve & Eksekusi"
+                    disabled={isBusy}
+                    onClick={() => onApprove(action.id)}
+                  />
+                  <IconActionButton
+                    variant="danger"
+                    icon={<X className="h-4 w-4" aria-hidden="true" />}
+                    label="Reject"
+                    disabled={isBusy}
+                    onClick={() => onReject(action.id)}
+                  />
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </SurfaceCard>
+  );
+}

@@ -43,6 +43,15 @@ export const TONE_BAR_CLASSES: Record<NocTone, string> = {
   slate: 'bg-slate-500',
 };
 
+export const TONE_HEX_COLORS: Record<NocTone, string> = {
+  emerald: '#10b981',
+  amber: '#f59e0b',
+  rose: '#f43f5e',
+  sky: '#0ea5e9',
+  violet: '#8b5cf6',
+  slate: '#64748b',
+};
+
 /** Ambang batas daya optik FTTH (dBm) */
 export const RX_POWER_THRESHOLDS = {
   normalMinDbm: -25,
@@ -171,3 +180,13 @@ export const TICKET_PRIORITY_MAP: Record<TicketPriority, { label: string; tone: 
   high: { label: 'HIGH', tone: 'amber' },
   critical: { label: 'CRITICAL', tone: 'rose' },
 };
+
+export function getScenarioChartColor(scenario: string): string {
+  const mapped = SCENARIO_STATUS_MAP[scenario as ScenarioTag];
+  return mapped ? TONE_HEX_COLORS[mapped.tone] : TONE_HEX_COLORS.sky;
+}
+
+export function getScenarioShortLabel(scenario: string): string {
+  const mapped = SCENARIO_STATUS_MAP[scenario as ScenarioTag];
+  return mapped ? mapped.label : scenario.toUpperCase();
+}

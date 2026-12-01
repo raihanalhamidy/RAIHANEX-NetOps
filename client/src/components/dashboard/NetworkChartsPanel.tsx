@@ -1,0 +1,156 @@
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from 'recharts';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import {
+  TONE_HEX_COLORS,
+  getScenarioChartColor,
+  getScenarioShortLabel,
+} from '@/config/noc-thresholds';
+import { cn } from '@/lib/utils';
+import type { CustomerItem } from '@/types/netops';
+
+interface NetworkChartsPanelProps {
+  scenarioDistribution: Array<{ name: string; count: number }>;
+  customers: CustomerItem[];
+  isLoading: boolean;
+  className?: string;
+}
+
+const TOOLTIP_STYLE = {
+  backgroundColor: '#0f172a',
+  border: '1px solid #334155',
+  borderRadius: '0.5rem',
+  color: '#f1f5f9',
+  fontSize: '12px',
+  fontFamily: 'var(--font-mono)',
+};
+
+export function NetworkChartsPanel({
+  scenarioDistribution,
+  customers,
+  isLoading,
+  className,
+}: NetworkChartsPanelProps) {
+  const statusChartData = scenarioDistribution.map((item) => ({
+    rawName: item.name,
+    label: getScenarioShortLabel(item.name),
+    count: item.count,
+  }));
+
+  const topTrafficData = [...customers]
+    .sort((a, b) => b.networkState.currentTrafficMbps - a.networkState.currentTrafficMbps)
+    .slice(0, 6)
+    .map((c) => ({
+      name: c.fullName.split(' ')[0],
+      traffic: c.networkState.currentTrafficMbps,
+    }));
+
+  return (
+    <SurfaceCard
+      title="Distribusi Status & Top Trafik"
+      className={cn('flex flex-col', className)}
+      bodyClassName="space-y-4"
+    >
+      {isLoading ? (
+        <div className="space-y-4">
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-36 w-full" />
+        </div>
+      ) : (
+        <>
+          <div>
+            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Distribusi Status
+            </h3>
+            <div className="h-40 w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={statusChartData}
+                  margin={{ top: 4, right: 8, left: -22, bottom: 0 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                  <XAxis
+                    dataKey="label"
+                    tick={{ fill: '#94a3b8', fontSize: 10, fontFamily: 'var(--font-mono)' }}
+                    axisLine={{ stroke: '#334155' }}
+                    tickLine={false}
+                    interval={0}
+                  />
+                  <YAxis
+                    allowDecimals={false}
+                    tick={{ fill: '#94a3b8', fontSize: 10, fontFamily: 'var(--font-mono)' }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
+                    contentStyle={TOOLTIP_STYLE}
+                    formatter={(value: number) => [`${value}`, 'Perangkat']}
+                  />
+                  <Bar dataKey="count" name="Perangkat" radius={[4, 4, 0, 0]}>
+                    {statusChartData.map((entry) => (
+                      <Cell
+                        key={entry.rawName}
+                        fill={getScenarioChartColor(entry.rawName)}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="border-t border-slate-800/60 pt-3.5">
+            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              Top Trafik (Mbps)
+            </h3>
+            <div className="h-36 w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={topTrafficData}
+                  layout="vertical"
+                  margin={{ top: 0, right: 12, left: 4, bottom: 0 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
+                  <XAxis
+                    type="number"
+                    tick={{ fill: '#94a3b8', fontSize: 10, fontFamily: 'var(--font-mono)' }}
+                    axisLine={{ stroke: '#334155' }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={64}
+                    tick={{ fill: '#cbd5e1', fontSize: 11 }}
+                    axisLine={false}
+                    tickLine={false}
+                  />
+                  <Tooltip
+                    cursor={{ fill: 'rgba(56, 189, 248, 0.08)' }}
+                    contentStyle={TOOLTIP_STYLE}
+                    formatter={(value: number) => [`${value} Mbps`, 'Trafik']}
+                  />
+                  <Bar
+                    dataKey="traffic"
+                    fill={TONE_HEX_COLORS.sky}
+                    radius={[0, 4, 4, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </>
+      )}
+    </SurfaceCard>
+  );
+}
