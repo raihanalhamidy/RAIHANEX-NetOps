@@ -135,27 +135,34 @@ export function CustomersTable({
                     <th scope="row" className="px-3 py-2.5 font-normal">
                       <button
                         type="button"
+                        title={customer.fullName}
                         onClick={(e) => {
                           e.stopPropagation();
                           onSelectCustomer(customer);
                         }}
-                        className="block max-w-[165px] truncate text-left text-sm font-semibold text-slate-100 hover:text-sky-400 focus-visible:outline-2 focus-visible:outline-sky-500 cursor-pointer"
+                        className="block max-w-[148px] 2xl:max-w-[180px] truncate text-left text-sm font-semibold text-slate-100 hover:text-sky-400 focus-visible:outline-2 focus-visible:outline-sky-500 cursor-pointer"
                       >
                         {customer.fullName}
                       </button>
-                      <div className="mt-0.5 max-w-[165px] truncate text-xs text-slate-400">
+                      <div
+                        title={customer.package.name}
+                        className="mt-0.5 max-w-[148px] 2xl:max-w-[180px] truncate text-xs text-slate-400"
+                      >
                         {customer.package.name}
                       </div>
                     </th>
 
                     <td className="px-3 py-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="max-w-[175px] truncate font-mono text-xs text-slate-200">
+                      <div className="flex items-center gap-1.5">
+                        <span
+                          title={customer.pppoeUsername}
+                          className="max-w-[230px] xl:max-w-[260px] 2xl:max-w-none truncate font-mono text-xs text-slate-200"
+                        >
                           {customer.pppoeUsername}
                         </span>
                         <StatusPill label={pppoeMeta.label} tone={pppoeMeta.tone} />
                       </div>
-                      <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-slate-400">
+                      <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-slate-400 whitespace-nowrap">
                         <span>{customer.ontSn}</span>
                         <span aria-hidden="true">·</span>
                         <span>{formatUptimeCompact(ns.uptimeSeconds)}</span>
@@ -206,7 +213,7 @@ export function CustomersTable({
                           onChange={(e) =>
                             onScenarioChange(customer.id, e.target.value as ScenarioTag)
                           }
-                          className="h-8 w-36 bg-slate-950/70 text-xs"
+                          className="h-8 w-[132px] bg-slate-950/70 text-xs"
                         >
                           {SCENARIO_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
