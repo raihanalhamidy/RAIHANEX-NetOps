@@ -50,17 +50,6 @@ export interface MikrotikPppProfile {
   'rate-limit'?: string;
 }
 
-export interface MikrotikSimpleQueue {
-  '.id': string;
-  name: string;
-  target?: string;
-  'max-limit'?: string;
-  rate?: string;
-  dynamic?: string;
-  disabled?: string;
-  comment?: string;
-}
-
 export interface MikrotikInterface {
   '.id'?: string;
   name: string;
@@ -175,11 +164,6 @@ export async function getPppActive(): Promise<MikrotikPppActive[]> {
 
 export async function getPppProfiles(): Promise<MikrotikPppProfile[]> {
   const result = await mikrotikRequest<MikrotikPppProfile[]>('/ppp/profile');
-  return Array.isArray(result) ? result : [];
-}
-
-export async function getSimpleQueues(): Promise<MikrotikSimpleQueue[]> {
-  const result = await mikrotikRequest<MikrotikSimpleQueue[]>('/queue/simple');
   return Array.isArray(result) ? result : [];
 }
 
