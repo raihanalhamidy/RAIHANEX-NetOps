@@ -21,6 +21,19 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().min(1).optional().default('12h'),
   DEFAULT_ADMIN_USERNAME: z.string().optional().default(''),
   DEFAULT_ADMIN_PASSWORD: z.string().optional().default(''),
+  BILLING_AUTO_ISOLATE_ENABLED: z
+    .string()
+    .optional()
+    .default('true')
+    .transform((value) => {
+      const normalized = value.trim().toLowerCase();
+      return normalized !== 'false' && normalized !== '0' && normalized !== 'no';
+    }),
+  BILLING_AUTO_ISOLATE_INTERVAL_MS: z.coerce
+    .number()
+    .int()
+    .positive()
+    .default(15 * 60 * 1000),
 });
 
 const parsed = envSchema.safeParse(process.env);

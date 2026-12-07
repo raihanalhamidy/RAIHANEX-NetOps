@@ -5,9 +5,11 @@ import {
   integer,
   numeric,
   boolean,
+  date,
   timestamp,
   jsonb,
   index,
+  uniqueIndex,
 } from 'drizzle-orm/pg-core';
 
 // 1. Tabel packages
@@ -33,6 +35,7 @@ export const customers = pgTable(
     pppoeUsername: text('pppoe_username').notNull().unique(),
     ontSn: text('ont_sn').notNull().unique(),
     billingStatus: text('billing_status').notNull().default('paid'),
+    billingDueDay: integer('billing_due_day').notNull().default(10),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [
@@ -176,6 +179,66 @@ export const users = pgTable(
   (table) => [index('idx_users_role').on(table.role)]
 );
 
+// 10. Tabel billing_packages
+export const billingPackages = pgTable('billing_packages', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  name: text('name').notNull().unique(),
+  mikrotikProfile: text('mikrotik_profile').notNull().unique(),
+  speedMbps: integer('speed_mbps').notNull(),
+  monthlyPrice: integer('monthly_price').notNull(),
+  isActive: boolean('is_active').notNull().default(true),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+  updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+});
+
+// 11. Tabel invoices
+export const invoices = pgTable(
+  'invoices',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    invoiceNumber: text('invoice_number').notNull().unique(),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    packageName: text('package_name').notNull(),
+    billingPeriod: text('billing_period').notNull(),
+    amount: integer('amount').notNull(),
+    originalDueDate: date('original_due_date', { mode: 'string' }).notNull(),
+    dueDate: date('due_date', { mode: 'string' }).notNull(),
+    extensionDays: integer('extension_days').notNull().default(0),
+    extensionNote: text('extension_note'),
+    status: text('status').notNull().default('unpaid'),
+    paidAt: timestamp('paid_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index('idx_invoices_status_due_date').on(table.status, table.dueDate),
+    uniqueIndex('idx_invoices_customer_period').on(table.customerId, table.billingPeriod),
+  ]
+);
+
+// 12. Tabel payments
+export const payments = pgTable(
+  'payments',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    invoiceId: uuid('invoice_id')
+      .notNull()
+      .references(() => invoices.id, { onDelete: 'cascade' }),
+    customerId: uuid('customer_id')
+      .notNull()
+      .references(() => customers.id, { onDelete: 'cascade' }),
+    amount: integer('amount').notNull(),
+    method: text('method').notNull(),
+    reference: text('reference'),
+    note: text('note'),
+    recordedBy: text('recorded_by').notNull(),
+    paidAt: timestamp('paid_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('idx_payments_invoice_id').on(table.invoiceId)]
+);
+
 export type PackageRow = typeof packages.$inferSelect;
 export type CustomerRow = typeof customers.$inferSelect;
 export type NetworkStateRow = typeof networkStates.$inferSelect;
@@ -185,3 +248,6 @@ export type AiActionRequestRow = typeof aiActionRequests.$inferSelect;
 export type TicketRow = typeof tickets.$inferSelect;
 export type AiAuditLogRow = typeof aiAuditLogs.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
+export type BillingPackageRow = typeof billingPackages.$inferSelect;
+export type InvoiceRow = typeof invoices.$inferSelect;
+export type PaymentRow = typeof payments.$inferSelect;

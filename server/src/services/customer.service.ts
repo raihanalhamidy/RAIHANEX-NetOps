@@ -62,6 +62,7 @@ export async function listCustomersWithState(filters: CustomerFilters = {}) {
     })
     .map((row) => ({
       ...row.customer,
+      billingDueDay: row.customer.billingDueDay,
       package: row.package,
       networkState: {
         ...row.networkState,
@@ -154,6 +155,7 @@ export async function getCustomerDetail(customerId: string) {
 
   return {
     ...row.customer,
+    billingDueDay: row.customer.billingDueDay,
     package: row.package,
     networkState: {
       ...row.networkState,
