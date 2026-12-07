@@ -27,6 +27,8 @@ trigger: always_on
 
 ## Coding Standards & Security
 - Strict TypeScript across `/client` and `/server`; avoid `any`.
+- Modularitas & Ukuran File: wajib modular per domain, jaga ukuran file tetap ramping (pecah menjadi sub-modul jika >300–350 baris untuk logic/UI), serta pisahkan UI–hook–config.
+- Error Handling: gunakan `AppError` (atau turunannya) dengan HTTP status code, error code terstruktur, dan pesan yang jelas tanpa over-engineering.
 - Validate all Express API inputs with Zod and return consistent JSON responses (`{ success: boolean, data?: T, error?: string }`).
 - NEVER hardcode credentials, `DATABASE_URL`, or AI API keys; always load from `.env` and keep `.env.example` updated.
 - Run `npm run typecheck` or `npx tsc --noEmit` to verify there are no TypeScript errors after major edits.

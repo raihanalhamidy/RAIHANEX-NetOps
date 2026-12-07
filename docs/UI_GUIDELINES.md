@@ -34,12 +34,17 @@ Aplikasi menggunakan tema gelap (*dark-first*) berdensitas tinggi khas aplikasi 
 
 ---
 
-## 3. Copywriting "Teksless" Standar NOC
+## 3. Copywriting "Teksless", Anti-Badge-Bloat & Lokalisasi
 
-- Utamakan angka, ikon, dan label pendek di atas paragraf instruksi.
-- Dilarang mengulang informasi yang sudah jelas terbaca pada badge atau angka metrik (hindari kalimat seperti *"Status perangkat saat ini sedang dalam kondisi..."*).
-- Gunakan label status seragam dan ringkas:
-  `ONLINE`, `OFFLINE`, `LOS`, `HIGH RX`, `HANG`, `ISOLIR`, `OK`, `WARN`, `STUCK`, `BW FULL`.
+- **Teksless Standar NOC:** Utamakan angka, ikon, dan label pendek di atas paragraf instruksi; dilarang mengulang informasi yang sudah jelas di badge/metrik.
+- **Anti-Badge-Bloat:**
+  - Maksimal **1 status pill** per baris tabel.
+  - Dilarang membungkus metadata biasa (paket, metode bayar, tanggal) menjadi badge.
+  - Dilarang memasang badge dekoratif di header.
+  - Label tombol maksimal **1–2 kata** (aksi tabel gunakan ikon + tooltip).
+- **Kamus `locales` (ID/EN Ready):** Seluruh teks UI wajib lewat kamus `locales` (tanpa hardcode string UI) dengan default istilah Indo-Teknis NOC:
+  - Status Perangkat/Sesi: `ONLINE`, `OFFLINE`, `LOS`, `HIGH RX`, `HANG`, `OK`, `WARN`, `STUCK`, `BW FULL`.
+  - Billing: `Tagihan`, `LUNAS`, `BELUM BAYAR`, `TELAT`, `ISOLIR`, `BATAL`.
 
 ---
 
