@@ -1,4 +1,4 @@
-import { asc, eq } from 'drizzle-orm';
+import { asc, sql } from 'drizzle-orm';
 import {
   getDevices as getGenieacsDevices,
   parseOntTelemetry,
@@ -7,9 +7,9 @@ import {
 import {
   getPppActive,
   getPppSecrets,
-  getSimpleQueues,
+  getPppoeTrafficMap,
   type MikrotikPppActive,
-  type MikrotikSimpleQueue,
+  type MikrotikPppoeTraffic,
 } from '../clients/mikrotik.client.js';
 import { db } from '../db/index.js';
 import { customers, networkStates, packages, type PackageRow } from '../db/schema.js';
@@ -28,6 +28,7 @@ interface ParsedSecretComment {
 }
 
 const SYNC_INTERVAL_MS = 30_000;
+const UPSERT_BATCH_SIZE = 200;
 let syncInFlight: Promise<LiveSyncSummary> | null = null;
 let syncTimer: NodeJS.Timeout | null = null;
 
@@ -80,12 +81,31 @@ export function parseMikrotikUptime(uptime?: string): number {
   return matchedAnyToken ? total : 0;
 }
 
-function parseSimpleQueueMbps(queue?: MikrotikSimpleQueue): number {
-  if (!queue?.rate) return 0;
-  const parts = queue.rate.split('/').map((v) => Number(v.trim()));
-  const maxBps = parts.reduce((acc, n) => (Number.isFinite(n) && n > acc ? n : acc), 0);
-  if (maxBps <= 0) return 0;
-  return Number((maxBps / 1_000_000).toFixed(2));
+export function resolveSyncedTrafficMbps(params: {
+  isOnline: boolean;
+  trafficPollSucceeded: boolean;
+  liveTraffic?: MikrotikPppoeTraffic;
+  previousTrafficMbps?: string | number | null;
+}): number {
+  if (!params.isOnline) {
+    return 0;
+  }
+
+  if (params.trafficPollSucceeded) {
+    const peak = params.liveTraffic?.peakMbps;
+    return typeof peak === 'number' && Number.isFinite(peak) && peak > 0
+      ? Number(peak.toFixed(2))
+      : 0;
+  }
+
+  const previous =
+    typeof params.previousTrafficMbps === 'number'
+      ? params.previousTrafficMbps
+      : typeof params.previousTrafficMbps === 'string'
+        ? Number(params.previousTrafficMbps)
+        : 0;
+
+  return Number.isFinite(previous) && previous > 0 ? Number(previous.toFixed(2)) : 0;
 }
 
 export function resolveSyncedBillingStatus(
@@ -173,32 +193,71 @@ function computeScenarioTag(params: {
   return 'normal';
 }
 
+interface PreparedSyncRecord {
+  pppoeUsername: string;
+  customerValues: {
+    fullName: string;
+    phone: string;
+    address: string;
+    packageId: string;
+    pppoeUsername: string;
+    ontSn: string;
+    billingStatus: BillingStatus;
+  };
+  networkStatePayload: {
+    pppoeStatus: PppoeStatus;
+    opticalStatus: OpticalStatus;
+    rxPowerDbm: string | null;
+    ontRamUsagePct: number;
+    currentTrafficMbps: string;
+    uptimeSeconds: number;
+    scenarioTag: ScenarioTag;
+    updatedAt: Date;
+  };
+}
+
 async function performLiveSync(): Promise<LiveSyncSummary> {
-  const [secrets, activeList, simpleQueues, genieDevicesRaw, allPackages, existingCustomers] =
-    await Promise.all([
-      getPppSecrets(),
-      getPppActive(),
-      getSimpleQueues().catch(() => [] as MikrotikSimpleQueue[]),
-      getGenieacsDevices(),
-      db.select().from(packages).orderBy(asc(packages.speedMbps)),
-      db.select().from(customers),
-    ]);
+  const trafficPromise = getPppoeTrafficMap()
+    .then((map) => ({ ok: true as const, map }))
+    .catch((error: unknown) => ({
+      ok: false as const,
+      error: error instanceof Error ? error.message : 'Gagal mengambil trafik interface PPPoE.',
+    }));
+
+  const [
+    secrets,
+    activeList,
+    trafficResult,
+    genieDevicesRaw,
+    allPackages,
+    existingCustomers,
+    existingNetworkStates,
+  ] = await Promise.all([
+    getPppSecrets(),
+    getPppActive(),
+    trafficPromise,
+    getGenieacsDevices(),
+    db.select().from(packages).orderBy(asc(packages.speedMbps)),
+    db.select().from(customers),
+    db.select().from(networkStates),
+  ]);
 
   if (allPackages.length === 0) {
     throw new Error('Tabel packages di Supabase kosong; minimal satu paket wajib tersedia.');
   }
 
+  const warnings: string[] = [];
+  const trafficPollSucceeded = trafficResult.ok;
+  const trafficMap = trafficResult.ok
+    ? trafficResult.map
+    : new Map<string, MikrotikPppoeTraffic>();
+  if (!trafficResult.ok) {
+    warnings.push(`Gagal mengambil trafik real-time PPPoE: ${trafficResult.error}`);
+  }
+
   const activeByUser = new Map<string, MikrotikPppActive>();
   for (const session of activeList) {
     activeByUser.set(session.name, session);
-  }
-
-  const queueByUser = new Map<string, MikrotikSimpleQueue>();
-  for (const queue of simpleQueues) {
-    if (queue.name.startsWith('<pppoe-') && queue.name.endsWith('>')) {
-      const uname = queue.name.slice(7, -1);
-      queueByUser.set(uname, queue);
-    }
   }
 
   const genieBySn = new Map<string, ParsedOntTelemetry>();
@@ -214,13 +273,23 @@ async function performLiveSync(): Promise<LiveSyncSummary> {
   }
 
   const existingByUsername = new Map(existingCustomers.map((c) => [c.pppoeUsername, c]));
+  const existingStateByCustomerId = new Map(
+    existingNetworkStates.map((state) => [state.customerId, state])
+  );
 
   let importedCount = 0;
   let updatedCount = 0;
-  const warnings: string[] = [];
   const now = new Date();
+  const seenUsernames = new Set<string>();
+  const preparedRecords: PreparedSyncRecord[] = [];
 
   for (const secret of secrets) {
+    if (seenUsernames.has(secret.name)) {
+      warnings.push(`Duplikat PPP secret untuk ${secret.name} dilewati.`);
+      continue;
+    }
+    seenUsernames.add(secret.name);
+
     const meta = parseSecretComment(secret.comment);
     const existing = existingByUsername.get(secret.name);
     const resolvedPkg = resolvePackage(allPackages, meta.pkg, secret.profile);
@@ -249,44 +318,9 @@ async function performLiveSync(): Promise<LiveSyncSummary> {
             : null;
     const billingStatus = resolveSyncedBillingStatus(secret.profile, currentBillingStatus);
 
-    let customerId: string;
-
     if (existing) {
-      const [updatedCustomer] = await db
-        .update(customers)
-        .set({
-          fullName,
-          packageId: resolvedPkg.id,
-          ontSn: resolvedSn,
-          billingStatus,
-        })
-        .where(eq(customers.id, existing.id))
-        .returning({ id: customers.id });
-      customerId = updatedCustomer.id;
       updatedCount += 1;
     } else {
-      const [insertedCustomer] = await db
-        .insert(customers)
-        .values({
-          fullName,
-          phone: '081200000000',
-          address: 'Lab FTTH RAIHANEX (Auto-Imported)',
-          packageId: resolvedPkg.id,
-          pppoeUsername: secret.name,
-          ontSn: resolvedSn,
-          billingStatus,
-        })
-        .onConflictDoUpdate({
-          target: customers.pppoeUsername,
-          set: {
-            fullName,
-            packageId: resolvedPkg.id,
-            ontSn: resolvedSn,
-            billingStatus,
-          },
-        })
-        .returning({ id: customers.id });
-      customerId = insertedCustomer.id;
       importedCount += 1;
     }
 
@@ -295,9 +329,14 @@ async function performLiveSync(): Promise<LiveSyncSummary> {
     const uptimeSeconds = activeSession ? parseMikrotikUptime(activeSession.uptime) : 0;
     const rxPowerDbm = genieDevice?.rxPowerDbm ?? null;
     const ontRamUsagePct = genieDevice ? genieDevice.ramUsagePct : 0;
-    const trafficMbps = activeSession
-      ? parseSimpleQueueMbps(queueByUser.get(secret.name))
-      : 0;
+
+    const previousState = existing ? existingStateByCustomerId.get(existing.id) : undefined;
+    const trafficMbps = resolveSyncedTrafficMbps({
+      isOnline: Boolean(activeSession),
+      trafficPollSucceeded,
+      liveTraffic: trafficMap.get(secret.name),
+      previousTrafficMbps: previousState?.currentTrafficMbps,
+    });
 
     const isLos =
       (pppoeStatus === 'offline' && !genieDevice) ||
@@ -314,10 +353,18 @@ async function performLiveSync(): Promise<LiveSyncSummary> {
       packageSpeedMbps: resolvedPkg.speedMbps,
     });
 
-    await db
-      .insert(networkStates)
-      .values({
-        customerId,
+    preparedRecords.push({
+      pppoeUsername: secret.name,
+      customerValues: {
+        fullName,
+        phone: existing?.phone ?? '081200000000',
+        address: existing?.address ?? 'Lab FTTH RAIHANEX (Auto-Imported)',
+        packageId: resolvedPkg.id,
+        pppoeUsername: secret.name,
+        ontSn: resolvedSn,
+        billingStatus,
+      },
+      networkStatePayload: {
         pppoeStatus,
         opticalStatus,
         rxPowerDbm: rxPowerDbm !== null ? rxPowerDbm.toFixed(2) : null,
@@ -326,20 +373,67 @@ async function performLiveSync(): Promise<LiveSyncSummary> {
         uptimeSeconds,
         scenarioTag,
         updatedAt: now,
+      },
+    });
+  }
+
+  if (preparedRecords.length > 0) {
+    const customerIdByUsername = new Map<string, string>();
+
+    for (let i = 0; i < preparedRecords.length; i += UPSERT_BATCH_SIZE) {
+      const chunk = preparedRecords.slice(i, i + UPSERT_BATCH_SIZE);
+      const upsertedCustomers = await db
+        .insert(customers)
+        .values(chunk.map((item) => item.customerValues))
+        .onConflictDoUpdate({
+          target: customers.pppoeUsername,
+          set: {
+            fullName: sql`excluded.full_name`,
+            packageId: sql`excluded.package_id`,
+            ontSn: sql`excluded.ont_sn`,
+            billingStatus: sql`excluded.billing_status`,
+          },
+        })
+        .returning({
+          id: customers.id,
+          pppoeUsername: customers.pppoeUsername,
+        });
+
+      for (const row of upsertedCustomers) {
+        customerIdByUsername.set(row.pppoeUsername, row.id);
+      }
+    }
+
+    const networkStateRows = preparedRecords
+      .map((item) => {
+        const customerId = customerIdByUsername.get(item.pppoeUsername);
+        if (!customerId) return null;
+        return {
+          customerId,
+          ...item.networkStatePayload,
+        };
       })
-      .onConflictDoUpdate({
-        target: networkStates.customerId,
-        set: {
-          pppoeStatus,
-          opticalStatus,
-          rxPowerDbm: rxPowerDbm !== null ? rxPowerDbm.toFixed(2) : null,
-          ontRamUsagePct,
-          currentTrafficMbps: trafficMbps.toFixed(2),
-          uptimeSeconds,
-          scenarioTag,
-          updatedAt: now,
-        },
-      });
+      .filter((row): row is NonNullable<typeof row> => row !== null);
+
+    for (let i = 0; i < networkStateRows.length; i += UPSERT_BATCH_SIZE) {
+      const chunk = networkStateRows.slice(i, i + UPSERT_BATCH_SIZE);
+      await db
+        .insert(networkStates)
+        .values(chunk)
+        .onConflictDoUpdate({
+          target: networkStates.customerId,
+          set: {
+            pppoeStatus: sql`excluded.pppoe_status`,
+            opticalStatus: sql`excluded.optical_status`,
+            rxPowerDbm: sql`excluded.rx_power_dbm`,
+            ontRamUsagePct: sql`excluded.ont_ram_usage_pct`,
+            currentTrafficMbps: sql`excluded.current_traffic_mbps`,
+            uptimeSeconds: sql`excluded.uptime_seconds`,
+            scenarioTag: sql`excluded.scenario_tag`,
+            updatedAt: sql`excluded.updated_at`,
+          },
+        });
+    }
   }
 
   return {
