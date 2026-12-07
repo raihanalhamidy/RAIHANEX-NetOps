@@ -1,7 +1,8 @@
 import { Package, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { PackageFormModal } from '@/components/billing/PackageFormModal';
 import { Button } from '@/components/ui/Button';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconActionButton } from '@/components/ui/IconActionButton';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -40,13 +41,7 @@ export function PackagesPanel({
   const { t, formatCurrency } = useI18n();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPackage, setEditingPackage] = useState<BillingPackage | null>(null);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!confirmDeleteId) return;
-    const timer = window.setTimeout(() => setConfirmDeleteId(null), 4000);
-    return () => window.clearTimeout(timer);
-  }, [confirmDeleteId]);
+  const [deleteTarget, setDeleteTarget] = useState<BillingPackage | null>(null);
 
   const openCreate = () => {
     setEditingPackage(null);
@@ -58,13 +53,14 @@ export function PackagesPanel({
     setModalOpen(true);
   };
 
-  const handleDeleteClick = async (pkgId: string) => {
-    if (confirmDeleteId !== pkgId) {
-      setConfirmDeleteId(pkgId);
-      return;
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return;
+    try {
+      await onDelete(deleteTarget.id);
+      setDeleteTarget(null);
+    } catch {
+      // Error ditangani toast oleh hook
     }
-    setConfirmDeleteId(null);
-    await onDelete(pkgId).catch(() => undefined);
   };
 
   const colSpan = isAdmin ? 5 : 4;
@@ -138,7 +134,6 @@ export function PackagesPanel({
                 </tr>
               ) : (
                 packages.map((pkg) => {
-                  const isConfirming = confirmDeleteId === pkg.id;
                   const isDeleting = deletingId === pkg.id;
                   return (
                     <tr key={pkg.id} className="transition-colors hover:bg-slate-800/40">
@@ -169,13 +164,8 @@ export function PackagesPanel({
                               tooltipAlign="right"
                               disabled={isDeleting}
                               icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
-                              label={
-                                isConfirming
-                                  ? t('billing.action.confirmDelete')
-                                  : t('billing.action.delete')
-                              }
-                              className={isConfirming ? 'border-rose-500 bg-rose-500/30' : ''}
-                              onClick={() => void handleDeleteClick(pkg.id)}
+                              label={t('billing.action.delete')}
+                              onClick={() => setDeleteTarget(pkg)}
                             />
                           </div>
                         </td>
@@ -196,6 +186,22 @@ export function PackagesPanel({
         onClose={() => setModalOpen(false)}
         onCreate={onCreate}
         onUpdate={onUpdate}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title={t('billing.confirm.deletePkgTitle')}
+        message={
+          deleteTarget
+            ? t('billing.confirm.deletePkgMessage', { name: deleteTarget.name })
+            : ''
+        }
+        confirmLabel={t('billing.action.delete')}
+        cancelLabel={t('billing.action.cancel')}
+        variant="danger"
+        isPending={Boolean(deleteTarget && deletingId === deleteTarget.id)}
+        onConfirm={() => void handleConfirmDelete()}
+        onCancel={() => setDeleteTarget(null)}
       />
     </div>
   );

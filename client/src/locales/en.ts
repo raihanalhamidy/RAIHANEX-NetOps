@@ -59,14 +59,25 @@ export const en: TranslationDict = {
   'billing.action.isolate': 'Isolate',
   'billing.action.restore': 'Restore',
   'billing.action.void': 'Void',
-  'billing.action.confirmVoid': 'Confirm Void?',
   'billing.action.cancel': 'Cancel',
   'billing.action.save': 'Save',
   'billing.action.add': 'Add',
   'billing.action.edit': 'Edit',
   'billing.action.delete': 'Delete',
-  'billing.action.confirmDelete': 'Confirm Delete?',
   'billing.action.confirm': 'Confirm',
+
+  // Confirm dialogs
+  'billing.confirm.generateTitle': 'Generate Invoices',
+  'billing.confirm.generateMessage': 'Generate monthly invoices for {period}?',
+  'billing.confirm.autoIsolateTitle': 'Check Isolate',
+  'billing.confirm.autoIsolateMessage':
+    'Customers with overdue invoices will be isolated now.',
+  'billing.confirm.voidTitle': 'Void Invoice',
+  'billing.confirm.voidMessage': 'Void invoice {invoice} for {customer}?',
+  'billing.confirm.restoreTitle': 'Restore Customer',
+  'billing.confirm.restoreMessage': 'Restore service for {customer}?',
+  'billing.confirm.deletePkgTitle': 'Delete Package',
+  'billing.confirm.deletePkgMessage': 'Delete package {name} from billing?',
 
   // Table columns
   'billing.col.customer': 'Customer',

@@ -57,14 +57,25 @@ export const id = {
   'billing.action.isolate': 'Isolir',
   'billing.action.restore': 'Buka',
   'billing.action.void': 'Batal',
-  'billing.action.confirmVoid': 'Konfirmasi Batal?',
   'billing.action.cancel': 'Batal',
   'billing.action.save': 'Simpan',
   'billing.action.add': 'Tambah',
   'billing.action.edit': 'Edit',
   'billing.action.delete': 'Hapus',
-  'billing.action.confirmDelete': 'Konfirmasi Hapus?',
   'billing.action.confirm': 'Konfirmasi',
+
+  // Confirm dialogs
+  'billing.confirm.generateTitle': 'Buat Tagihan',
+  'billing.confirm.generateMessage': 'Buat tagihan bulanan periode {period}?',
+  'billing.confirm.autoIsolateTitle': 'Cek Isolir',
+  'billing.confirm.autoIsolateMessage':
+    'Pelanggan dengan tagihan lewat jatuh tempo akan diisolir sekarang.',
+  'billing.confirm.voidTitle': 'Batalkan Tagihan',
+  'billing.confirm.voidMessage': 'Batalkan tagihan {invoice} milik {customer}?',
+  'billing.confirm.restoreTitle': 'Buka Isolir',
+  'billing.confirm.restoreMessage': 'Buka isolir layanan untuk {customer}?',
+  'billing.confirm.deletePkgTitle': 'Hapus Paket',
+  'billing.confirm.deletePkgMessage': 'Hapus paket {name} dari daftar billing?',
 
   // Table columns
   'billing.col.customer': 'Pelanggan',

@@ -1,6 +1,7 @@
 import { Receipt, Search } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { InvoiceTableRow } from '@/components/billing/InvoiceTableRow';
+import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Input } from '@/components/ui/Input';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -52,21 +53,27 @@ export function InvoiceTable({
   onRestoreCustomer,
 }: InvoiceTableProps) {
   const { t } = useI18n();
-  const [confirmVoidId, setConfirmVoidId] = useState<string | null>(null);
+  const [voidTarget, setVoidTarget] = useState<Invoice | null>(null);
+  const [restoreTarget, setRestoreTarget] = useState<Invoice | null>(null);
 
-  useEffect(() => {
-    if (!confirmVoidId) return;
-    const timer = window.setTimeout(() => setConfirmVoidId(null), 4000);
-    return () => window.clearTimeout(timer);
-  }, [confirmVoidId]);
-
-  const handleVoidClick = (invoiceId: string) => {
-    if (confirmVoidId !== invoiceId) {
-      setConfirmVoidId(invoiceId);
-      return;
+  const handleConfirmVoid = async () => {
+    if (!voidTarget) return;
+    try {
+      await onVoidInvoice(voidTarget.id);
+      setVoidTarget(null);
+    } catch {
+      // Error ditangani toast oleh hook
     }
-    setConfirmVoidId(null);
-    void onVoidInvoice(invoiceId).catch(() => undefined);
+  };
+
+  const handleConfirmRestore = async () => {
+    if (!restoreTarget) return;
+    try {
+      await onRestoreCustomer(restoreTarget.customerId);
+      setRestoreTarget(null);
+    } catch {
+      // Error ditangani toast oleh hook
+    }
   };
 
   return (
@@ -181,13 +188,10 @@ export function InvoiceTable({
                     invoice={inv}
                     isAdmin={isAdmin}
                     isBusy={busyInvoiceId === inv.id || restoringCustomerId === inv.customerId}
-                    isConfirmingVoid={confirmVoidId === inv.id}
                     onPay={onPayInvoice}
                     onExtend={onExtendInvoice}
-                    onVoidClick={handleVoidClick}
-                    onRestore={(customerId) =>
-                      void onRestoreCustomer(customerId).catch(() => undefined)
-                    }
+                    onVoid={setVoidTarget}
+                    onRestore={setRestoreTarget}
                   />
                 ))
               )}
@@ -195,6 +199,43 @@ export function InvoiceTable({
           </table>
         </div>
       </SurfaceCard>
+
+      <ConfirmDialog
+        open={Boolean(voidTarget)}
+        title={t('billing.confirm.voidTitle')}
+        message={
+          voidTarget
+            ? t('billing.confirm.voidMessage', {
+                invoice: voidTarget.invoiceNumber,
+                customer: voidTarget.customer.fullName,
+              })
+            : ''
+        }
+        confirmLabel={t('billing.action.void')}
+        cancelLabel={t('billing.action.cancel')}
+        variant="danger"
+        isPending={Boolean(voidTarget && busyInvoiceId === voidTarget.id)}
+        onConfirm={() => void handleConfirmVoid()}
+        onCancel={() => setVoidTarget(null)}
+      />
+
+      <ConfirmDialog
+        open={Boolean(restoreTarget)}
+        title={t('billing.confirm.restoreTitle')}
+        message={
+          restoreTarget
+            ? t('billing.confirm.restoreMessage', {
+                customer: restoreTarget.customer.fullName,
+              })
+            : ''
+        }
+        confirmLabel={t('billing.action.restore')}
+        cancelLabel={t('billing.action.cancel')}
+        variant="primary"
+        isPending={Boolean(restoreTarget && restoringCustomerId === restoreTarget.customerId)}
+        onConfirm={() => void handleConfirmRestore()}
+        onCancel={() => setRestoreTarget(null)}
+      />
     </div>
   );
 }

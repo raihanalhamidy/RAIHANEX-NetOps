@@ -9,21 +9,19 @@ interface InvoiceTableRowProps {
   invoice: Invoice;
   isAdmin: boolean;
   isBusy: boolean;
-  isConfirmingVoid: boolean;
   onPay: (invoice: Invoice) => void;
   onExtend: (invoice: Invoice) => void;
-  onVoidClick: (invoiceId: string) => void;
-  onRestore: (customerId: string) => void;
+  onVoid: (invoice: Invoice) => void;
+  onRestore: (invoice: Invoice) => void;
 }
 
 export function InvoiceTableRow({
   invoice,
   isAdmin,
   isBusy,
-  isConfirmingVoid,
   onPay,
   onExtend,
-  onVoidClick,
+  onVoid,
   onRestore,
 }: InvoiceTableRowProps) {
   const { t, formatDate, formatCurrency } = useI18n();
@@ -115,7 +113,7 @@ export function InvoiceTableRow({
                 disabled={isBusy}
                 icon={<Unlock className="h-3.5 w-3.5" aria-hidden="true" />}
                 label={t('billing.action.restore')}
-                onClick={() => onRestore(invoice.customerId)}
+                onClick={() => onRestore(invoice)}
               />
             )}
             {isOpen && isAdmin && (
@@ -124,13 +122,8 @@ export function InvoiceTableRow({
                 tooltipAlign="right"
                 disabled={isBusy}
                 icon={<Ban className="h-3.5 w-3.5" aria-hidden="true" />}
-                label={
-                  isConfirmingVoid
-                    ? t('billing.action.confirmVoid')
-                    : t('billing.action.void')
-                }
-                className={isConfirmingVoid ? 'border-rose-500 bg-rose-500/30' : ''}
-                onClick={() => onVoidClick(invoice.id)}
+                label={t('billing.action.void')}
+                onClick={() => onVoid(invoice)}
               />
             )}
           </div>
