@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 
 interface DialogProps {
@@ -8,9 +9,18 @@ interface DialogProps {
   title: string;
   children: ReactNode;
   className?: string;
+  disableDismiss?: boolean;
 }
 
-export function Dialog({ open, onClose, title, children, className }: DialogProps) {
+export function Dialog({
+  open,
+  onClose,
+  title,
+  children,
+  className,
+  disableDismiss = false,
+}: DialogProps) {
+  const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -34,7 +44,14 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
       onClose();
     };
 
+    const handleCancel = (e: Event) => {
+      if (disableDismiss) {
+        e.preventDefault();
+      }
+    };
+
     dialog.addEventListener('close', handleClose);
+    dialog.addEventListener('cancel', handleCancel);
 
     // Fallback light-dismiss untuk browser tanpa HTMLDialogElement.prototype.closedBy
     let cleanupFallback: (() => void) | undefined;
@@ -50,9 +67,14 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
         );
       };
       const onPointerDown = (e: PointerEvent) => {
+        if (disableDismiss) return;
         pressedOutside = isOutside(e);
       };
       const onPointerUp = (e: PointerEvent) => {
+        if (disableDismiss) {
+          pressedOutside = false;
+          return;
+        }
         if (pressedOutside && isOutside(e)) {
           dialog.close();
         }
@@ -68,15 +90,16 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
 
     return () => {
       dialog.removeEventListener('close', handleClose);
+      dialog.removeEventListener('cancel', handleCancel);
       cleanupFallback?.();
     };
-  }, [onClose]);
+  }, [onClose, disableDismiss]);
 
   return (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
-      {...({ closedby: 'any' } as Record<string, string>)}
+      {...({ closedby: disableDismiss ? 'none' : 'any' } as Record<string, string>)}
       className={cn(
         'm-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-slate-800 bg-slate-900 p-0 text-slate-100 shadow-2xl open:flex open:flex-col',
         className
@@ -88,9 +111,12 @@ export function Dialog({ open, onClose, title, children, className }: DialogProp
         </h1>
         <button
           type="button"
-          onClick={() => dialogRef.current?.close()}
-          aria-label="Tutup dialog"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-sky-500"
+          disabled={disableDismiss}
+          onClick={() => {
+            if (!disableDismiss) dialogRef.current?.close();
+          }}
+          aria-label={t('common.closeDialog')}
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-sky-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

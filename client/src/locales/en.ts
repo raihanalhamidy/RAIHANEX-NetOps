@@ -24,10 +24,15 @@ export const en: TranslationDict = {
   'billing.tab.packages': 'Packages',
   'billing.period': 'Period',
   'billing.allPeriods': 'All Periods',
-  'billing.searchPlaceholder': 'Search customer, PPPoE, invoice no...',
+  'billing.searchPlaceholder': 'Search name, PPPoE, invoice...',
   'billing.searchLabel': 'Search invoices',
   'billing.emptyInvoices': 'No invoices match this filter',
   'billing.emptyPackages': 'No billing packages configured',
+  'billing.error.loadInvoices': 'Failed to load invoices.',
+  'billing.error.loadPackages': 'Failed to load packages.',
+  'common.retry': 'Retry',
+  'common.closeDialog': 'Close dialog',
+  'common.closeDrawer': 'Close detail panel',
 
   // KPI cards
   'billing.kpi.totalBilled': 'Total Billed',
@@ -54,12 +59,16 @@ export const en: TranslationDict = {
   // Action labels (1-2 words max)
   'billing.action.generate': 'Generate',
   'billing.action.checkIsolate': 'Check Isolate',
+  'billing.action.runIsolate': 'Run Check',
   'billing.action.pay': 'Pay',
-  'billing.action.extend': '+Days',
+  'billing.action.extend': 'Extend',
   'billing.action.isolate': 'Isolate',
   'billing.action.restore': 'Restore',
   'billing.action.void': 'Void',
-  'billing.action.cancel': 'Cancel',
+  'billing.action.voidConfirm': 'Yes, Void',
+  'billing.action.close': 'Close',
+  'billing.action.dismiss': 'Cancel',
+  'billing.action.cancel': 'Close',
   'billing.action.save': 'Save',
   'billing.action.add': 'Add',
   'billing.action.edit': 'Edit',
@@ -80,6 +89,7 @@ export const en: TranslationDict = {
   'billing.confirm.deletePkgMessage': 'Delete package {name} from billing?',
 
   // Table columns
+  'billing.col.invoice': 'Invoice',
   'billing.col.customer': 'Customer',
   'billing.col.package': 'Package',
   'billing.col.amount': 'Amount',
@@ -120,6 +130,9 @@ export const en: TranslationDict = {
   'billing.extend.dateLabel': 'New Due Date',
   'billing.extend.noteLabel': 'Note',
   'billing.extend.notePlaceholder': 'Extension reason (optional)',
+  'billing.extend.preview': 'New due date: {date}',
+  'billing.extend.daysError': 'Enter between 1 and 90 days.',
+  'billing.extend.dateError': 'Date must be after the current due date.',
 
   // Package modal
   'billing.package.addTitle': 'Add Package',
@@ -129,6 +142,11 @@ export const en: TranslationDict = {
   'billing.package.speedMbps': 'Speed (Mbps)',
   'billing.package.monthlyPrice': 'Monthly Price (IDR)',
   'billing.package.active': 'Active Package',
+  'billing.package.inactiveTooltip': 'Inactive package',
+  'billing.package.nameError': 'Package name must be at least 2 characters.',
+  'billing.package.profileError': 'MikroTik profile must be at least 2 characters.',
+  'billing.package.speedError': 'Speed must be a whole number of at least 1 Mbps.',
+  'billing.package.priceError': 'Price must be a whole number >= 0.',
 
   // Customer drawer billing controls
   'billing.drawer.title': 'Billing',
@@ -160,5 +178,6 @@ export const en: TranslationDict = {
   'billing.toast.restoreSuccess': 'Customer {name} restored.',
   'billing.toast.restoreError': 'Failed to restore customer.',
   'billing.toast.autoIsolateSuccess': 'Isolate check: {overdue} overdue, {isolated} isolated.',
+  'billing.toast.autoIsolatePartial': 'Isolate check: {overdue} overdue, {isolated} isolated, {failed} failed.',
   'billing.toast.autoIsolateError': 'Failed to run auto-isolate check.',
 };

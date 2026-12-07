@@ -108,6 +108,7 @@ export function useCustomersData(filters: {
       toast.success(res.message);
       queryClient.setQueryData(['customer-detail', res.customer.id], res.customer);
       invalidateAll();
+      void queryClient.invalidateQueries({ queryKey: ['billing'] });
       void queryClient.invalidateQueries({ queryKey: ['customer-detail', res.customer.id] });
       void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
     },
@@ -127,6 +128,7 @@ export function useCustomersData(filters: {
     customers: customersQuery.data ?? [],
     packages: packagesQuery.data ?? [],
     isLoading: customersQuery.isLoading,
+    isError: customersQuery.isError,
     isSyncing: syncMutation.isPending,
     isCreating: createMutation.isPending,
     simulatingCustomerId: scenarioMutation.isPending
@@ -138,6 +140,7 @@ export function useCustomersData(filters: {
           actionType: executeActionMutation.variables.actionType,
         }
       : null,
+    refetch: () => void customersQuery.refetch(),
     triggerSync: () => syncMutation.mutate(),
     applyScenario: (customerId: string, scenario: ScenarioTag) =>
       scenarioMutation.mutate({ customerId, scenario }),

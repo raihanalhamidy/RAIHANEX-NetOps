@@ -106,7 +106,7 @@ export function TicketsTable({
                 </td>
               </tr>
             ) : (
-              tickets.map((ticket) => {
+              tickets.map((ticket, idx) => {
                 const isUpdating = updatingTicketId === ticket.id;
 
                 return (
@@ -129,7 +129,10 @@ export function TicketsTable({
                     </th>
 
                     <td className="px-3 py-2.5">
-                      <div className="max-w-[140px] truncate text-sm font-medium text-slate-100">
+                      <div
+                        title={ticket.customer.fullName}
+                        className="max-w-[140px] truncate text-sm font-medium text-slate-100"
+                      >
                         {ticket.customer.fullName}
                       </div>
                       <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-400">
@@ -177,6 +180,7 @@ export function TicketsTable({
 
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
                       <IconActionButton
+                        tooltipSide={idx === 0 ? 'bottom' : 'top'}
                         tooltipAlign="right"
                         icon={<Eye className="h-4 w-4" aria-hidden="true" />}
                         label="Lihat Detail"

@@ -39,6 +39,7 @@ export function BillingPage() {
   const [payingInvoice, setPayingInvoice] = useState<Invoice | null>(null);
   const [extendingInvoice, setExtendingInvoice] = useState<Invoice | null>(null);
   const [confirmAction, setConfirmAction] = useState<HeaderConfirmAction>(null);
+  const [headerConfirmError, setHeaderConfirmError] = useState<string | null>(null);
 
   const summaryQuery = useBillingSummary(period || undefined);
   const invoicesQuery = useBillingInvoices({
@@ -60,8 +61,14 @@ export function BillingPage() {
     ? (mutations.deletePackage.variables ?? null)
     : null;
 
+  const openHeaderConfirm = (action: Exclude<HeaderConfirmAction, null>) => {
+    setHeaderConfirmError(null);
+    setConfirmAction(action);
+  };
+
   const handleConfirmHeaderAction = async () => {
     if (!confirmAction) return;
+    setHeaderConfirmError(null);
     try {
       if (confirmAction === 'generate') {
         await mutations.generateInvoices.mutateAsync({ billingPeriod: targetPeriod });
@@ -69,8 +76,16 @@ export function BillingPage() {
         await mutations.runAutoIsolate.mutateAsync();
       }
       setConfirmAction(null);
-    } catch {
-      // Error ditangani toast oleh hook
+    } catch (err) {
+      setHeaderConfirmError(
+        err instanceof Error
+          ? err.message
+          : t(
+              confirmAction === 'autoIsolate'
+                ? 'billing.toast.autoIsolateError'
+                : 'billing.toast.generateError'
+            )
+      );
     }
   };
 
@@ -80,7 +95,7 @@ export function BillingPage() {
         title={t('billing.title')}
         actions={
           <>
-            <div className="w-40">
+            <div className="w-44">
               <label htmlFor="billing-period" className="sr-only">
                 {t('billing.period')}
               </label>
@@ -105,7 +120,7 @@ export function BillingPage() {
                   size="sm"
                   variant="outline"
                   disabled={mutations.runAutoIsolate.isPending}
-                  onClick={() => setConfirmAction('autoIsolate')}
+                  onClick={() => openHeaderConfirm('autoIsolate')}
                 >
                   {mutations.runAutoIsolate.isPending ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -119,7 +134,7 @@ export function BillingPage() {
                   size="sm"
                   variant="primary"
                   disabled={mutations.generateInvoices.isPending}
-                  onClick={() => setConfirmAction('generate')}
+                  onClick={() => openHeaderConfirm('generate')}
                 >
                   {mutations.generateInvoices.isPending ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -136,13 +151,19 @@ export function BillingPage() {
 
       <BillingKpiStrip summary={summaryQuery.data} isLoading={summaryQuery.isLoading} />
 
-      <div className="inline-flex rounded-lg border border-slate-800 bg-slate-900/70 p-1">
+      <div
+        role="tablist"
+        aria-label={t('billing.title')}
+        className="inline-flex rounded-lg border border-slate-800 bg-slate-900/70 p-1"
+      >
         {(['invoices', 'packages'] as const).map((key) => {
           const active = tab === key;
           return (
             <button
               key={key}
               type="button"
+              role="tab"
+              aria-selected={active}
               onClick={() => setTab(key)}
               className={cn(
                 'rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
@@ -161,11 +182,13 @@ export function BillingPage() {
         <InvoiceTable
           invoices={invoicesQuery.data ?? []}
           isLoading={invoicesQuery.isLoading}
+          isError={invoicesQuery.isError}
           isAdmin={isAdmin}
           statusFilter={statusFilter}
           search={search}
           busyInvoiceId={busyInvoiceId}
           restoringCustomerId={restoringCustomerId}
+          onRetry={() => void invoicesQuery.refetch()}
           onStatusFilterChange={setStatusFilter}
           onSearchChange={setSearch}
           onPayInvoice={setPayingInvoice}
@@ -177,11 +200,13 @@ export function BillingPage() {
         <PackagesPanel
           packages={packagesQuery.data ?? []}
           isLoading={packagesQuery.isLoading}
+          isError={packagesQuery.isError}
           isAdmin={isAdmin}
           isSubmitting={
             mutations.createPackage.isPending || mutations.updatePackage.isPending
           }
           deletingId={deletingPkgId}
+          onRetry={() => void packagesQuery.refetch()}
           onCreate={(payload) => mutations.createPackage.mutateAsync(payload)}
           onUpdate={(params) => mutations.updatePackage.mutateAsync(params)}
           onDelete={(packageId) => mutations.deletePackage.mutateAsync(packageId)}
@@ -216,18 +241,22 @@ export function BillingPage() {
         }
         confirmLabel={
           confirmAction === 'autoIsolate'
-            ? t('billing.action.checkIsolate')
+            ? t('billing.action.runIsolate')
             : t('billing.action.generate')
         }
-        cancelLabel={t('billing.action.cancel')}
+        cancelLabel={t('billing.action.dismiss')}
         variant={confirmAction === 'autoIsolate' ? 'danger' : 'primary'}
         isPending={
           confirmAction === 'autoIsolate'
             ? mutations.runAutoIsolate.isPending
             : mutations.generateInvoices.isPending
         }
+        errorMessage={headerConfirmError}
         onConfirm={() => void handleConfirmHeaderAction()}
-        onCancel={() => setConfirmAction(null)}
+        onCancel={() => {
+          setHeaderConfirmError(null);
+          setConfirmAction(null);
+        }}
       />
     </div>
   );

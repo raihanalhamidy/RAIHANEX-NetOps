@@ -1,5 +1,5 @@
 import { Check, Copy } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 import { parseAuditLogRow } from '@/components/audit/auditLogParser';
 import { StatusPill } from '@/components/noc/StatusPill';
@@ -25,6 +25,17 @@ interface AuditJsonModalProps {
 
 export function AuditJsonModal({ log, onClose }: AuditJsonModalProps) {
   const [copied, setCopied] = useState(false);
+  const copyTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    setCopied(false);
+    return () => {
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+        copyTimerRef.current = null;
+      }
+    };
+  }, [log?.id]);
 
   const handleCopyJson = async () => {
     if (!log) return;
@@ -32,7 +43,13 @@ export function AuditJsonModal({ log, onClose }: AuditJsonModalProps) {
       await navigator.clipboard.writeText(JSON.stringify(log.details, null, 2));
       setCopied(true);
       toast.success('Payload JSON disalin ke clipboard.');
-      window.setTimeout(() => setCopied(false), 1800);
+      if (copyTimerRef.current !== null) {
+        window.clearTimeout(copyTimerRef.current);
+      }
+      copyTimerRef.current = window.setTimeout(() => {
+        setCopied(false);
+        copyTimerRef.current = null;
+      }, 1800);
     } catch {
       toast.error('Gagal menyalin JSON.');
     }

@@ -1,4 +1,4 @@
-import { CreditCard, Loader2 } from 'lucide-react';
+import { AlertCircle, CreditCard, Loader2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -25,17 +25,19 @@ export function PayInvoiceModal({
   const [method, setMethod] = useState<PaymentMethod>('cash');
   const [reference, setReference] = useState('');
   const [note, setNote] = useState('');
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!invoice) return;
     setMethod('cash');
     setReference('');
     setNote('');
-  }, [invoice?.id]);
+    setSubmitError(null);
+  }, [invoice]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (!invoice || isSubmitting) return;
+    setSubmitError(null);
     try {
       await onSubmit({
         invoiceId: invoice.id,
@@ -46,13 +48,18 @@ export function PayInvoiceModal({
         },
       });
       onClose();
-    } catch {
-      // Error ditangani toast oleh hook
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : t('billing.toast.payError'));
     }
   };
 
   return (
-    <Dialog open={Boolean(invoice)} onClose={onClose} title={t('billing.pay.title')}>
+    <Dialog
+      open={Boolean(invoice)}
+      disableDismiss={isSubmitting}
+      onClose={onClose}
+      title={t('billing.pay.title')}
+    >
       {invoice && (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/70 px-3.5 py-2.5">
@@ -123,9 +130,19 @@ export function PayInvoiceModal({
             />
           </div>
 
+          {submitError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+            >
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
+              <span>{submitError}</span>
+            </div>
+          )}
+
           <div className="flex items-center justify-end gap-2 pt-1">
             <Button size="sm" variant="ghost" onClick={onClose} disabled={isSubmitting}>
-              {t('billing.action.cancel')}
+              {t('billing.action.close')}
             </Button>
             <Button size="sm" type="submit" variant="primary" disabled={isSubmitting}>
               {isSubmitting ? (

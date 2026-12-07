@@ -1,7 +1,8 @@
-import { RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import { useId, useState } from 'react';
 import { AuditJsonModal } from '@/components/audit/AuditJsonModal';
 import { AuditLogsTable } from '@/components/audit/AuditLogsTable';
+import { Button } from '@/components/ui/Button';
 import { IconActionButton } from '@/components/ui/IconActionButton';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Select } from '@/components/ui/Select';
@@ -14,7 +15,7 @@ export function AuditLogsPage() {
   const [eventFilter, setEventFilter] = useState<AuditEventType | ''>('');
   const [selectedLog, setSelectedLog] = useState<AuditLogItem | null>(null);
 
-  const { logs, isLoading, isFetching, refresh } = useAuditLogsData(eventFilter);
+  const { logs, isLoading, isError, isFetching, refresh } = useAuditLogsData(eventFilter);
 
   return (
     <div className="space-y-4">
@@ -44,6 +45,7 @@ export function AuditLogsPage() {
             </div>
 
             <IconActionButton
+              tooltipSide="bottom"
               tooltipAlign="right"
               icon={
                 <RefreshCw
@@ -58,6 +60,21 @@ export function AuditLogsPage() {
           </>
         }
       />
+
+      {isError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
+            <span>Gagal memuat catatan audit log.</span>
+          </div>
+          <Button size="sm" variant="outline" onClick={refresh}>
+            Coba Lagi
+          </Button>
+        </div>
+      )}
 
       <AuditLogsTable
         titleId={tableTitleId}

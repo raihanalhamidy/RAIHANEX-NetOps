@@ -9,6 +9,7 @@ interface InvoiceTableRowProps {
   invoice: Invoice;
   isAdmin: boolean;
   isBusy: boolean;
+  isFirstRow?: boolean;
   onPay: (invoice: Invoice) => void;
   onExtend: (invoice: Invoice) => void;
   onVoid: (invoice: Invoice) => void;
@@ -19,6 +20,7 @@ export function InvoiceTableRow({
   invoice,
   isAdmin,
   isBusy,
+  isFirstRow = false,
   onPay,
   onExtend,
   onVoid,
@@ -28,6 +30,7 @@ export function InvoiceTableRow({
 
   const isOpen = invoice.status === 'unpaid' || invoice.status === 'overdue';
   const isIsolated = invoice.customer.billingStatus === 'isolated';
+  const tooltipSide = isFirstRow ? 'bottom' : 'top';
 
   const dueTooltipParts: string[] = [];
   if (invoice.extensionDays > 0) {
@@ -55,16 +58,34 @@ export function InvoiceTableRow({
 
   return (
     <tr className="transition-colors hover:bg-slate-800/40">
-      <th scope="row" className="px-3 py-2.5 font-normal">
-        <div className="max-w-[190px] truncate text-sm font-semibold text-slate-100">
-          {invoice.customer.fullName}
+      <th scope="row" className="px-3 py-2.5 font-normal whitespace-nowrap">
+        <div className="font-mono text-xs font-semibold tabular-nums text-slate-100">
+          {invoice.invoiceNumber}
         </div>
-        <div className="mt-0.5 max-w-[230px] truncate font-mono text-[11px] text-slate-400">
-          {invoice.customer.pppoeUsername} · {invoice.invoiceNumber}
+        <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500">
+          {invoice.billingPeriod}
         </div>
       </th>
 
-      <td className="px-3 py-2.5 text-xs text-slate-300 whitespace-nowrap">
+      <td className="px-3 py-2.5">
+        <div
+          title={invoice.customer.fullName}
+          className="max-w-[180px] truncate text-sm font-semibold text-slate-100"
+        >
+          {invoice.customer.fullName}
+        </div>
+        <div
+          title={invoice.customer.pppoeUsername}
+          className="mt-0.5 max-w-[190px] truncate font-mono text-[11px] text-slate-400"
+        >
+          {invoice.customer.pppoeUsername}
+        </div>
+      </td>
+
+      <td
+        title={invoice.packageName}
+        className="px-3 py-2.5 max-w-[130px] truncate text-xs text-slate-300"
+      >
         {invoice.packageName}
       </td>
 
@@ -94,12 +115,14 @@ export function InvoiceTableRow({
               <>
                 <IconActionButton
                   variant="primary"
+                  tooltipSide={tooltipSide}
                   disabled={isBusy}
                   icon={<CreditCard className="h-3.5 w-3.5" aria-hidden="true" />}
                   label={t('billing.action.pay')}
                   onClick={() => onPay(invoice)}
                 />
                 <IconActionButton
+                  tooltipSide={tooltipSide}
                   disabled={isBusy}
                   icon={<CalendarPlus className="h-3.5 w-3.5" aria-hidden="true" />}
                   label={t('billing.action.extend')}
@@ -109,7 +132,9 @@ export function InvoiceTableRow({
             )}
             {isIsolated && (
               <IconActionButton
-                variant="primary"
+                variant="success"
+                tooltipSide={tooltipSide}
+                tooltipAlign={isOpen && isAdmin ? 'center' : 'right'}
                 disabled={isBusy}
                 icon={<Unlock className="h-3.5 w-3.5" aria-hidden="true" />}
                 label={t('billing.action.restore')}
@@ -119,6 +144,7 @@ export function InvoiceTableRow({
             {isOpen && isAdmin && (
               <IconActionButton
                 variant="danger"
+                tooltipSide={tooltipSide}
                 tooltipAlign="right"
                 disabled={isBusy}
                 icon={<Ban className="h-3.5 w-3.5" aria-hidden="true" />}

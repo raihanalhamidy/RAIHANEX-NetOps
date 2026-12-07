@@ -29,78 +29,109 @@ export function BillingKpiStrip({ summary, isLoading }: BillingKpiStripProps) {
     );
   }
 
-  const overdueAndIsolated =
-    (summary?.overdueCount ?? 0) + (summary?.isolatedCustomersCount ?? 0);
+  const overdueCount = summary?.overdueCount ?? 0;
+  const isolatedCount = summary?.isolatedCustomersCount ?? 0;
+  const overdueAndIsolated = overdueCount + isolatedCount;
+
+  const totalBilledFormatted = formatCurrency(summary?.totalBilledAmount ?? 0);
+  const totalPaidFormatted = formatCurrency(summary?.totalPaidAmount ?? 0);
+  const totalUnpaidFormatted = formatCurrency(summary?.totalOutstandingAmount ?? 0);
 
   return (
     <section aria-label={t('billing.title')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="min-w-0 rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             {t('billing.kpi.totalBilled')}
           </span>
-          <Wallet className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+          <Wallet className="h-3.5 w-3.5 shrink-0 text-sky-400" aria-hidden="true" />
         </div>
-        <div className="mt-1.5 truncate font-mono text-lg sm:text-xl font-bold tabular-nums text-slate-100">
-          {formatCurrency(summary?.totalBilledAmount ?? 0)}
+        <div
+          title={totalBilledFormatted}
+          className="mt-1.5 truncate font-mono text-lg xl:text-xl font-bold tabular-nums text-slate-100"
+        >
+          {totalBilledFormatted}
         </div>
         <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
           {t('billing.kpi.invoiceCount', { count: summary?.totalInvoices ?? 0 })}
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="min-w-0 rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             {t('billing.kpi.paid')}
           </span>
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
         </div>
-        <div className="mt-1.5 truncate font-mono text-lg sm:text-xl font-bold tabular-nums text-emerald-400">
-          {formatCurrency(summary?.totalPaidAmount ?? 0)}
+        <div
+          title={totalPaidFormatted}
+          className="mt-1.5 truncate font-mono text-lg xl:text-xl font-bold tabular-nums text-emerald-400"
+        >
+          {totalPaidFormatted}
         </div>
         <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
           {t('billing.kpi.invoiceCount', { count: summary?.paidCount ?? 0 })}
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="min-w-0 rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             {t('billing.kpi.unpaid')}
           </span>
-          <Clock className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
+          <Clock className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
         </div>
-        <div className="mt-1.5 truncate font-mono text-lg sm:text-xl font-bold tabular-nums text-amber-400">
-          {formatCurrency(summary?.totalOutstandingAmount ?? 0)}
+        <div
+          title={totalUnpaidFormatted}
+          className="mt-1.5 truncate font-mono text-lg xl:text-xl font-bold tabular-nums text-amber-400"
+        >
+          {totalUnpaidFormatted}
         </div>
         <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
           {t('billing.kpi.invoiceCount', {
-            count: (summary?.unpaidCount ?? 0) + (summary?.overdueCount ?? 0),
+            count: (summary?.unpaidCount ?? 0) + overdueCount,
           })}
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="min-w-0 rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400">
             {t('billing.kpi.overdueIsolated')}
           </span>
-          <AlertTriangle className="h-3.5 w-3.5 text-rose-400" aria-hidden="true" />
+          <AlertTriangle
+            className={cn(
+              'h-3.5 w-3.5 shrink-0',
+              overdueCount > 0
+                ? 'text-rose-400'
+                : isolatedCount > 0
+                  ? 'text-violet-400'
+                  : 'text-emerald-400'
+            )}
+            aria-hidden="true"
+          />
         </div>
         <div
           className={cn(
-            'mt-1.5 font-mono text-2xl font-bold tabular-nums',
-            overdueAndIsolated > 0 ? 'text-rose-400' : 'text-emerald-400'
+            'mt-1.5 font-mono text-lg xl:text-xl font-bold tabular-nums',
+            overdueCount > 0
+              ? 'text-rose-400'
+              : isolatedCount > 0
+                ? 'text-violet-400'
+                : 'text-emerald-400'
           )}
         >
           {overdueAndIsolated}
         </div>
-        <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
-          {t('billing.kpi.overdueIsolatedCount', {
-            overdue: summary?.overdueCount ?? 0,
-            isolated: summary?.isolatedCustomersCount ?? 0,
-          })}
+        <div className="mt-1 truncate font-mono text-[11px] tabular-nums text-slate-400">
+          <span className={overdueCount > 0 ? 'text-rose-400' : undefined}>
+            {overdueCount} {t('billing.filter.overdue').toLowerCase()}
+          </span>
+          {' · '}
+          <span className={isolatedCount > 0 ? 'text-violet-400' : undefined}>
+            {isolatedCount} {t('billing.status.isolated').toLowerCase()}
+          </span>
         </div>
       </div>
     </section>

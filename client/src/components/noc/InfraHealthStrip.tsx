@@ -30,13 +30,18 @@ export function InfraHealthStrip({ items, className }: InfraHealthStripProps) {
         className
       )}
     >
-      {items.map((item) => {
+      {items.map((item, index) => {
         const tone = STATE_TO_TONE[item.state];
+        const tooltipAlignClass =
+          index === 0
+            ? 'left-0'
+            : index === items.length - 1
+              ? 'right-0'
+              : 'left-1/2 -translate-x-1/2';
         return (
           <div
             key={item.code}
             tabIndex={0}
-            title={item.tooltip}
             aria-label={`${item.code}: ${item.tooltip}`}
             className="group/infra relative flex items-center gap-1.5 rounded px-1.5 py-0.5 text-slate-300 focus:outline-none focus-visible:ring-1 focus-visible:ring-sky-500"
           >
@@ -54,7 +59,10 @@ export function InfraHealthStrip({ items, className }: InfraHealthStripProps) {
 
             <span
               role="tooltip"
-              className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-slate-700/90 bg-slate-900 px-2 py-1 font-mono text-[10px] text-slate-100 opacity-0 shadow-lg transition-opacity group-hover/infra:opacity-100 group-focus-visible/infra:opacity-100"
+              className={cn(
+                'pointer-events-none absolute bottom-full z-50 mb-2 whitespace-nowrap rounded-md border border-slate-700/90 bg-slate-900 px-2 py-1 font-mono text-[10px] text-slate-100 opacity-0 shadow-lg transition-opacity group-hover/infra:opacity-100 group-focus-visible/infra:opacity-100',
+                tooltipAlignClass
+              )}
             >
               {item.tooltip}
             </span>

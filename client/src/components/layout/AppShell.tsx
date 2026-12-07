@@ -151,6 +151,7 @@ export function AppShell({ children }: AppShellProps) {
               <button
                 key={code}
                 type="button"
+                aria-pressed={locale === code}
                 onClick={() => setLocale(code)}
                 className={cn(
                   'rounded px-2 py-0.5 font-semibold uppercase transition-colors cursor-pointer',
@@ -224,7 +225,7 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Mobile Drawer Overlay */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="w-72 max-w-[85vw] h-full">{sidebarContent}</div>
           <div
             className="flex-1 bg-slate-950/75 backdrop-blur-xs"

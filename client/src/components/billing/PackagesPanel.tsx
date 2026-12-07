@@ -1,4 +1,4 @@
-import { Package, Pencil, Plus, Trash2 } from 'lucide-react';
+import { AlertCircle, Package, Pencil, Plus, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { PackageFormModal } from '@/components/billing/PackageFormModal';
 import { Button } from '@/components/ui/Button';
@@ -17,9 +17,11 @@ import type {
 interface PackagesPanelProps {
   packages: BillingPackage[];
   isLoading: boolean;
+  isError?: boolean;
   isAdmin: boolean;
   isSubmitting: boolean;
   deletingId: string | null;
+  onRetry?: () => void;
   onCreate: (payload: CreateBillingPackagePayload) => Promise<unknown>;
   onUpdate: (params: {
     packageId: string;
@@ -31,9 +33,11 @@ interface PackagesPanelProps {
 export function PackagesPanel({
   packages,
   isLoading,
+  isError = false,
   isAdmin,
   isSubmitting,
   deletingId,
+  onRetry,
   onCreate,
   onUpdate,
   onDelete,
@@ -42,6 +46,7 @@ export function PackagesPanel({
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPackage, setEditingPackage] = useState<BillingPackage | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<BillingPackage | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const openCreate = () => {
     setEditingPackage(null);
@@ -55,11 +60,12 @@ export function PackagesPanel({
 
   const handleConfirmDelete = async () => {
     if (!deleteTarget) return;
+    setDeleteError(null);
     try {
       await onDelete(deleteTarget.id);
       setDeleteTarget(null);
-    } catch {
-      // Error ditangani toast oleh hook
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : t('billing.toast.pkgDeleteError'));
     }
   };
 
@@ -123,6 +129,22 @@ export function PackagesPanel({
                     )}
                   </tr>
                 ))
+              ) : isError ? (
+                <tr>
+                  <td colSpan={colSpan} className="p-4">
+                    <EmptyState
+                      icon={<AlertCircle className="h-4 w-4 text-rose-400" aria-hidden="true" />}
+                      message={t('billing.error.loadPackages')}
+                      action={
+                        onRetry && (
+                          <Button size="sm" variant="outline" onClick={onRetry}>
+                            {t('common.retry')}
+                          </Button>
+                        )
+                      }
+                    />
+                  </td>
+                </tr>
               ) : packages.length === 0 ? (
                 <tr>
                   <td colSpan={colSpan} className="p-4">
@@ -133,12 +155,16 @@ export function PackagesPanel({
                   </td>
                 </tr>
               ) : (
-                packages.map((pkg) => {
+                packages.map((pkg, idx) => {
                   const isDeleting = deletingId === pkg.id;
+                  const tooltipSide = idx === 0 ? 'bottom' : 'top';
                   return (
                     <tr key={pkg.id} className="transition-colors hover:bg-slate-800/40">
                       <th scope="row" className="px-3 py-2.5 font-semibold text-slate-100">
-                        <span className={pkg.isActive ? '' : 'text-slate-500 line-through'}>
+                        <span
+                          title={!pkg.isActive ? t('billing.package.inactiveTooltip') : undefined}
+                          className={pkg.isActive ? '' : 'text-slate-500 line-through'}
+                        >
                           {pkg.name}
                         </span>
                       </th>
@@ -155,17 +181,22 @@ export function PackagesPanel({
                         <td className="px-3 py-2.5 text-right whitespace-nowrap">
                           <div className="inline-flex items-center gap-1.5">
                             <IconActionButton
+                              tooltipSide={tooltipSide}
                               icon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
                               label={t('billing.action.edit')}
                               onClick={() => openEdit(pkg)}
                             />
                             <IconActionButton
                               variant="danger"
+                              tooltipSide={tooltipSide}
                               tooltipAlign="right"
                               disabled={isDeleting}
                               icon={<Trash2 className="h-3.5 w-3.5" aria-hidden="true" />}
                               label={t('billing.action.delete')}
-                              onClick={() => setDeleteTarget(pkg)}
+                              onClick={() => {
+                                setDeleteError(null);
+                                setDeleteTarget(pkg);
+                              }}
                             />
                           </div>
                         </td>
@@ -197,11 +228,15 @@ export function PackagesPanel({
             : ''
         }
         confirmLabel={t('billing.action.delete')}
-        cancelLabel={t('billing.action.cancel')}
+        cancelLabel={t('billing.action.dismiss')}
         variant="danger"
         isPending={Boolean(deleteTarget && deletingId === deleteTarget.id)}
+        errorMessage={deleteError}
         onConfirm={() => void handleConfirmDelete()}
-        onCancel={() => setDeleteTarget(null)}
+        onCancel={() => {
+          setDeleteError(null);
+          setDeleteTarget(null);
+        }}
       />
     </div>
   );

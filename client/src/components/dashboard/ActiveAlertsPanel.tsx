@@ -53,7 +53,7 @@ export function ActiveAlertsPanel({
         </div>
       ) : (
         <div className="max-h-[372px] divide-y divide-slate-800/60 overflow-y-auto overflow-x-hidden overscroll-contain">
-          {alerts.map((alert) => {
+          {alerts.map((alert, idx) => {
             const ramEval = evaluateRamUsage(alert.ontRamUsagePct);
 
             return (
@@ -88,6 +88,7 @@ export function ActiveAlertsPanel({
                 <div className="shrink-0">
                   <IconActionButton
                     variant="primary"
+                    tooltipSide={idx === 0 ? 'bottom' : 'top'}
                     tooltipAlign="right"
                     icon={<Bot className="h-4 w-4" aria-hidden="true" />}
                     label="Analisa AI"

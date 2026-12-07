@@ -1,8 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { Toaster } from 'sonner';
 import { AppShell } from './components/layout/AppShell';
+import { TopLayerToaster } from './components/ui/TopLayerToaster';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { I18nProvider } from './contexts/I18nContext';
 import { AuditLogsPage } from './pages/AuditLogsPage';
@@ -92,7 +92,7 @@ export function App() {
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
           </BrowserRouter>
-          <Toaster position="top-right" theme="dark" richColors />
+          <TopLayerToaster />
         </AuthProvider>
       </QueryClientProvider>
     </I18nProvider>

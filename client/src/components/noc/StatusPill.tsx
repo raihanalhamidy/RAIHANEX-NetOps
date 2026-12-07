@@ -7,8 +7,16 @@ import {
   TONE_DOT_CLASSES,
   type NocTone,
 } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
+import type { TranslationKey } from '@/locales/id';
 import type { ActionStatus, BillingStatus, ScenarioTag, TicketPriority } from '@/types/netops';
+
+const BILLING_STATUS_KEY: Record<BillingStatus, TranslationKey> = {
+  paid: 'billing.status.paid',
+  unpaid: 'billing.status.unpaid',
+  isolated: 'billing.status.isolated',
+};
 
 interface StatusPillProps {
   label?: string;
@@ -31,6 +39,7 @@ export function StatusPill({
   pulse = false,
   className,
 }: StatusPillProps) {
+  const { t } = useI18n();
   let resolvedLabel = label ?? 'UNKNOWN';
   let resolvedTone: NocTone = tone ?? 'slate';
 
@@ -40,7 +49,7 @@ export function StatusPill({
     resolvedTone = tone ?? mapped?.tone ?? 'slate';
   } else if (billingStatus) {
     const mapped = BILLING_STATUS_MAP[billingStatus];
-    resolvedLabel = label ?? mapped?.label ?? billingStatus.toUpperCase();
+    resolvedLabel = label ?? t(BILLING_STATUS_KEY[billingStatus]);
     resolvedTone = tone ?? mapped?.tone ?? 'slate';
   } else if (ticketPriority) {
     const mapped = TICKET_PRIORITY_MAP[ticketPriority];

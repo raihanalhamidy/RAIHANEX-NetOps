@@ -26,6 +26,7 @@ function invalidateBillingRelated(
 ) {
   void queryClient.invalidateQueries({ queryKey: billingKeys.all });
   void queryClient.invalidateQueries({ queryKey: ['customers'] });
+  void queryClient.invalidateQueries({ queryKey: ['packages'] });
   void queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] });
   void queryClient.invalidateQueries({ queryKey: ['alerts'] });
   void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
@@ -223,12 +224,22 @@ export function useBillingMutations() {
   const runAutoIsolate = useMutation({
     mutationFn: () => billingApi.runAutoIsolate(),
     onSuccess: (res) => {
-      toast.success(
-        t('billing.toast.autoIsolateSuccess', {
-          overdue: res.markedOverdueCount,
-          isolated: res.isolatedCount,
-        })
-      );
+      if (res.failedCount > 0) {
+        toast.warning(
+          t('billing.toast.autoIsolatePartial', {
+            overdue: res.markedOverdueCount,
+            isolated: res.isolatedCount,
+            failed: res.failedCount,
+          })
+        );
+      } else {
+        toast.success(
+          t('billing.toast.autoIsolateSuccess', {
+            overdue: res.markedOverdueCount,
+            isolated: res.isolatedCount,
+          })
+        );
+      }
       invalidateBillingRelated(queryClient);
     },
     onError: (err) => {

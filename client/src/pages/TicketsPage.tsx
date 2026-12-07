@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { AlertCircle, Plus } from 'lucide-react';
 import { useId, useState } from 'react';
 import { CreateTicketDialog } from '@/components/tickets/CreateTicketDialog';
 import { TicketDetailDialog } from '@/components/tickets/TicketDetailDialog';
@@ -20,8 +20,10 @@ export function TicketsPage() {
     tickets,
     customers,
     isLoading,
+    isError,
     isCreating,
     updatingTicketId,
+    refetch,
     createTicket,
     updateStatus,
   } = useTicketsData({
@@ -84,6 +86,21 @@ export function TicketsPage() {
           </Select>
         </div>
       </search>
+
+      {isError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
+        >
+          <div className="flex items-center gap-2">
+            <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
+            <span>Gagal memuat daftar tiket gangguan.</span>
+          </div>
+          <Button size="sm" variant="outline" onClick={refetch}>
+            Coba Lagi
+          </Button>
+        </div>
+      )}
 
       <TicketsTable
         titleId={tableTitleId}

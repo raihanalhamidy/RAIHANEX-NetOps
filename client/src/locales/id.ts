@@ -22,10 +22,15 @@ export const id = {
   'billing.tab.packages': 'Paket',
   'billing.period': 'Periode',
   'billing.allPeriods': 'Semua Periode',
-  'billing.searchPlaceholder': 'Cari pelanggan, PPPoE, no. invoice...',
+  'billing.searchPlaceholder': 'Cari nama, PPPoE, invoice...',
   'billing.searchLabel': 'Cari tagihan',
   'billing.emptyInvoices': 'Tidak ada tagihan untuk filter ini',
   'billing.emptyPackages': 'Belum ada paket billing terdaftar',
+  'billing.error.loadInvoices': 'Gagal memuat daftar tagihan.',
+  'billing.error.loadPackages': 'Gagal memuat daftar paket.',
+  'common.retry': 'Coba Lagi',
+  'common.closeDialog': 'Tutup dialog',
+  'common.closeDrawer': 'Tutup panel detail',
 
   // KPI cards
   'billing.kpi.totalBilled': 'Total Tagihan',
@@ -52,12 +57,16 @@ export const id = {
   // Action labels (1-2 words max)
   'billing.action.generate': 'Buat Tagihan',
   'billing.action.checkIsolate': 'Cek Isolir',
+  'billing.action.runIsolate': 'Jalankan',
   'billing.action.pay': 'Bayar',
-  'billing.action.extend': '+Hari',
+  'billing.action.extend': 'Perpanjang',
   'billing.action.isolate': 'Isolir',
-  'billing.action.restore': 'Buka',
-  'billing.action.void': 'Batal',
-  'billing.action.cancel': 'Batal',
+  'billing.action.restore': 'Buka Isolir',
+  'billing.action.void': 'Batalkan',
+  'billing.action.voidConfirm': 'Ya, Batalkan',
+  'billing.action.close': 'Tutup',
+  'billing.action.dismiss': 'Tidak',
+  'billing.action.cancel': 'Tutup',
   'billing.action.save': 'Simpan',
   'billing.action.add': 'Tambah',
   'billing.action.edit': 'Edit',
@@ -78,6 +87,7 @@ export const id = {
   'billing.confirm.deletePkgMessage': 'Hapus paket {name} dari daftar billing?',
 
   // Table columns
+  'billing.col.invoice': 'No. Tagihan',
   'billing.col.customer': 'Pelanggan',
   'billing.col.package': 'Paket',
   'billing.col.amount': 'Nominal',
@@ -118,6 +128,9 @@ export const id = {
   'billing.extend.dateLabel': 'Tanggal Baru',
   'billing.extend.noteLabel': 'Catatan',
   'billing.extend.notePlaceholder': 'Alasan perpanjangan (opsional)',
+  'billing.extend.preview': 'Jatuh tempo baru: {date}',
+  'billing.extend.daysError': 'Masukkan jumlah hari antara 1–90.',
+  'billing.extend.dateError': 'Tanggal harus setelah jatuh tempo saat ini.',
 
   // Package modal
   'billing.package.addTitle': 'Tambah Paket',
@@ -127,6 +140,11 @@ export const id = {
   'billing.package.speedMbps': 'Kecepatan (Mbps)',
   'billing.package.monthlyPrice': 'Harga Bulanan (Rp)',
   'billing.package.active': 'Paket Aktif',
+  'billing.package.inactiveTooltip': 'Paket nonaktif',
+  'billing.package.nameError': 'Nama paket minimal 2 karakter.',
+  'billing.package.profileError': 'Profil MikroTik minimal 2 karakter.',
+  'billing.package.speedError': 'Kecepatan harus bilangan bulat minimal 1 Mbps.',
+  'billing.package.priceError': 'Harga harus bilangan bulat >= 0.',
 
   // Customer drawer billing controls
   'billing.drawer.title': 'Billing',
@@ -158,6 +176,7 @@ export const id = {
   'billing.toast.restoreSuccess': 'Isolir pelanggan {name} dibuka.',
   'billing.toast.restoreError': 'Gagal membuka isolir pelanggan.',
   'billing.toast.autoIsolateSuccess': 'Cek isolir: {overdue} telat, {isolated} diisolir.',
+  'billing.toast.autoIsolatePartial': 'Cek isolir: {overdue} telat, {isolated} diisolir, {failed} gagal.',
   'billing.toast.autoIsolateError': 'Gagal menjalankan cek isolir.',
 } as const;
 

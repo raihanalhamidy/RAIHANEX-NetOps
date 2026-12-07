@@ -1,4 +1,4 @@
-import { Check, Loader2, Lock, Pencil, Unlock, X } from 'lucide-react';
+import { AlertCircle, Check, Loader2, Lock, Pencil, Unlock, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { IconActionButton } from '@/components/ui/IconActionButton';
@@ -25,12 +25,14 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
   const [draftDueDay, setDraftDueDay] = useState(String(currentDueDay));
   const [confirmMode, setConfirmMode] = useState<'isolate' | 'restore' | null>(null);
   const [reason, setReason] = useState('');
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setEditingDue(false);
     setDraftDueDay(String(customer.billingDueDay ?? 10));
     setConfirmMode(null);
     setReason('');
+    setErrorMessage(null);
   }, [customer.id, customer.billingDueDay]);
 
   const isDueSaving = updateCustomerDueDay.isPending;
@@ -39,20 +41,22 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
   const handleSaveDueDay = async () => {
     const parsed = Number(draftDueDay);
     if (!Number.isInteger(parsed) || parsed < 1 || parsed > 28 || isDueSaving) return;
+    setErrorMessage(null);
     try {
       await updateCustomerDueDay.mutateAsync({
         customerId: customer.id,
         billingDueDay: parsed,
       });
       setEditingDue(false);
-    } catch {
-      // Error ditangani toast oleh hook
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : t('billing.toast.dueDayError'));
     }
   };
 
   const handleConfirmIsolationAction = async () => {
     if (!confirmMode || isActionBusy) return;
     const cleanReason = reason.trim() || undefined;
+    setErrorMessage(null);
     try {
       if (confirmMode === 'isolate') {
         await manualIsolate.mutateAsync({
@@ -67,8 +71,12 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
       }
       setConfirmMode(null);
       setReason('');
-    } catch {
-      // Error ditangani toast oleh hook
+    } catch (err) {
+      setErrorMessage(
+        err instanceof Error
+          ? err.message
+          : t(confirmMode === 'isolate' ? 'billing.toast.isolateError' : 'billing.toast.restoreError')
+      );
     }
   };
 
@@ -115,10 +123,11 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
               <IconActionButton
                 disabled={isDueSaving}
                 icon={<X className="h-3.5 w-3.5" aria-hidden="true" />}
-                label={t('billing.action.cancel')}
+                label={t('billing.action.close')}
                 onClick={() => {
                   setEditingDue(false);
                   setDraftDueDay(String(currentDueDay));
+                  setErrorMessage(null);
                 }}
               />
             </div>
@@ -132,6 +141,7 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
                 label={t('billing.action.edit')}
                 onClick={() => {
                   setDraftDueDay(String(currentDueDay));
+                  setErrorMessage(null);
                   setEditingDue(true);
                 }}
               />
@@ -157,9 +167,10 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
                   onClick={() => {
                     setConfirmMode(null);
                     setReason('');
+                    setErrorMessage(null);
                   }}
                 >
-                  {t('billing.action.cancel')}
+                  {t('billing.action.close')}
                 </Button>
                 <Button
                   size="sm"
@@ -170,7 +181,9 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
                   {isActionBusy && (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
                   )}
-                  {t('billing.action.confirm')}
+                  {confirmMode === 'isolate'
+                    ? t('billing.action.isolate')
+                    : t('billing.action.restore')}
                 </Button>
               </div>
             </div>
@@ -179,7 +192,10 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
               size="sm"
               variant="success"
               disabled={isActionBusy}
-              onClick={() => setConfirmMode('restore')}
+              onClick={() => {
+                setErrorMessage(null);
+                setConfirmMode('restore');
+              }}
               className="w-full justify-start"
             >
               <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -190,7 +206,10 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
               size="sm"
               variant="danger"
               disabled={isActionBusy}
-              onClick={() => setConfirmMode('isolate')}
+              onClick={() => {
+                setErrorMessage(null);
+                setConfirmMode('isolate');
+              }}
               className="w-full justify-start"
             >
               <Lock className="h-3.5 w-3.5" aria-hidden="true" />
@@ -198,6 +217,16 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
             </Button>
           )}
         </div>
+
+        {errorMessage && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] text-rose-300"
+          >
+            <AlertCircle className="mt-0.5 h-3 w-3 shrink-0 text-rose-400" aria-hidden="true" />
+            <span>{errorMessage}</span>
+          </div>
+        )}
       </div>
     </section>
   );

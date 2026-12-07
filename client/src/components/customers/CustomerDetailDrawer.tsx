@@ -7,6 +7,7 @@ import { RamUsageBar } from '@/components/noc/RamUsageBar';
 import { RxPowerBadge } from '@/components/noc/RxPowerBadge';
 import { StatusPill } from '@/components/noc/StatusPill';
 import { formatUptimeCompact } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import { useCustomerDetail } from '@/hooks/useCustomersData';
 import type { CustomerItem, ManualActionType, PppoeStatus } from '@/types/netops';
 
@@ -35,6 +36,7 @@ export function CustomerDetailDrawer({
   onExecuteAction,
   executingAction,
 }: CustomerDetailDrawerProps) {
+  const { t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -128,7 +130,7 @@ export function CustomerDetailDrawer({
             <button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              aria-label="Tutup panel detail pelanggan"
+              aria-label={t('common.closeDrawer')}
               className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-sky-500 cursor-pointer"
             >
               <X className="h-4 w-4" aria-hidden="true" />

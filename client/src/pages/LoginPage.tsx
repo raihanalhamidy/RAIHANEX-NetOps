@@ -84,7 +84,10 @@ export function LoginPage() {
               name="username"
               type="text"
               value={username}
-              onChange={(e) => setUsername(e.target.value)}
+              onChange={(e) => {
+                setUsername(e.target.value);
+                setErrorMessage(null);
+              }}
               autoComplete="username"
               spellCheck={false}
               autoCapitalize="none"
@@ -110,7 +113,10 @@ export function LoginPage() {
                 name="password"
                 type={showPassword ? 'text' : 'password'}
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setErrorMessage(null);
+                }}
                 autoComplete="current-password"
                 enterKeyHint="done"
                 placeholder="••••••••"

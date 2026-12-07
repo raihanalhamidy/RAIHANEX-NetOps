@@ -1,4 +1,4 @@
-import { CalendarPlus, Loader2 } from 'lucide-react';
+import { AlertCircle, CalendarPlus, Loader2 } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -26,24 +26,39 @@ export function ExtendDueModal({
   const [extendDays, setExtendDays] = useState('3');
   const [newDueDate, setNewDueDate] = useState('');
   const [note, setNote] = useState('');
+  const [touched, setTouched] = useState<{ days?: boolean; date?: boolean }>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!invoice) return;
     setMode('days');
     setExtendDays('3');
-    setNewDueDate(addDaysToIsoDate(invoice.dueDate, 3));
+    setNewDueDate(invoice ? addDaysToIsoDate(invoice.dueDate, 3) : '');
     setNote('');
-  }, [invoice?.id, invoice?.dueDate]);
+    setTouched({});
+    setSubmitError(null);
+  }, [invoice]);
 
   const parsedDays = Number(extendDays);
-  const isDaysValid = Number.isInteger(parsedDays) && parsedDays >= 1 && parsedDays <= 90;
+  const isDaysValid =
+    extendDays.trim() !== '' && Number.isInteger(parsedDays) && parsedDays >= 1 && parsedDays <= 90;
   const minDate = invoice ? addDaysToIsoDate(invoice.dueDate, 1) : '';
   const isDateValid = Boolean(invoice && newDueDate && newDueDate > invoice.dueDate);
   const canSubmit = mode === 'days' ? isDaysValid : isDateValid;
+  const daysError = touched.days && !isDaysValid ? t('billing.extend.daysError') : null;
+  const dateError = touched.date && !isDateValid ? t('billing.extend.dateError') : null;
+  const projectedDueDate =
+    invoice && mode === 'days' && isDaysValid
+      ? addDaysToIsoDate(invoice.dueDate, parsedDays)
+      : null;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!invoice || !canSubmit || isSubmitting) return;
+    if (!invoice || isSubmitting) return;
+    if (!canSubmit) {
+      setTouched({ days: mode === 'days', date: mode === 'date' });
+      return;
+    }
+    setSubmitError(null);
     try {
       await onSubmit({
         invoiceId: invoice.id,
@@ -53,13 +68,18 @@ export function ExtendDueModal({
         },
       });
       onClose();
-    } catch {
-      // Error ditangani toast oleh hook
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : t('billing.toast.extendError'));
     }
   };
 
   return (
-    <Dialog open={Boolean(invoice)} onClose={onClose} title={t('billing.extend.title')}>
+    <Dialog
+      open={Boolean(invoice)}
+      disableDismiss={isSubmitting}
+      onClose={onClose}
+      title={t('billing.extend.title')}
+    >
       {invoice && (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/70 px-3.5 py-2.5">
@@ -144,13 +164,30 @@ export function ExtendDueModal({
               <Input
                 id="extend-days"
                 type="number"
+                step={1}
                 min={1}
                 max={90}
                 required
                 value={extendDays}
-                onChange={(e) => setExtendDays(e.target.value)}
+                aria-invalid={Boolean(daysError)}
+                onBlur={() => setTouched((prev) => ({ ...prev, days: true }))}
+                onChange={(e) => {
+                  setExtendDays(e.target.value);
+                  setSubmitError(null);
+                }}
                 className="h-9 font-mono tabular-nums text-sm"
               />
+              {daysError ? (
+                <p role="alert" className="text-xs text-rose-400">
+                  {daysError}
+                </p>
+              ) : (
+                projectedDueDate && (
+                  <p className="font-mono text-[11px] text-sky-400">
+                    {t('billing.extend.preview', { date: formatDate(projectedDueDate) })}
+                  </p>
+                )
+              )}
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -163,9 +200,19 @@ export function ExtendDueModal({
                 min={minDate}
                 required
                 value={newDueDate}
-                onChange={(e) => setNewDueDate(e.target.value)}
+                aria-invalid={Boolean(dateError)}
+                onBlur={() => setTouched((prev) => ({ ...prev, date: true }))}
+                onChange={(e) => {
+                  setNewDueDate(e.target.value);
+                  setSubmitError(null);
+                }}
                 className="h-9 font-mono tabular-nums text-sm"
               />
+              {dateError && (
+                <p role="alert" className="text-xs text-rose-400">
+                  {dateError}
+                </p>
+              )}
             </div>
           )}
 
@@ -183,9 +230,19 @@ export function ExtendDueModal({
             />
           </div>
 
+          {submitError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+            >
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
+              <span>{submitError}</span>
+            </div>
+          )}
+
           <div className="flex items-center justify-end gap-2 pt-1">
             <Button size="sm" variant="ghost" onClick={onClose} disabled={isSubmitting}>
-              {t('billing.action.cancel')}
+              {t('billing.action.close')}
             </Button>
             <Button
               size="sm"

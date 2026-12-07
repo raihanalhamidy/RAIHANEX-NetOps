@@ -1,4 +1,4 @@
-import { Loader2, Save } from 'lucide-react';
+import { AlertCircle, Loader2, Save } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
@@ -22,6 +22,13 @@ interface PackageFormModalProps {
   }) => Promise<unknown>;
 }
 
+type TouchedFields = {
+  name?: boolean;
+  mikrotikProfile?: boolean;
+  speedMbps?: boolean;
+  monthlyPrice?: boolean;
+};
+
 export function PackageFormModal({
   open,
   editingPackage,
@@ -36,10 +43,11 @@ export function PackageFormModal({
   const [speedMbps, setSpeedMbps] = useState('20');
   const [monthlyPrice, setMonthlyPrice] = useState('150000');
   const [isActive, setIsActive] = useState(true);
+  const [touched, setTouched] = useState<TouchedFields>({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!open) return;
-    if (editingPackage) {
+    if (open && editingPackage) {
       setName(editingPackage.name);
       setMikrotikProfile(editingPackage.mikrotikProfile);
       setSpeedMbps(String(editingPackage.speedMbps));
@@ -52,21 +60,33 @@ export function PackageFormModal({
       setMonthlyPrice('150000');
       setIsActive(true);
     }
+    setTouched({});
+    setSubmitError(null);
   }, [open, editingPackage]);
 
   const parsedSpeed = Number(speedMbps);
   const parsedPrice = Number(monthlyPrice);
-  const isValid =
-    name.trim().length >= 2 &&
-    mikrotikProfile.trim().length >= 2 &&
-    Number.isInteger(parsedSpeed) &&
-    parsedSpeed > 0 &&
-    Number.isInteger(parsedPrice) &&
-    parsedPrice >= 0;
+  const isNameValid = name.trim().length >= 2;
+  const isProfileValid = mikrotikProfile.trim().length >= 2;
+  const isSpeedValid = speedMbps.trim() !== '' && Number.isInteger(parsedSpeed) && parsedSpeed > 0;
+  const isPriceValid =
+    monthlyPrice.trim() !== '' && Number.isInteger(parsedPrice) && parsedPrice >= 0;
+  const isValid = isNameValid && isProfileValid && isSpeedValid && isPriceValid;
+
+  const nameError = touched.name && !isNameValid ? t('billing.package.nameError') : null;
+  const profileError =
+    touched.mikrotikProfile && !isProfileValid ? t('billing.package.profileError') : null;
+  const speedError = touched.speedMbps && !isSpeedValid ? t('billing.package.speedError') : null;
+  const priceError = touched.monthlyPrice && !isPriceValid ? t('billing.package.priceError') : null;
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    if (!isValid || isSubmitting) return;
+    if (isSubmitting) return;
+    if (!isValid) {
+      setTouched({ name: true, mikrotikProfile: true, speedMbps: true, monthlyPrice: true });
+      return;
+    }
+    setSubmitError(null);
     try {
       if (editingPackage) {
         await onUpdate({
@@ -89,18 +109,23 @@ export function PackageFormModal({
         });
       }
       onClose();
-    } catch {
-      // Error ditangani toast oleh hook
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error
+          ? err.message
+          : t(editingPackage ? 'billing.toast.pkgUpdateError' : 'billing.toast.pkgCreateError')
+      );
     }
   };
 
   return (
     <Dialog
       open={open}
+      disableDismiss={isSubmitting}
       onClose={onClose}
       title={editingPackage ? t('billing.package.editTitle') : t('billing.package.addTitle')}
     >
-      <form onSubmit={(e) => void handleSubmit(e)} className="space-y-3.5">
+      <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-3.5">
         <div className="space-y-1.5">
           <label htmlFor="pkg-name" className="block text-xs font-medium text-slate-300">
             {t('billing.package.name')}
@@ -111,9 +136,19 @@ export function PackageFormModal({
             minLength={2}
             maxLength={100}
             value={name}
-            onChange={(e) => setName(e.target.value)}
+            aria-invalid={Boolean(nameError)}
+            onBlur={() => setTouched((prev) => ({ ...prev, name: true }))}
+            onChange={(e) => {
+              setName(e.target.value);
+              setSubmitError(null);
+            }}
             className="h-9 text-sm"
           />
+          {nameError && (
+            <p role="alert" className="text-xs text-rose-400">
+              {nameError}
+            </p>
+          )}
         </div>
 
         <div className="space-y-1.5">
@@ -126,9 +161,19 @@ export function PackageFormModal({
             minLength={2}
             maxLength={100}
             value={mikrotikProfile}
-            onChange={(e) => setMikrotikProfile(e.target.value)}
+            aria-invalid={Boolean(profileError)}
+            onBlur={() => setTouched((prev) => ({ ...prev, mikrotikProfile: true }))}
+            onChange={(e) => {
+              setMikrotikProfile(e.target.value);
+              setSubmitError(null);
+            }}
             className="h-9 font-mono text-sm"
           />
+          {profileError && (
+            <p role="alert" className="text-xs text-rose-400">
+              {profileError}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-3">
@@ -139,12 +184,23 @@ export function PackageFormModal({
             <Input
               id="pkg-speed"
               type="number"
+              step={1}
               required
               min={1}
               value={speedMbps}
-              onChange={(e) => setSpeedMbps(e.target.value)}
+              aria-invalid={Boolean(speedError)}
+              onBlur={() => setTouched((prev) => ({ ...prev, speedMbps: true }))}
+              onChange={(e) => {
+                setSpeedMbps(e.target.value);
+                setSubmitError(null);
+              }}
               className="h-9 font-mono tabular-nums text-sm"
             />
+            {speedError && (
+              <p role="alert" className="text-xs text-rose-400">
+                {speedError}
+              </p>
+            )}
           </div>
 
           <div className="space-y-1.5">
@@ -154,12 +210,23 @@ export function PackageFormModal({
             <Input
               id="pkg-price"
               type="number"
+              step={1}
               required
               min={0}
               value={monthlyPrice}
-              onChange={(e) => setMonthlyPrice(e.target.value)}
+              aria-invalid={Boolean(priceError)}
+              onBlur={() => setTouched((prev) => ({ ...prev, monthlyPrice: true }))}
+              onChange={(e) => {
+                setMonthlyPrice(e.target.value);
+                setSubmitError(null);
+              }}
               className="h-9 font-mono tabular-nums text-sm"
             />
+            {priceError && (
+              <p role="alert" className="text-xs text-rose-400">
+                {priceError}
+              </p>
+            )}
           </div>
         </div>
 
@@ -175,9 +242,19 @@ export function PackageFormModal({
           </label>
         )}
 
+        {submitError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+          >
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
+            <span>{submitError}</span>
+          </div>
+        )}
+
         <div className="flex items-center justify-end gap-2 pt-2">
           <Button size="sm" variant="ghost" onClick={onClose} disabled={isSubmitting}>
-            {t('billing.action.cancel')}
+            {t('billing.action.close')}
           </Button>
           <Button size="sm" type="submit" variant="primary" disabled={!isValid || isSubmitting}>
             {isSubmitting ? (

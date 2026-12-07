@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { AlertCircle } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Input, Textarea } from '@/components/ui/Input';
@@ -35,13 +36,23 @@ export function CreateTicketDialog({
   const [formErrors, setFormErrors] = useState<
     Partial<Record<keyof CreateTicketPayload, string>>
   >({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const prevOpenRef = useRef(false);
 
   useEffect(() => {
-    if (open) {
+    if (open && !prevOpenRef.current) {
       setFormState({ ...INITIAL_TICKET_FORM, customerId: customers[0]?.id ?? '' });
       setFormErrors({});
+      setSubmitError(null);
     }
+    prevOpenRef.current = open;
   }, [open, customers]);
+
+  useEffect(() => {
+    if (open && !formState.customerId && customers[0]?.id) {
+      setFormState((s) => (s.customerId ? s : { ...s, customerId: customers[0].id }));
+    }
+  }, [open, customers, formState.customerId]);
 
   const validateField = (field: keyof CreateTicketPayload, value: string): string => {
     if (field === 'customerId' && !value) return 'Pilih pelanggan terkait.';
@@ -53,6 +64,7 @@ export function CreateTicketDialog({
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const fields: Array<keyof CreateTicketPayload> = ['customerId', 'title', 'description'];
     const errors: Partial<Record<keyof CreateTicketPayload, string>> = {};
     for (const f of fields) {
@@ -67,16 +79,22 @@ export function CreateTicketDialog({
       return;
     }
 
+    setSubmitError(null);
     try {
       await onSubmit(formState);
       onClose();
-    } catch {
-      // Error toast ditangani oleh mutation hook
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Gagal membuat tiket.');
     }
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title="Buat Tiket Gangguan">
+    <Dialog
+      open={open}
+      disableDismiss={isSubmitting}
+      onClose={onClose}
+      title="Buat Tiket Gangguan"
+    >
       <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-4">
         <div>
           <label
@@ -94,6 +112,7 @@ export function CreateTicketDialog({
             onChange={(e) => {
               setFormState((s) => ({ ...s, customerId: e.target.value }));
               setFormErrors((prev) => ({ ...prev, customerId: undefined }));
+              setSubmitError(null);
             }}
             aria-invalid={Boolean(formErrors.customerId)}
           >
@@ -123,6 +142,7 @@ export function CreateTicketDialog({
             onChange={(e) => {
               const value = e.target.value;
               setFormState((s) => ({ ...s, title: value }));
+              setSubmitError(null);
               if (formErrors.title) {
                 setFormErrors((prev) => ({
                   ...prev,
@@ -177,6 +197,7 @@ export function CreateTicketDialog({
             onChange={(e) => {
               const value = e.target.value;
               setFormState((s) => ({ ...s, description: value }));
+              setSubmitError(null);
               if (formErrors.description) {
                 setFormErrors((prev) => ({
                   ...prev,
@@ -194,9 +215,19 @@ export function CreateTicketDialog({
           )}
         </div>
 
+        {submitError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+          >
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
+            <span>{submitError}</span>
+          </div>
+        )}
+
         <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-4">
-          <Button type="button" variant="ghost" onClick={onClose}>
-            Batal
+          <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
+            Tutup
           </Button>
           <Button type="submit" variant="primary" disabled={isSubmitting}>
             {isSubmitting ? 'Menyimpan...' : 'Simpan Tiket'}
