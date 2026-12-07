@@ -32,13 +32,15 @@ export async function getActions(req: Request, res: Response) {
 export async function postApproveAction(req: Request, res: Response) {
   const { id } = actionParamSchema.parse(req.params);
   const body = decisionBodySchema.parse(req.body ?? {});
-  const data = await approveActionRequest(id, body.note);
+  const actor = req.user?.username ?? req.user?.name;
+  const data = await approveActionRequest(id, body.note, actor);
   return sendSuccess(res, data);
 }
 
 export async function postRejectAction(req: Request, res: Response) {
   const { id } = actionParamSchema.parse(req.params);
   const body = decisionBodySchema.parse(req.body ?? {});
-  const data = await rejectActionRequest(id, body.note);
+  const actor = req.user?.username ?? req.user?.name;
+  const data = await rejectActionRequest(id, body.note, actor);
   return sendSuccess(res, data);
 }

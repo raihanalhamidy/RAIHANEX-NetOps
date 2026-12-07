@@ -4,6 +4,7 @@ import {
   text,
   integer,
   numeric,
+  boolean,
   timestamp,
   jsonb,
   index,
@@ -135,6 +136,7 @@ export const tickets = pgTable(
   },
   (table) => [
     index('idx_tickets_status_priority').on(table.status, table.priority),
+    index('idx_tickets_status_created').on(table.status, table.createdAt),
     index('idx_tickets_customer_id').on(table.customerId),
   ]
 );
@@ -158,6 +160,22 @@ export const aiAuditLogs = pgTable(
   ]
 );
 
+// 9. Tabel users (Auth & RBAC)
+export const users = pgTable(
+  'users',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    username: text('username').notNull().unique(),
+    name: text('name').notNull(),
+    passwordHash: text('password_hash').notNull(),
+    role: text('role').notNull().default('operator'),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp('updated_at', { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [index('idx_users_role').on(table.role)]
+);
+
 export type PackageRow = typeof packages.$inferSelect;
 export type CustomerRow = typeof customers.$inferSelect;
 export type NetworkStateRow = typeof networkStates.$inferSelect;
@@ -166,3 +184,4 @@ export type ChatMessageRow = typeof chatMessages.$inferSelect;
 export type AiActionRequestRow = typeof aiActionRequests.$inferSelect;
 export type TicketRow = typeof tickets.$inferSelect;
 export type AiAuditLogRow = typeof aiAuditLogs.$inferSelect;
+export type UserRow = typeof users.$inferSelect;

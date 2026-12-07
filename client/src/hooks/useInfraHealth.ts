@@ -1,10 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import type { InfraServiceIndicator } from '@/components/noc/InfraHealthStrip';
+import { useAuth } from '@/contexts/AuthContext';
 import { netopsApi } from '@/lib/api';
 
 const INFRA_POLL_INTERVAL_MS = 30_000;
 
 export function useInfraHealth() {
+  const { isAuthenticated } = useAuth();
+
   const healthQuery = useQuery({
     queryKey: ['health'],
     queryFn: netopsApi.getHealth,
@@ -14,7 +17,8 @@ export function useInfraHealth() {
   const systemStatusQuery = useQuery({
     queryKey: ['system-status'],
     queryFn: netopsApi.getSystemStatus,
-    refetchInterval: INFRA_POLL_INTERVAL_MS,
+    enabled: isAuthenticated,
+    refetchInterval: isAuthenticated ? INFRA_POLL_INTERVAL_MS : false,
     retry: 1,
   });
 

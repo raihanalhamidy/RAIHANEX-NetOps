@@ -29,7 +29,7 @@ export const ACTION_TYPES = [
 ] as const;
 export type ActionType = (typeof ACTION_TYPES)[number];
 
-export const ACTION_STATUSES = ['pending', 'approved', 'rejected', 'executed'] as const;
+export const ACTION_STATUSES = ['pending', 'approved', 'rejected', 'executed', 'failed'] as const;
 export type ActionStatus = (typeof ACTION_STATUSES)[number];
 
 export const TICKET_PRIORITIES = ['low', 'medium', 'high', 'critical'] as const;
@@ -49,3 +49,6 @@ export type AuditEventType = (typeof AUDIT_EVENT_TYPES)[number];
 
 export const CHAT_ROLES = ['user', 'assistant', 'tool'] as const;
 export type ChatRole = (typeof CHAT_ROLES)[number];
+
+export const USER_ROLES = ['admin', 'operator'] as const;
+export type UserRole = (typeof USER_ROLES)[number];

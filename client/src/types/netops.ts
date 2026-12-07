@@ -20,7 +20,31 @@ export type ManualActionType =
 
 export type ActionType = ManualActionType | 'create_ticket';
 
-export type ActionStatus = 'pending' | 'approved' | 'rejected' | 'executed';
+export type UserRole = 'admin' | 'operator';
+
+export interface AuthUser {
+  id: string;
+  username: string;
+  name: string;
+  role: UserRole;
+}
+
+export interface LoginPayload {
+  username: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  token: string;
+  user: AuthUser;
+}
+
+export interface MeResponse {
+  user: AuthUser;
+}
+
+export type ActionStatus = 'pending' | 'approved' | 'rejected' | 'executed' | 'failed';
+export type ActionRequestStatus = ActionStatus;
 export type TicketPriority = 'low' | 'medium' | 'high' | 'critical';
 export type TicketStatus = 'open' | 'in_progress' | 'resolved';
 export type AuditEventType =

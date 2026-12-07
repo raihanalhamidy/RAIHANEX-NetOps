@@ -102,7 +102,7 @@ CREATE TABLE IF NOT EXISTS ai_action_requests (
     reason TEXT NOT NULL,
     payload JSONB NOT NULL DEFAULT '{}'::jsonb,
     status TEXT NOT NULL DEFAULT 'pending'
-        CHECK (status IN ('pending', 'approved', 'rejected', 'executed')),
+        CHECK (status IN ('pending', 'approved', 'rejected', 'executed', 'failed')),
     decided_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
@@ -129,6 +129,7 @@ CREATE TABLE IF NOT EXISTS tickets (
 );
 
 CREATE INDEX IF NOT EXISTS idx_tickets_status_priority ON tickets(status, priority);
+CREATE INDEX IF NOT EXISTS idx_tickets_status_created ON tickets(status, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_tickets_customer_id ON tickets(customer_id);
 
 -- 8. Tabel ai_audit_logs
@@ -153,6 +154,21 @@ CREATE TABLE IF NOT EXISTS ai_audit_logs (
 CREATE INDEX IF NOT EXISTS idx_ai_audit_logs_created_at ON ai_audit_logs(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ai_audit_logs_customer_id ON ai_audit_logs(customer_id);
 CREATE INDEX IF NOT EXISTS idx_ai_audit_logs_event_type ON ai_audit_logs(event_type);
+
+-- 9. Tabel users (Auth & RBAC)
+CREATE TABLE IF NOT EXISTS users (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    username TEXT NOT NULL UNIQUE,
+    name TEXT NOT NULL,
+    password_hash TEXT NOT NULL,
+    role TEXT NOT NULL DEFAULT 'operator'
+        CHECK (role IN ('admin', 'operator')),
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 
 -- ============================================================================
 -- Seed Data Awal (Bahasa Indonesia)

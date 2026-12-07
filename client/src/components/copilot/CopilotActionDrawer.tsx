@@ -1,5 +1,6 @@
 import { Check, ShieldAlert, X } from 'lucide-react';
 import { useEffect } from 'react';
+import { StatusPill } from '@/components/noc/StatusPill';
 import { Badge, type BadgeVariant } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
@@ -7,7 +8,6 @@ import { cn } from '@/lib/utils';
 import {
   ACTION_LABELS,
   type ActionRequestItem,
-  type ActionStatus,
   type ActionType,
 } from '@/types/netops';
 
@@ -17,13 +17,6 @@ const ACTION_BADGE_VARIANT: Record<ActionType, BadgeVariant> = {
   open_isolation: 'emerald',
   boost_bandwidth: 'sky',
   create_ticket: 'rose',
-};
-
-const STATUS_BADGE_VARIANT: Record<ActionStatus, BadgeVariant> = {
-  pending: 'amber',
-  approved: 'sky',
-  executed: 'emerald',
-  rejected: 'rose',
 };
 
 function formatShortDateTime(iso: string): string {
@@ -107,6 +100,7 @@ export function CopilotActionDrawer({
         ) : (
           actions.map((action) => {
             const isPending = action.status === 'pending';
+            const isFailed = action.status === 'failed';
             const isBusy = busyActionId === action.id;
 
             return (
@@ -116,14 +110,16 @@ export function CopilotActionDrawer({
                   'rounded-xl border p-3.5 space-y-2.5 transition-colors',
                   isPending
                     ? 'border-amber-500/35 bg-slate-950/90'
-                    : 'border-slate-800/80 bg-slate-950/50 opacity-80'
+                    : isFailed
+                      ? 'border-rose-500/35 bg-slate-950/75'
+                      : 'border-slate-800/80 bg-slate-950/50 opacity-80'
                 )}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Badge variant={ACTION_BADGE_VARIANT[action.actionType]}>
                     {ACTION_LABELS[action.actionType]}
                   </Badge>
-                  <Badge variant={STATUS_BADGE_VARIANT[action.status]}>{action.status}</Badge>
+                  <StatusPill actionStatus={action.status} />
                 </div>
 
                 <div>

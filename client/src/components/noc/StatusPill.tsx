@@ -1,4 +1,5 @@
 import {
+  ACTION_STATUS_MAP,
   BILLING_STATUS_MAP,
   SCENARIO_STATUS_MAP,
   TICKET_PRIORITY_MAP,
@@ -7,7 +8,7 @@ import {
   type NocTone,
 } from '@/config/noc-thresholds';
 import { cn } from '@/lib/utils';
-import type { BillingStatus, ScenarioTag, TicketPriority } from '@/types/netops';
+import type { ActionStatus, BillingStatus, ScenarioTag, TicketPriority } from '@/types/netops';
 
 interface StatusPillProps {
   label?: string;
@@ -15,6 +16,7 @@ interface StatusPillProps {
   scenario?: ScenarioTag;
   billingStatus?: BillingStatus;
   ticketPriority?: TicketPriority;
+  actionStatus?: ActionStatus;
   pulse?: boolean;
   className?: string;
 }
@@ -25,6 +27,7 @@ export function StatusPill({
   scenario,
   billingStatus,
   ticketPriority,
+  actionStatus,
   pulse = false,
   className,
 }: StatusPillProps) {
@@ -42,6 +45,10 @@ export function StatusPill({
   } else if (ticketPriority) {
     const mapped = TICKET_PRIORITY_MAP[ticketPriority];
     resolvedLabel = label ?? mapped?.label ?? ticketPriority.toUpperCase();
+    resolvedTone = tone ?? mapped?.tone ?? 'slate';
+  } else if (actionStatus) {
+    const mapped = ACTION_STATUS_MAP[actionStatus];
+    resolvedLabel = label ?? mapped?.label ?? actionStatus.toUpperCase();
     resolvedTone = tone ?? mapped?.tone ?? 'slate';
   }
 
