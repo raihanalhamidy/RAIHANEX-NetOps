@@ -61,6 +61,25 @@ export interface MikrotikSimpleQueue {
   comment?: string;
 }
 
+export interface MikrotikInterface {
+  '.id'?: string;
+  name: string;
+  type?: string;
+  running?: string;
+}
+
+export interface MikrotikMonitorTrafficEntry {
+  name?: string;
+  'rx-bits-per-second'?: string | number;
+  'tx-bits-per-second'?: string | number;
+}
+
+export interface MikrotikPppoeTraffic {
+  rxMbps: number;
+  txMbps: number;
+  peakMbps: number;
+}
+
 export interface MikrotikConnectionTestResult {
   connected: boolean;
   host: string;
@@ -162,6 +181,99 @@ export async function getPppProfiles(): Promise<MikrotikPppProfile[]> {
 export async function getSimpleQueues(): Promise<MikrotikSimpleQueue[]> {
   const result = await mikrotikRequest<MikrotikSimpleQueue[]>('/queue/simple');
   return Array.isArray(result) ? result : [];
+}
+
+const MONITOR_TRAFFIC_CHUNK_SIZE = 50;
+
+export function parseRouterOsRateToMbps(raw: string | number | undefined): number {
+  if (typeof raw === 'number') {
+    if (!Number.isFinite(raw) || raw <= 0) return 0;
+    return Number((raw / 1_000_000).toFixed(2));
+  }
+
+  if (typeof raw !== 'string') return 0;
+  const trimmed = raw.trim();
+  if (!trimmed) return 0;
+
+  const match = trimmed.match(/^(\d+(?:\.\d+)?)\s*(bps|kbps|mbps|gbps|k|m|g)?$/i);
+  if (!match) return 0;
+
+  const value = Number(match[1]);
+  if (!Number.isFinite(value) || value <= 0) return 0;
+
+  const unit = (match[2] ?? 'bps').toLowerCase();
+  let bps: number;
+  if (unit === 'g' || unit === 'gbps') {
+    bps = value * 1_000_000_000;
+  } else if (unit === 'm' || unit === 'mbps') {
+    bps = value * 1_000_000;
+  } else if (unit === 'k' || unit === 'kbps') {
+    bps = value * 1_000;
+  } else {
+    bps = value;
+  }
+
+  return Number((bps / 1_000_000).toFixed(2));
+}
+
+function extractPppoeUsername(interfaceName: string): string {
+  const trimmed = interfaceName.trim();
+  if (trimmed.startsWith('<pppoe-') && trimmed.endsWith('>')) {
+    return trimmed.slice('<pppoe-'.length, -1);
+  }
+  return trimmed;
+}
+
+export async function getPppoeTrafficMap(): Promise<Map<string, MikrotikPppoeTraffic>> {
+  const interfaces = await mikrotikRequest<MikrotikInterface[]>(
+    '/interface?type=pppoe-in&running=true&.proplist=name'
+  );
+
+  const trafficMap = new Map<string, MikrotikPppoeTraffic>();
+  if (!Array.isArray(interfaces) || interfaces.length === 0) {
+    return trafficMap;
+  }
+
+  const interfaceNames = interfaces
+    .map((iface) => iface?.name?.trim())
+    .filter((name): name is string => Boolean(name));
+
+  if (interfaceNames.length === 0) {
+    return trafficMap;
+  }
+
+  for (let i = 0; i < interfaceNames.length; i += MONITOR_TRAFFIC_CHUNK_SIZE) {
+    const chunk = interfaceNames.slice(i, i + MONITOR_TRAFFIC_CHUNK_SIZE);
+    const rawStats = await mikrotikRequest<
+      MikrotikMonitorTrafficEntry[] | MikrotikMonitorTrafficEntry
+    >('/interface/monitor-traffic', {
+      method: 'POST',
+      body: JSON.stringify({
+        interface: chunk.join(','),
+        once: '',
+      }),
+    });
+
+    const entries = Array.isArray(rawStats)
+      ? rawStats
+      : rawStats && typeof rawStats === 'object'
+        ? [rawStats]
+        : [];
+
+    for (const entry of entries) {
+      const rawName = entry?.name ?? (chunk.length === 1 ? chunk[0] : undefined);
+      if (!rawName) continue;
+      const username = extractPppoeUsername(rawName);
+      if (!username) continue;
+
+      const rxMbps = parseRouterOsRateToMbps(entry['rx-bits-per-second']);
+      const txMbps = parseRouterOsRateToMbps(entry['tx-bits-per-second']);
+      const peakMbps = Math.max(rxMbps, txMbps);
+      trafficMap.set(username, { rxMbps, txMbps, peakMbps });
+    }
+  }
+
+  return trafficMap;
 }
 
 async function getPppSecretByUsername(username: string): Promise<MikrotikPppSecret | undefined> {
