@@ -7,6 +7,10 @@ import {
   listPackages,
   updateCustomer,
 } from '../services/customer.service.js';
+import {
+  executeManualCustomerAction,
+  MANUAL_ACTION_TYPES,
+} from '../services/manual-action.service.js';
 import { applyCustomerScenario } from '../services/simulator.service.js';
 import { BILLING_STATUSES, SCENARIO_TAGS } from '../types/domain.js';
 import { sendSuccess } from '../utils/apiResponse.js';
@@ -53,6 +57,11 @@ const scenarioBodySchema = z.object({
   scenario: z.enum(SCENARIO_TAGS),
 });
 
+const executeActionBodySchema = z.object({
+  actionType: z.enum(MANUAL_ACTION_TYPES),
+  reason: z.string().trim().max(300, 'Alasan maksimal 300 karakter').optional(),
+});
+
 export async function getPackages(_req: Request, res: Response) {
   const data = await listPackages();
   return sendSuccess(res, data);
@@ -87,5 +96,16 @@ export async function patchSimulatorScenario(req: Request, res: Response) {
   const { customerId } = simulatorParamSchema.parse(req.params);
   const { scenario } = scenarioBodySchema.parse(req.body);
   const data = await applyCustomerScenario(customerId, scenario);
+  return sendSuccess(res, data);
+}
+
+export async function postExecuteCustomerAction(req: Request, res: Response) {
+  const { id } = uuidParamSchema.parse(req.params);
+  const body = executeActionBodySchema.parse(req.body);
+  const data = await executeManualCustomerAction({
+    customerId: id,
+    actionType: body.actionType,
+    reason: body.reason,
+  });
   return sendSuccess(res, data);
 }

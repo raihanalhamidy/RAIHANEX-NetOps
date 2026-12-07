@@ -374,17 +374,19 @@ export function SettingsPage() {
             ) : (
               <>
                 <dl className="grid grid-cols-2 gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3.5 text-xs">
-                  <div className="col-span-2 sm:col-span-1">
-                    <dt className="text-slate-400">NBI URL</dt>
-                    <dd className="mt-1 font-mono text-slate-100 break-all">
-                      {genieacs?.nbiUrl ?? '-'}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-slate-400">Latency</dt>
-                    <dd className="mt-1 font-mono tabular-nums text-slate-100">
-                      {genieacs ? `${genieacs.latencyMs} ms` : '-'}
-                    </dd>
+                  <div className="col-span-2 flex flex-wrap items-start justify-between gap-x-4 gap-y-2 border-b border-slate-800/70 pb-2.5">
+                    <div className="min-w-0">
+                      <dt className="text-slate-400">NBI URL</dt>
+                      <dd className="mt-1 font-mono text-xs tabular-nums text-slate-100 whitespace-nowrap overflow-x-auto">
+                        {genieacs?.nbiUrl ?? '-'}
+                      </dd>
+                    </div>
+                    <div className="shrink-0 sm:text-right">
+                      <dt className="text-slate-400">Latency</dt>
+                      <dd className="mt-1 font-mono text-xs tabular-nums text-slate-100 whitespace-nowrap">
+                        {genieacs ? `${genieacs.latencyMs} ms` : '-'}
+                      </dd>
+                    </div>
                   </div>
                   <div>
                     <dt className="text-slate-400">ONT Terdaftar</dt>
@@ -392,12 +394,12 @@ export function SettingsPage() {
                       {genieacs?.devicesCount ?? 0}
                     </dd>
                   </div>
-                  <div className="flex items-end">
+                  <div className="flex items-end sm:justify-end">
                     <a
                       href={genieacsUiUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-800 hover:text-slate-100"
+                      className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-800 hover:text-slate-100 whitespace-nowrap"
                     >
                       Buka GenieACS UI
                       <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

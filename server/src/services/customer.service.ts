@@ -2,6 +2,7 @@ import { asc, desc, eq, ilike, or } from 'drizzle-orm';
 import { db } from '../db/index.js';
 import {
   aiActionRequests,
+  aiAuditLogs,
   customers,
   networkStates,
   packages,
@@ -130,7 +131,7 @@ export async function getCustomerDetail(customerId: string) {
 
   const row = rows[0];
 
-  const [customerTickets, pendingActions] = await Promise.all([
+  const [customerTickets, pendingActions, recentAuditLogs] = await Promise.all([
     db
       .select()
       .from(tickets)
@@ -142,6 +143,12 @@ export async function getCustomerDetail(customerId: string) {
       .from(aiActionRequests)
       .where(eq(aiActionRequests.customerId, customerId))
       .orderBy(desc(aiActionRequests.createdAt))
+      .limit(10),
+    db
+      .select()
+      .from(aiAuditLogs)
+      .where(eq(aiAuditLogs.customerId, customerId))
+      .orderBy(desc(aiAuditLogs.createdAt))
       .limit(10),
   ]);
 
@@ -157,6 +164,14 @@ export async function getCustomerDetail(customerId: string) {
     alert: evaluateCustomerAlert(row),
     tickets: customerTickets,
     actionRequests: pendingActions,
+    auditLogs: recentAuditLogs.map((log) => ({
+      ...log,
+      customer: {
+        id: row.customer.id,
+        fullName: row.customer.fullName,
+        pppoeUsername: row.customer.pppoeUsername,
+      },
+    })),
   };
 }
 

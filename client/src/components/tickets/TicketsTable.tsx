@@ -1,0 +1,195 @@
+import { Bot, Eye, Ticket as TicketIcon, User } from 'lucide-react';
+import { StatusPill } from '@/components/noc/StatusPill';
+import { Badge } from '@/components/ui/Badge';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { IconActionButton } from '@/components/ui/IconActionButton';
+import { Select } from '@/components/ui/Select';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import type { TicketItem, TicketStatus } from '@/types/netops';
+
+function formatCompactDateTime(iso: string): string {
+  return new Date(iso).toLocaleString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+interface TicketsTableProps {
+  titleId: string;
+  tickets: TicketItem[];
+  isLoading: boolean;
+  updatingTicketId: string | null;
+  onSelectTicket: (ticketId: string) => void;
+  onStatusChange: (ticketId: string, status: TicketStatus) => void;
+}
+
+export function TicketsTable({
+  titleId,
+  tickets,
+  isLoading,
+  updatingTicketId,
+  onSelectTicket,
+  onStatusChange,
+}: TicketsTableProps) {
+  return (
+    <SurfaceCard noPadding className="overflow-hidden">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-labelledby={titleId}
+        className="overflow-x-auto xl:overflow-x-visible"
+      >
+        <table className="w-full border-separate border-spacing-0 text-left text-sm">
+          <thead className="bg-slate-900/95 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <tr>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                Tiket
+              </th>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                Pelanggan
+              </th>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                Prioritas
+              </th>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                Sumber
+              </th>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                Status
+              </th>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                Dibuat
+              </th>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5 text-right">
+                Aksi
+              </th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-slate-800/60">
+            {isLoading ? (
+              Array.from({ length: 4 }).map((_, idx) => (
+                <tr key={idx}>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-8 w-52" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-8 w-32" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-5 w-16" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-5 w-14" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-8 w-28" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-4 w-24" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-8 w-8 ml-auto" />
+                  </td>
+                </tr>
+              ))
+            ) : tickets.length === 0 ? (
+              <tr>
+                <td colSpan={7} className="p-4">
+                  <EmptyState
+                    icon={<TicketIcon className="h-4 w-4 text-slate-400" aria-hidden="true" />}
+                    message="Belum ada tiket gangguan yang sesuai filter"
+                  />
+                </td>
+              </tr>
+            ) : (
+              tickets.map((ticket) => {
+                const isUpdating = updatingTicketId === ticket.id;
+
+                return (
+                  <tr
+                    key={ticket.id}
+                    className="transition-colors hover:bg-slate-800/40"
+                  >
+                    <th scope="row" className="px-3 py-2.5 font-normal">
+                      <button
+                        type="button"
+                        onClick={() => onSelectTicket(ticket.id)}
+                        className="block max-w-[240px] truncate text-left text-sm font-medium text-slate-100 transition-colors hover:text-sky-400 focus-visible:outline-2 focus-visible:outline-sky-500 rounded cursor-pointer"
+                        title={ticket.title}
+                      >
+                        {ticket.title}
+                      </button>
+                      <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500">
+                        #{ticket.id.slice(0, 8)}
+                      </div>
+                    </th>
+
+                    <td className="px-3 py-2.5">
+                      <div className="max-w-[140px] truncate text-sm font-medium text-slate-100">
+                        {ticket.customer.fullName}
+                      </div>
+                      <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-400">
+                        {ticket.customer.ontSn}
+                      </div>
+                    </td>
+
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <StatusPill ticketPriority={ticket.priority} />
+                    </td>
+
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      {ticket.createdBy === 'ai' ? (
+                        <Badge variant="sky" className="px-2 py-0 text-[11px]">
+                          <Bot className="h-3 w-3" aria-hidden="true" />
+                          AI
+                        </Badge>
+                      ) : (
+                        <Badge variant="slate" className="px-2 py-0 text-[11px]">
+                          <User className="h-3 w-3" aria-hidden="true" />
+                          Manual
+                        </Badge>
+                      )}
+                    </td>
+
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <Select
+                        aria-label={`Ubah status tiket ${ticket.title}`}
+                        value={ticket.status}
+                        disabled={isUpdating}
+                        onChange={(e) =>
+                          onStatusChange(ticket.id, e.target.value as TicketStatus)
+                        }
+                        className="h-8 w-32 bg-slate-950/70 text-xs"
+                      >
+                        <option value="open">Open</option>
+                        <option value="in_progress">In Progress</option>
+                        <option value="resolved">Resolved</option>
+                      </Select>
+                    </td>
+
+                    <td className="px-3 py-2.5 font-mono text-xs tabular-nums text-slate-400 whitespace-nowrap">
+                      {formatCompactDateTime(ticket.createdAt)}
+                    </td>
+
+                    <td className="px-3 py-2.5 text-right whitespace-nowrap">
+                      <IconActionButton
+                        tooltipAlign="right"
+                        icon={<Eye className="h-4 w-4" aria-hidden="true" />}
+                        label="Lihat Detail"
+                        onClick={() => onSelectTicket(ticket.id)}
+                      />
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+    </SurfaceCard>
+  );
+}

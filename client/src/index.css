@@ -48,6 +48,11 @@ dialog::backdrop {
   overscroll-behavior: contain;
 }
 
+dialog.noc-drawer::backdrop {
+  background-color: rgba(2, 6, 23, 0.6);
+  backdrop-filter: blur(2px);
+}
+
 /* Container query untuk tabel responsif */
 .netops-table-region {
   container-type: inline-size;

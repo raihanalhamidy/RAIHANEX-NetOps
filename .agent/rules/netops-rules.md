@@ -6,7 +6,7 @@ trigger: always_on
 
 ## Architecture & Tech Stack
 - Monorepo structure: `/client` (React + Vite + TypeScript + Tailwind CSS + shadcn/ui + TanStack Query + Recharts + Sonner) and `/server` (Node.js + Express + TypeScript + Drizzle ORM + Zod + Vercel AI SDK).
-- Database: Supabase PostgreSQL, accessed via Drizzle ORM (`DATABASE_URL`). Use PostgreSQL MCP when inspecting or migrating schema.
+- Database: Supabase PostgreSQL, accessed via Drizzle ORM (`DATABASE_URL`). ALWAYS use the **`supabase-netops`** MCP server (NEVER `supabase`, which points to a different project) when inspecting or migrating schema in this workspace.
 - AI Engine: Vercel AI SDK (`ai` + `@ai-sdk/google` using Gemini model) with strict Zod schemas for tool calling.
 - Network Layer: Implement Adapter Pattern (`NETWORK_MODE=SIMULATION | LIVE`). Default to `SIMULATION` reading/updating `network_states` table in PostgreSQL.
 

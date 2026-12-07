@@ -1,0 +1,66 @@
+import { TONE_DOT_CLASSES, type NocTone } from '@/config/noc-thresholds';
+import { cn } from '@/lib/utils';
+
+export type InfraServiceState = 'healthy' | 'warning' | 'error' | 'checking';
+
+export interface InfraServiceIndicator {
+  code: 'DB' | 'MTK' | 'ACS';
+  state: InfraServiceState;
+  tooltip: string;
+}
+
+const STATE_TO_TONE: Record<InfraServiceState, NocTone> = {
+  healthy: 'emerald',
+  warning: 'amber',
+  error: 'rose',
+  checking: 'slate',
+};
+
+interface InfraHealthStripProps {
+  items: InfraServiceIndicator[];
+  className?: string;
+}
+
+export function InfraHealthStrip({ items, className }: InfraHealthStripProps) {
+  return (
+    <div
+      aria-label="Status kesehatan infrastruktur"
+      className={cn(
+        'flex items-center justify-between gap-1.5 rounded-lg border border-slate-800/80 bg-slate-950/70 px-2.5 py-2',
+        className
+      )}
+    >
+      {items.map((item) => {
+        const tone = STATE_TO_TONE[item.state];
+        return (
+          <div
+            key={item.code}
+            tabIndex={0}
+            title={item.tooltip}
+            aria-label={`${item.code}: ${item.tooltip}`}
+            className="group/infra relative flex items-center gap-1.5 rounded px-1.5 py-0.5 text-slate-300 focus:outline-none focus-visible:ring-1 focus-visible:ring-sky-500"
+          >
+            <span
+              className={cn(
+                'h-1.5 w-1.5 shrink-0 rounded-full',
+                TONE_DOT_CLASSES[tone],
+                item.state === 'checking' && 'animate-pulse'
+              )}
+              aria-hidden="true"
+            />
+            <span className="font-mono text-[11px] font-semibold tracking-wider tabular-nums">
+              {item.code}
+            </span>
+
+            <span
+              role="tooltip"
+              className="pointer-events-none absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 whitespace-nowrap rounded-md border border-slate-700/90 bg-slate-900 px-2 py-1 font-mono text-[10px] text-slate-100 opacity-0 shadow-lg transition-opacity group-hover/infra:opacity-100 group-focus-visible/infra:opacity-100"
+            >
+              {item.tooltip}
+            </span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}

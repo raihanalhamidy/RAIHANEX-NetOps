@@ -1,0 +1,228 @@
+import { Bot, Users } from 'lucide-react';
+import { RamUsageBar } from '@/components/noc/RamUsageBar';
+import { RxPowerBadge } from '@/components/noc/RxPowerBadge';
+import { StatusPill } from '@/components/noc/StatusPill';
+import { EmptyState } from '@/components/ui/EmptyState';
+import { IconActionButton } from '@/components/ui/IconActionButton';
+import { Select } from '@/components/ui/Select';
+import { Skeleton } from '@/components/ui/Skeleton';
+import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { formatUptimeCompact } from '@/config/noc-thresholds';
+import {
+  SCENARIO_OPTIONS,
+  type CustomerItem,
+  type PppoeStatus,
+  type ScenarioTag,
+} from '@/types/netops';
+
+const PPPOE_STATUS_PILL: Record<
+  PppoeStatus,
+  { label: string; tone: 'emerald' | 'slate' | 'amber' }
+> = {
+  online: { label: 'ONLINE', tone: 'emerald' },
+  offline: { label: 'OFFLINE', tone: 'slate' },
+  stuck: { label: 'STUCK', tone: 'amber' },
+};
+
+interface CustomersTableProps {
+  titleId: string;
+  customers: CustomerItem[];
+  isLoading: boolean;
+  isLiveMode: boolean;
+  selectedCustomerId?: string | null;
+  simulatingCustomerId: string | null;
+  onSelectCustomer: (customer: CustomerItem) => void;
+  onScenarioChange: (customerId: string, scenario: ScenarioTag) => void;
+  onAnalyzeCustomer: (customer: CustomerItem) => void;
+}
+
+export function CustomersTable({
+  titleId,
+  customers,
+  isLoading,
+  isLiveMode,
+  selectedCustomerId,
+  simulatingCustomerId,
+  onSelectCustomer,
+  onScenarioChange,
+  onAnalyzeCustomer,
+}: CustomersTableProps) {
+  return (
+    <SurfaceCard noPadding className="overflow-hidden">
+      <div
+        tabIndex={0}
+        role="region"
+        aria-labelledby={titleId}
+        className="overflow-x-auto xl:overflow-x-visible"
+      >
+        <table className="w-full border-separate border-spacing-0 text-left text-sm">
+          <thead className="bg-slate-900/95 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <tr>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                Pelanggan
+              </th>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                PPPoE & ONT
+              </th>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                Billing
+              </th>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                Optik
+              </th>
+              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                RAM & Trafik
+              </th>
+              <th
+                scope="col"
+                className={`border-b border-slate-800/80 px-3 py-2.5 ${
+                  isLiveMode ? 'text-right' : ''
+                }`}
+              >
+                {isLiveMode ? 'Aksi' : 'Simulasi'}
+              </th>
+            </tr>
+          </thead>
+
+          <tbody className="divide-y divide-slate-800/60">
+            {isLoading ? (
+              Array.from({ length: 6 }).map((_, idx) => (
+                <tr key={idx}>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-8 w-32" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-8 w-44" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-5 w-16" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-6 w-20" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-8 w-28" />
+                  </td>
+                  <td className="px-3 py-2.5">
+                    <Skeleton className="h-8 w-10 ml-auto" />
+                  </td>
+                </tr>
+              ))
+            ) : customers.length === 0 ? (
+              <tr>
+                <td colSpan={6} className="p-4">
+                  <EmptyState
+                    icon={<Users className="h-4 w-4 text-slate-400" aria-hidden="true" />}
+                    message="Tidak ada data pelanggan yang sesuai filter"
+                  />
+                </td>
+              </tr>
+            ) : (
+              customers.map((customer) => {
+                const ns = customer.networkState;
+                const traffic = Number(ns.currentTrafficMbps);
+                const pppoeMeta = PPPOE_STATUS_PILL[ns.pppoeStatus];
+                const isSimulating = simulatingCustomerId === customer.id;
+
+                return (
+                  <tr
+                    key={customer.id}
+                    onClick={() => onSelectCustomer(customer)}
+                    className={`cursor-pointer transition-colors hover:bg-slate-800/40 ${
+                      selectedCustomerId === customer.id ? 'bg-sky-500/10' : ''
+                    }`}
+                  >
+                    <th scope="row" className="px-3 py-2.5 font-normal">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectCustomer(customer);
+                        }}
+                        className="block max-w-[165px] truncate text-left text-sm font-semibold text-slate-100 hover:text-sky-400 focus-visible:outline-2 focus-visible:outline-sky-500 cursor-pointer"
+                      >
+                        {customer.fullName}
+                      </button>
+                      <div className="mt-0.5 max-w-[165px] truncate text-xs text-slate-400">
+                        {customer.package.name}
+                      </div>
+                    </th>
+
+                    <td className="px-3 py-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="max-w-[175px] truncate font-mono text-xs text-slate-200">
+                          {customer.pppoeUsername}
+                        </span>
+                        <StatusPill label={pppoeMeta.label} tone={pppoeMeta.tone} />
+                      </div>
+                      <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-slate-400">
+                        <span>{customer.ontSn}</span>
+                        <span aria-hidden="true">·</span>
+                        <span>{formatUptimeCompact(ns.uptimeSeconds)}</span>
+                      </div>
+                    </td>
+
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <StatusPill billingStatus={customer.billingStatus} />
+                    </td>
+
+                    <td className="px-3 py-2.5 whitespace-nowrap">
+                      <RxPowerBadge
+                        rxPowerDbm={ns.rxPowerDbm}
+                        opticalStatus={ns.opticalStatus}
+                      />
+                    </td>
+
+                    <td className="px-3 py-2.5">
+                      <RamUsageBar usagePct={ns.ontRamUsagePct} />
+                      <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400 whitespace-nowrap">
+                        {traffic.toFixed(1)}/{customer.package.speedMbps} Mbps
+                      </div>
+                    </td>
+
+                    <td
+                      onClick={(e) => e.stopPropagation()}
+                      className={`px-3 py-2.5 whitespace-nowrap ${
+                        isLiveMode ? 'text-right' : ''
+                      }`}
+                    >
+                      {isLiveMode ? (
+                        <IconActionButton
+                          variant="primary"
+                          tooltipAlign="right"
+                          icon={<Bot className="h-4 w-4" aria-hidden="true" />}
+                          label="Analisa AI"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onAnalyzeCustomer(customer);
+                          }}
+                        />
+                      ) : (
+                        <Select
+                          aria-label={`Skenario simulasi untuk ${customer.fullName}`}
+                          value={ns.scenarioTag}
+                          disabled={isSimulating}
+                          onClick={(e) => e.stopPropagation()}
+                          onChange={(e) =>
+                            onScenarioChange(customer.id, e.target.value as ScenarioTag)
+                          }
+                          className="h-8 w-36 bg-slate-950/70 text-xs"
+                        >
+                          {SCENARIO_OPTIONS.map((opt) => (
+                            <option key={opt.value} value={opt.value}>
+                              {opt.label}
+                            </option>
+                          ))}
+                        </Select>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })
+            )}
+          </tbody>
+        </table>
+      </div>
+    </SurfaceCard>
+  );
+}

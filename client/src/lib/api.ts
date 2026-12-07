@@ -9,9 +9,12 @@ import type {
   ChatSessionMessagesResponse,
   CreateCustomerPayload,
   CreateTicketPayload,
+  CustomerDetailItem,
   CustomerItem,
   DashboardSummary,
   DiagnosticAlert,
+  ExecuteManualActionPayload,
+  ExecuteManualActionResponse,
   HealthStatus,
   LiveSyncSummary,
   PackageItem,
@@ -97,6 +100,15 @@ export const netopsApi = {
     const qs = query.toString();
     return request<CustomerItem[]>(`/customers${qs ? `?${qs}` : ''}`);
   },
+
+  getCustomerById: (customerId: string) =>
+    request<CustomerDetailItem>(`/customers/${customerId}`),
+
+  executeCustomerAction: (customerId: string, payload: ExecuteManualActionPayload) =>
+    request<ExecuteManualActionResponse>(`/customers/${customerId}/execute-action`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
 
   createCustomer: (payload: CreateCustomerPayload) =>
     request<CustomerItem>('/customers', {

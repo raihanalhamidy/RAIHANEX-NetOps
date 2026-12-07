@@ -1,0 +1,192 @@
+import type {
+  BillingStatus,
+  OpticalStatus,
+  ScenarioTag,
+  TicketPriority,
+} from '@/types/netops';
+
+export type NocTone = 'emerald' | 'amber' | 'rose' | 'sky' | 'violet' | 'slate';
+
+export const TONE_BADGE_CLASSES: Record<NocTone, string> = {
+  emerald: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400',
+  amber: 'border-amber-500/30 bg-amber-500/15 text-amber-400',
+  rose: 'border-rose-500/30 bg-rose-500/15 text-rose-400',
+  sky: 'border-sky-500/30 bg-sky-500/15 text-sky-400',
+  violet: 'border-violet-500/30 bg-violet-500/15 text-violet-400',
+  slate: 'border-slate-700/80 bg-slate-800/80 text-slate-300',
+};
+
+export const TONE_DOT_CLASSES: Record<NocTone, string> = {
+  emerald: 'bg-emerald-400',
+  amber: 'bg-amber-400',
+  rose: 'bg-rose-400',
+  sky: 'bg-sky-400',
+  violet: 'bg-violet-400',
+  slate: 'bg-slate-400',
+};
+
+export const TONE_TEXT_CLASSES: Record<NocTone, string> = {
+  emerald: 'text-emerald-400',
+  amber: 'text-amber-400',
+  rose: 'text-rose-400',
+  sky: 'text-sky-400',
+  violet: 'text-violet-400',
+  slate: 'text-slate-400',
+};
+
+export const TONE_BAR_CLASSES: Record<NocTone, string> = {
+  emerald: 'bg-emerald-500',
+  amber: 'bg-amber-500',
+  rose: 'bg-rose-500',
+  sky: 'bg-sky-500',
+  violet: 'bg-violet-500',
+  slate: 'bg-slate-500',
+};
+
+export const TONE_HEX_COLORS: Record<NocTone, string> = {
+  emerald: '#10b981',
+  amber: '#f59e0b',
+  rose: '#f43f5e',
+  sky: '#0ea5e9',
+  violet: '#8b5cf6',
+  slate: '#64748b',
+};
+
+/** Ambang batas daya optik FTTH (dBm) */
+export const RX_POWER_THRESHOLDS = {
+  normalMinDbm: -25,
+  warningMinDbm: -27,
+  losMaxDbm: -35,
+} as const;
+
+/** Ambang batas penggunaan RAM ONT (%) */
+export const ONT_RAM_THRESHOLDS = {
+  elevatedMinPct: 70,
+  criticalMinPct: 85,
+} as const;
+
+export interface RxPowerEvaluation {
+  numeric: number | null;
+  tone: NocTone;
+  shortLabel: 'OK' | 'WARN' | 'HIGH RX' | 'LOS' | 'DYING GASP';
+  isLos: boolean;
+}
+
+export function evaluateRxPower(
+  value: number | string | null | undefined,
+  opticalStatus?: OpticalStatus
+): RxPowerEvaluation {
+  const parsed =
+    value === null || value === undefined || value === ''
+      ? null
+      : Number.isFinite(Number(value))
+        ? Number(value)
+        : null;
+
+  if (opticalStatus === 'los') {
+    return { numeric: parsed, tone: 'rose', shortLabel: 'LOS', isLos: true };
+  }
+  if (opticalStatus === 'dying_gasp') {
+    return { numeric: parsed, tone: 'amber', shortLabel: 'DYING GASP', isLos: false };
+  }
+  if (parsed === null || parsed <= RX_POWER_THRESHOLDS.losMaxDbm) {
+    return { numeric: parsed, tone: 'rose', shortLabel: 'LOS', isLos: true };
+  }
+  if (parsed <= RX_POWER_THRESHOLDS.warningMinDbm) {
+    return { numeric: parsed, tone: 'rose', shortLabel: 'HIGH RX', isLos: false };
+  }
+  if (parsed <= RX_POWER_THRESHOLDS.normalMinDbm) {
+    return { numeric: parsed, tone: 'amber', shortLabel: 'WARN', isLos: false };
+  }
+  return { numeric: parsed, tone: 'emerald', shortLabel: 'OK', isLos: false };
+}
+
+export interface RamEvaluation {
+  pct: number;
+  tone: NocTone;
+  statusLabel: 'OK' | 'HIGH' | 'HANG';
+}
+
+export function evaluateRamUsage(pct: number): RamEvaluation {
+  const clamped = Number.isFinite(pct) ? Math.min(100, Math.max(0, Math.round(pct))) : 0;
+  if (clamped >= ONT_RAM_THRESHOLDS.criticalMinPct) {
+    return { pct: clamped, tone: 'rose', statusLabel: 'HANG' };
+  }
+  if (clamped >= ONT_RAM_THRESHOLDS.elevatedMinPct) {
+    return { pct: clamped, tone: 'amber', statusLabel: 'HIGH' };
+  }
+  return { pct: clamped, tone: 'emerald', statusLabel: 'OK' };
+}
+
+export function formatRxPower(
+  value: number | string | null | undefined,
+  decimals = 1
+): string {
+  if (value === null || value === undefined || value === '') return 'N/A';
+  const num = Number(value);
+  return Number.isFinite(num) ? `${num.toFixed(decimals)} dBm` : 'N/A';
+}
+
+export function formatUptimeCompact(seconds: number): string {
+  if (!Number.isFinite(seconds) || seconds <= 0) return '0m';
+  const total = Math.floor(seconds);
+  const days = Math.floor(total / 86400);
+  const hours = Math.floor((total % 86400) / 3600);
+  const mins = Math.floor((total % 3600) / 60);
+  const secs = total % 60;
+
+  if (days > 0) return `${days}h ${hours}j`;
+  if (hours > 0) return `${hours}j ${mins}m`;
+  if (mins > 0) return `${mins}m`;
+  return `${secs}d`;
+}
+
+export function formatRelativeSeconds(date: string | Date | null | undefined): string {
+  if (!date) return '—';
+  const timestamp = date instanceof Date ? date.getTime() : new Date(date).getTime();
+  if (!Number.isFinite(timestamp)) return '—';
+
+  const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+  if (diffSec < 60) return `${diffSec}s`;
+  const diffMin = Math.floor(diffSec / 60);
+  if (diffMin < 60) return `${diffMin}m`;
+  const diffHours = Math.floor(diffMin / 60);
+  if (diffHours < 24) return `${diffHours}j`;
+  const diffDays = Math.floor(diffHours / 24);
+  return `${diffDays}h`;
+}
+
+export const SCENARIO_STATUS_MAP: Record<ScenarioTag, { label: string; tone: NocTone }> = {
+  normal: { label: 'ONLINE', tone: 'emerald' },
+  isolated: { label: 'ISOLIR', tone: 'violet' },
+  pppoe_stuck: { label: 'STUCK', tone: 'amber' },
+  ont_hang: { label: 'HANG', tone: 'rose' },
+  high_attenuation: { label: 'HIGH RX', tone: 'rose' },
+  los: { label: 'LOS', tone: 'rose' },
+  dying_gasp: { label: 'POWER OFF', tone: 'amber' },
+  bandwidth_full: { label: 'BW FULL', tone: 'amber' },
+  offline: { label: 'OFFLINE', tone: 'slate' },
+};
+
+export const BILLING_STATUS_MAP: Record<BillingStatus, { label: string; tone: NocTone }> = {
+  paid: { label: 'LUNAS', tone: 'emerald' },
+  unpaid: { label: 'UNPAID', tone: 'amber' },
+  isolated: { label: 'ISOLIR', tone: 'violet' },
+};
+
+export const TICKET_PRIORITY_MAP: Record<TicketPriority, { label: string; tone: NocTone }> = {
+  low: { label: 'LOW', tone: 'slate' },
+  medium: { label: 'MEDIUM', tone: 'sky' },
+  high: { label: 'HIGH', tone: 'amber' },
+  critical: { label: 'CRITICAL', tone: 'rose' },
+};
+
+export function getScenarioChartColor(scenario: string): string {
+  const mapped = SCENARIO_STATUS_MAP[scenario as ScenarioTag];
+  return mapped ? TONE_HEX_COLORS[mapped.tone] : TONE_HEX_COLORS.sky;
+}
+
+export function getScenarioShortLabel(scenario: string): string {
+  const mapped = SCENARIO_STATUS_MAP[scenario as ScenarioTag];
+  return mapped ? mapped.label : scenario.toUpperCase();
+}
