@@ -171,6 +171,7 @@ describe('action.service atomic guards', () => {
       expect.objectContaining({
         eventType: 'action_executed',
         details: expect.objectContaining({
+          event: 'failed',
           failed: true,
           error: 'MikroTik timeout',
         }),

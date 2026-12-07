@@ -190,6 +190,7 @@ export async function approveActionRequest(actionId: string, adminNote?: string)
         details: {
           actionRequestId: action.id,
           actionType: action.actionType,
+          event: 'failed',
           failed: true,
           error: errorMessage,
         },
