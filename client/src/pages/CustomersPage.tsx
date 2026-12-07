@@ -2,6 +2,7 @@ import { Plus, RefreshCw, Search, SlidersHorizontal } from 'lucide-react';
 import { useId, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CreateCustomerDialog } from '@/components/customers/CreateCustomerDialog';
+import { CustomerDetailDrawer } from '@/components/customers/CustomerDetailDrawer';
 import { CustomersTable } from '@/components/customers/CustomersTable';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -17,6 +18,7 @@ export function CustomersPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [scenarioFilter, setScenarioFilter] = useState<ScenarioTag | ''>('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [selectedCustomerId, setSelectedCustomerId] = useState<string | null>(null);
 
   const {
     isLiveMode,
@@ -26,13 +28,18 @@ export function CustomersPage() {
     isSyncing,
     isCreating,
     simulatingCustomerId,
+    executingAction,
     triggerSync,
     applyScenario,
     createCustomer,
+    executeCustomerAction,
   } = useCustomersData({
     search: searchTerm,
     scenario: scenarioFilter,
   });
+
+  const selectedCustomer =
+    customers.find((item) => item.id === selectedCustomerId) ?? null;
 
   const handleAnalyzeCustomer = (customer: CustomerItem) => {
     const prompt = `Tolong analisa kondisi jaringan pelanggan ${customer.fullName} (${customer.pppoeUsername})`;
@@ -120,9 +127,19 @@ export function CustomersPage() {
         customers={customers}
         isLoading={isLoading}
         isLiveMode={isLiveMode}
+        selectedCustomerId={selectedCustomerId}
         simulatingCustomerId={simulatingCustomerId}
+        onSelectCustomer={(customer) => setSelectedCustomerId(customer.id)}
         onScenarioChange={applyScenario}
         onAnalyzeCustomer={handleAnalyzeCustomer}
+      />
+
+      <CustomerDetailDrawer
+        customer={selectedCustomer}
+        onClose={() => setSelectedCustomerId(null)}
+        onAnalyzeCustomer={handleAnalyzeCustomer}
+        onExecuteAction={executeCustomerAction}
+        executingAction={executingAction}
       />
 
       <CreateCustomerDialog

@@ -29,7 +29,9 @@ interface CustomersTableProps {
   customers: CustomerItem[];
   isLoading: boolean;
   isLiveMode: boolean;
+  selectedCustomerId?: string | null;
   simulatingCustomerId: string | null;
+  onSelectCustomer: (customer: CustomerItem) => void;
   onScenarioChange: (customerId: string, scenario: ScenarioTag) => void;
   onAnalyzeCustomer: (customer: CustomerItem) => void;
 }
@@ -39,7 +41,9 @@ export function CustomersTable({
   customers,
   isLoading,
   isLiveMode,
+  selectedCustomerId,
   simulatingCustomerId,
+  onSelectCustomer,
   onScenarioChange,
   onAnalyzeCustomer,
 }: CustomersTableProps) {
@@ -123,12 +127,22 @@ export function CustomersTable({
                 return (
                   <tr
                     key={customer.id}
-                    className="transition-colors hover:bg-slate-800/40"
+                    onClick={() => onSelectCustomer(customer)}
+                    className={`cursor-pointer transition-colors hover:bg-slate-800/40 ${
+                      selectedCustomerId === customer.id ? 'bg-sky-500/10' : ''
+                    }`}
                   >
                     <th scope="row" className="px-3 py-2.5 font-normal">
-                      <div className="max-w-[165px] truncate text-sm font-semibold text-slate-100">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectCustomer(customer);
+                        }}
+                        className="block max-w-[165px] truncate text-left text-sm font-semibold text-slate-100 hover:text-sky-400 focus-visible:outline-2 focus-visible:outline-sky-500 cursor-pointer"
+                      >
                         {customer.fullName}
-                      </div>
+                      </button>
                       <div className="mt-0.5 max-w-[165px] truncate text-xs text-slate-400">
                         {customer.package.name}
                       </div>
@@ -167,6 +181,7 @@ export function CustomersTable({
                     </td>
 
                     <td
+                      onClick={(e) => e.stopPropagation()}
                       className={`px-3 py-2.5 whitespace-nowrap ${
                         isLiveMode ? 'text-right' : ''
                       }`}
@@ -177,13 +192,17 @@ export function CustomersTable({
                           tooltipAlign="right"
                           icon={<Bot className="h-4 w-4" aria-hidden="true" />}
                           label="Analisa AI"
-                          onClick={() => onAnalyzeCustomer(customer)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onAnalyzeCustomer(customer);
+                          }}
                         />
                       ) : (
                         <Select
                           aria-label={`Skenario simulasi untuk ${customer.fullName}`}
                           value={ns.scenarioTag}
                           disabled={isSimulating}
+                          onClick={(e) => e.stopPropagation()}
                           onChange={(e) =>
                             onScenarioChange(customer.id, e.target.value as ScenarioTag)
                           }

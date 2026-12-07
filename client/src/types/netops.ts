@@ -12,12 +12,13 @@ export type ScenarioTag =
   | 'bandwidth_full'
   | 'offline';
 
-export type ActionType =
+export type ManualActionType =
   | 'kick_pppoe'
   | 'reboot_ont'
   | 'open_isolation'
-  | 'boost_bandwidth'
-  | 'create_ticket';
+  | 'boost_bandwidth';
+
+export type ActionType = ManualActionType | 'create_ticket';
 
 export type ActionStatus = 'pending' | 'approved' | 'rejected' | 'executed';
 export type TicketPriority = 'low' | 'medium' | 'high' | 'critical';
@@ -101,6 +102,48 @@ export interface CustomerItem {
   package: PackageItem;
   networkState: NetworkState;
   alert: DiagnosticAlert | null;
+}
+
+export interface CustomerTicketSummary {
+  id: string;
+  customerId: string;
+  title: string;
+  description: string;
+  priority: TicketPriority;
+  status: TicketStatus;
+  createdBy: 'ai' | 'admin';
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CustomerDetailItem extends CustomerItem {
+  tickets: CustomerTicketSummary[];
+  actionRequests: Array<{
+    id: string;
+    customerId: string;
+    sessionId: string | null;
+    actionType: ActionType;
+    reason: string;
+    payload: Record<string, unknown>;
+    status: ActionStatus;
+    decidedAt: string | null;
+    createdAt: string;
+  }>;
+  auditLogs: AuditLogItem[];
+}
+
+export interface ExecuteManualActionPayload {
+  actionType: ManualActionType;
+  reason?: string;
+}
+
+export interface ExecuteManualActionResponse {
+  executed: boolean;
+  actionType: ManualActionType;
+  mode: 'SIMULATION' | 'LIVE';
+  message: string;
+  executionResult: Record<string, unknown>;
+  customer: CustomerDetailItem;
 }
 
 export interface CreateCustomerPayload {

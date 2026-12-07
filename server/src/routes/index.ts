@@ -19,6 +19,7 @@ import {
   patchCustomer,
   patchSimulatorScenario,
   postCustomer,
+  postExecuteCustomerAction,
 } from '../controllers/customer.controller.js';
 import {
   getAlerts,
@@ -49,6 +50,7 @@ apiRouter.get('/customers', asyncHandler(getCustomers));
 apiRouter.get('/customers/:id', asyncHandler(getCustomerById));
 apiRouter.post('/customers', asyncHandler(postCustomer));
 apiRouter.patch('/customers/:id', asyncHandler(patchCustomer));
+apiRouter.post('/customers/:id/execute-action', asyncHandler(postExecuteCustomerAction));
 apiRouter.patch('/simulator/:customerId/scenario', asyncHandler(patchSimulatorScenario));
 
 // HITL Action Requests

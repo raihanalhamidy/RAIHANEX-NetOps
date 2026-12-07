@@ -47,12 +47,16 @@ export function parseAuditLogRow(log: AuditLogItem): ParsedAuditRow {
     eventLabel = 'REJECTED';
     eventTone = 'rose';
   } else if (log.eventType === 'action_executed') {
-    actor = 'System';
+    const explicitActor =
+      details.actor === 'Admin' || details.actor === 'AI' || details.actor === 'System'
+        ? (details.actor as AuditActor)
+        : null;
+    actor = explicitActor ?? 'System';
     const execRes =
       details.executionResult && typeof details.executionResult === 'object'
         ? (details.executionResult as Record<string, unknown>)
         : null;
-    if (execRes?.success === false) {
+    if (details.event === 'failed' || execRes?.success === false) {
       eventLabel = 'FAILED';
       eventTone = 'rose';
     } else {

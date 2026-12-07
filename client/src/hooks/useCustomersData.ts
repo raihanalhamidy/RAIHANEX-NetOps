@@ -1,7 +1,19 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { netopsApi } from '@/lib/api';
-import type { CreateCustomerPayload, ScenarioTag } from '@/types/netops';
+import type {
+  CreateCustomerPayload,
+  ManualActionType,
+  ScenarioTag,
+} from '@/types/netops';
+
+export function useCustomerDetail(customerId: string | null) {
+  return useQuery({
+    queryKey: ['customer-detail', customerId],
+    queryFn: () => netopsApi.getCustomerById(customerId!),
+    enabled: Boolean(customerId),
+  });
+}
 
 export function useCustomersData(filters: {
   search: string;
@@ -82,6 +94,34 @@ export function useCustomersData(filters: {
     },
   });
 
+  const executeActionMutation = useMutation({
+    mutationFn: ({
+      customerId,
+      actionType,
+      reason,
+    }: {
+      customerId: string;
+      actionType: ManualActionType;
+      reason?: string;
+    }) => netopsApi.executeCustomerAction(customerId, { actionType, reason }),
+    onSuccess: (res) => {
+      toast.success(res.message);
+      queryClient.setQueryData(['customer-detail', res.customer.id], res.customer);
+      invalidateAll();
+      void queryClient.invalidateQueries({ queryKey: ['customer-detail', res.customer.id] });
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+    onError: (err, variables) => {
+      toast.error(
+        err instanceof Error ? err.message : 'Gagal mengeksekusi aksi jaringan.'
+      );
+      void queryClient.invalidateQueries({
+        queryKey: ['customer-detail', variables.customerId],
+      });
+      void queryClient.invalidateQueries({ queryKey: ['audit-logs'] });
+    },
+  });
+
   return {
     isLiveMode,
     customers: customersQuery.data ?? [],
@@ -92,9 +132,16 @@ export function useCustomersData(filters: {
     simulatingCustomerId: scenarioMutation.isPending
       ? (scenarioMutation.variables?.customerId ?? null)
       : null,
+    executingAction: executeActionMutation.isPending
+      ? {
+          customerId: executeActionMutation.variables.customerId,
+          actionType: executeActionMutation.variables.actionType,
+        }
+      : null,
     triggerSync: () => syncMutation.mutate(),
     applyScenario: (customerId: string, scenario: ScenarioTag) =>
       scenarioMutation.mutate({ customerId, scenario }),
     createCustomer: createMutation.mutateAsync,
+    executeCustomerAction: executeActionMutation.mutateAsync,
   };
 }
