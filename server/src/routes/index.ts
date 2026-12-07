@@ -34,6 +34,7 @@ import { getTickets, patchTicket, postTicket } from '../controllers/ticket.contr
 import { requireAuth, requireRole } from '../middleware/auth.middleware.js';
 import { asyncHandler } from '../middleware/error.middleware.js';
 import { authRouter } from './auth.routes.js';
+import { billingRouter } from './billing.routes.js';
 
 export const apiRouter = Router();
 
@@ -73,6 +74,9 @@ apiRouter.patch('/tickets/:id', asyncHandler(patchTicket));
 
 // Audit Logs
 apiRouter.get('/audit-logs', asyncHandler(getAuditLogs));
+
+// Billing & Auto-Isolir
+apiRouter.use('/billing', billingRouter);
 
 // AI Copilot Chat
 apiRouter.get('/chat/sessions', asyncHandler(getSessions));

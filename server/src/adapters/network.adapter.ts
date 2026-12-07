@@ -27,10 +27,16 @@ export interface NetworkActionResult {
   details: Record<string, unknown>;
 }
 
+export interface OpenIsolationOptions {
+  targetBillingStatus?: 'paid' | 'unpaid';
+  targetProfile?: string;
+}
+
 export interface INetworkAdapter {
   kickPppoe(customerId: string): Promise<NetworkActionResult>;
   rebootOnt(customerId: string): Promise<NetworkActionResult>;
-  openIsolation(customerId: string): Promise<NetworkActionResult>;
+  openIsolation(customerId: string, options?: OpenIsolationOptions): Promise<NetworkActionResult>;
+  isolateCustomer(customerId: string): Promise<NetworkActionResult>;
   boostBandwidth(
     customerId: string,
     boostMbps?: number,
@@ -126,9 +132,13 @@ export class SimulationNetworkAdapter implements INetworkAdapter {
     };
   }
 
-  async openIsolation(customerId: string): Promise<NetworkActionResult> {
+  async openIsolation(
+    customerId: string,
+    options?: OpenIsolationOptions
+  ): Promise<NetworkActionResult> {
     const ctx = await getCustomerContextOrThrow(customerId);
     const now = new Date();
+    const targetBillingStatus = options?.targetBillingStatus ?? 'paid';
     const restoredTraffic =
       Number(ctx.networkState.currentTrafficMbps) > 0.5
         ? ctx.networkState.currentTrafficMbps
@@ -137,7 +147,7 @@ export class SimulationNetworkAdapter implements INetworkAdapter {
     const result = await db.transaction(async (tx) => {
       const [updatedCustomer] = await tx
         .update(customers)
-        .set({ billingStatus: 'paid' })
+        .set({ billingStatus: targetBillingStatus })
         .where(eq(customers.id, customerId))
         .returning();
 
@@ -161,6 +171,46 @@ export class SimulationNetworkAdapter implements INetworkAdapter {
       success: true,
       mode: 'SIMULATION',
       message: `Isolir pelanggan ${ctx.customer.fullName} berhasil dibuka. Layanan PPPoE kembali aktif.`,
+      details: {
+        pppoeUsername: ctx.customer.pppoeUsername,
+        previousBillingStatus: ctx.customer.billingStatus,
+        newBillingStatus: result.updatedCustomer.billingStatus,
+        newPppoeStatus: result.updatedState.pppoeStatus,
+        scenarioTag: result.updatedState.scenarioTag,
+      },
+    };
+  }
+
+  async isolateCustomer(customerId: string): Promise<NetworkActionResult> {
+    const ctx = await getCustomerContextOrThrow(customerId);
+    const now = new Date();
+
+    const result = await db.transaction(async (tx) => {
+      const [updatedCustomer] = await tx
+        .update(customers)
+        .set({ billingStatus: 'isolated' })
+        .where(eq(customers.id, customerId))
+        .returning();
+
+      const [updatedState] = await tx
+        .update(networkStates)
+        .set({
+          pppoeStatus: 'offline',
+          uptimeSeconds: 0,
+          currentTrafficMbps: '0.00',
+          scenarioTag: 'isolated',
+          updatedAt: now,
+        })
+        .where(eq(networkStates.customerId, customerId))
+        .returning();
+
+      return { updatedCustomer, updatedState };
+    });
+
+    return {
+      success: true,
+      mode: 'SIMULATION',
+      message: `Pelanggan ${ctx.customer.fullName} berhasil diisolir. Layanan PPPoE dinonaktifkan sementara.`,
       details: {
         pppoeUsername: ctx.customer.pppoeUsername,
         previousBillingStatus: ctx.customer.billingStatus,
@@ -268,20 +318,24 @@ export class LiveNetworkAdapter implements INetworkAdapter {
     };
   }
 
-  async openIsolation(customerId: string): Promise<NetworkActionResult> {
+  async openIsolation(
+    customerId: string,
+    options?: OpenIsolationOptions
+  ): Promise<NetworkActionResult> {
     const ctx = await getCustomerContextOrThrow(customerId);
     const secrets = await getPppSecrets();
     const matchingSecret = secrets.find((s) => s.name === ctx.customer.pppoeUsername);
     const commentMeta = parseSecretComment(matchingSecret?.comment);
 
-    const targetProfile = commentMeta.pkg ?? ctx.pkg.name;
+    const targetProfile = options?.targetProfile?.trim() || commentMeta.pkg || ctx.pkg.name;
+    const targetBillingStatus = options?.targetBillingStatus ?? 'paid';
 
     await setPppSecretProfile(ctx.customer.pppoeUsername, targetProfile);
     const kickResult = await kickPppActive(ctx.customer.pppoeUsername);
 
     await db
       .update(customers)
-      .set({ billingStatus: 'paid' })
+      .set({ billingStatus: targetBillingStatus })
       .where(eq(customers.id, customerId));
 
     await delay(2000);
@@ -295,6 +349,38 @@ export class LiveNetworkAdapter implements INetworkAdapter {
         pppoeUsername: ctx.customer.pppoeUsername,
         previousProfile: matchingSecret?.profile ?? 'isolir',
         restoredProfile: targetProfile,
+        newBillingStatus: targetBillingStatus,
+        kickedActiveSessions: kickResult.kickedCount,
+        syncedAt: syncSummary.syncedAt,
+      },
+    };
+  }
+
+  async isolateCustomer(customerId: string): Promise<NetworkActionResult> {
+    const ctx = await getCustomerContextOrThrow(customerId);
+    const secrets = await getPppSecrets();
+    const matchingSecret = secrets.find((s) => s.name === ctx.customer.pppoeUsername);
+
+    await setPppSecretProfile(ctx.customer.pppoeUsername, 'isolir');
+    const kickResult = await kickPppActive(ctx.customer.pppoeUsername);
+
+    await db
+      .update(customers)
+      .set({ billingStatus: 'isolated' })
+      .where(eq(customers.id, customerId));
+
+    await delay(2000);
+    const syncSummary = await runLiveSync();
+
+    return {
+      success: true,
+      mode: 'LIVE',
+      message: `Pelanggan ${ctx.customer.fullName} berhasil diisolir di MikroTik (profile diubah ke isolir).`,
+      details: {
+        pppoeUsername: ctx.customer.pppoeUsername,
+        previousProfile: matchingSecret?.profile ?? ctx.pkg.name,
+        appliedProfile: 'isolir',
+        newBillingStatus: 'isolated',
         kickedActiveSessions: kickResult.kickedCount,
         syncedAt: syncSummary.syncedAt,
       },

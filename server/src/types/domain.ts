@@ -52,3 +52,9 @@ export type ChatRole = (typeof CHAT_ROLES)[number];
 
 export const USER_ROLES = ['admin', 'operator'] as const;
 export type UserRole = (typeof USER_ROLES)[number];
+
+export const INVOICE_STATUSES = ['unpaid', 'paid', 'overdue', 'void'] as const;
+export type InvoiceStatus = (typeof INVOICE_STATUSES)[number];
+
+export const PAYMENT_METHODS = ['cash', 'transfer', 'qris', 'other'] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];

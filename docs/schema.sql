@@ -22,6 +22,8 @@ CREATE TABLE IF NOT EXISTS customers (
     ont_sn TEXT NOT NULL UNIQUE,
     billing_status TEXT NOT NULL DEFAULT 'paid'
         CHECK (billing_status IN ('paid', 'unpaid', 'isolated')),
+    billing_due_day INTEGER NOT NULL DEFAULT 10
+        CHECK (billing_due_day BETWEEN 1 AND 28),
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -170,6 +172,55 @@ CREATE TABLE IF NOT EXISTS users (
 
 CREATE INDEX IF NOT EXISTS idx_users_role ON users(role);
 
+-- 10. Tabel billing_packages (Mapping Paket & Harga Bulanan)
+CREATE TABLE IF NOT EXISTS billing_packages (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name TEXT NOT NULL UNIQUE,
+    mikrotik_profile TEXT NOT NULL UNIQUE,
+    speed_mbps INTEGER NOT NULL CHECK (speed_mbps > 0),
+    monthly_price INTEGER NOT NULL CHECK (monthly_price >= 0),
+    is_active BOOLEAN NOT NULL DEFAULT true,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+-- 11. Tabel invoices (Tagihan Bulanan Pelanggan)
+CREATE TABLE IF NOT EXISTS invoices (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    invoice_number TEXT NOT NULL UNIQUE,
+    customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    package_name TEXT NOT NULL,
+    billing_period TEXT NOT NULL,
+    amount INTEGER NOT NULL CHECK (amount >= 0),
+    original_due_date DATE NOT NULL,
+    due_date DATE NOT NULL,
+    extension_days INTEGER NOT NULL DEFAULT 0 CHECK (extension_days >= 0),
+    extension_note TEXT,
+    status TEXT NOT NULL DEFAULT 'unpaid'
+        CHECK (status IN ('unpaid', 'paid', 'overdue', 'void')),
+    paid_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_invoices_status_due_date ON invoices(status, due_date);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_invoices_customer_period ON invoices(customer_id, billing_period);
+
+-- 12. Tabel payments (Catatan Pembayaran Invoice)
+CREATE TABLE IF NOT EXISTS payments (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    invoice_id UUID NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+    customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    amount INTEGER NOT NULL CHECK (amount >= 0),
+    method TEXT NOT NULL CHECK (method IN ('cash', 'transfer', 'qris', 'other')),
+    reference TEXT,
+    note TEXT,
+    recorded_by TEXT NOT NULL,
+    paid_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_payments_invoice_id ON payments(invoice_id);
+
 -- ============================================================================
 -- Seed Data Awal (Bahasa Indonesia)
 -- ============================================================================
@@ -181,6 +232,13 @@ VALUES
     ('Home 30 Mbps', 30, 250000),
     ('Bisnis 50 Mbps', 50, 400000)
 ON CONFLICT (name) DO NOTHING;
+
+-- Seed Billing Packages secara idempoten dari paket yang ada (kecuali 'isolir')
+INSERT INTO billing_packages (name, mikrotik_profile, speed_mbps, monthly_price, is_active)
+SELECT p.name, p.name, p.speed_mbps, p.price, true
+FROM packages p
+WHERE LOWER(p.name) <> 'isolir'
+ON CONFLICT DO NOTHING;
 
 -- Seed 14 Pelanggan + Network States
 WITH customer_seed (
