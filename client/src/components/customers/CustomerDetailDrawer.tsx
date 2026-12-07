@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef } from 'react';
+import { CustomerBillingControls } from '@/components/customers/CustomerBillingControls';
 import { CustomerHistoryTabs } from '@/components/customers/CustomerHistoryTabs';
 import { CustomerQuickActions } from '@/components/customers/CustomerQuickActions';
 import { RamUsageBar } from '@/components/noc/RamUsageBar';
@@ -188,6 +189,8 @@ export function CustomerDetailDrawer({
                 </div>
               </div>
             </section>
+
+            <CustomerBillingControls customer={activeCustomer} />
 
             <CustomerQuickActions
               customer={activeCustomer}

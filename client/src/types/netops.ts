@@ -122,6 +122,7 @@ export interface CustomerItem {
   pppoeUsername: string;
   ontSn: string;
   billingStatus: BillingStatus;
+  billingDueDay: number;
   createdAt: string;
   package: PackageItem;
   networkState: NetworkState;
