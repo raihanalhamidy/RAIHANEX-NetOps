@@ -1,7 +1,8 @@
-import { AlertCircle, FlaskConical, Radio, Server } from 'lucide-react';
+import { AlertCircle, FlaskConical, Lock, Radio, Server } from 'lucide-react';
 import { StatusPill } from '@/components/noc/StatusPill';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { formatSyncDateTime } from '@/components/settings/settingsHelpers';
+import { useAuth } from '@/contexts/AuthContext';
 import { cn } from '@/lib/utils';
 import type { LiveSyncSummary } from '@/types/netops';
 
@@ -22,6 +23,9 @@ export function NetworkModeCard({
   lastSyncError,
   onSelectMode,
 }: NetworkModeCardProps) {
+  const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
+  const isModeDisabled = isChangingMode || !isAdmin;
   const isLive = activeMode === 'LIVE';
 
   return (
@@ -33,21 +37,32 @@ export function NetworkModeCard({
         </span>
       }
       actions={
-        <StatusPill
-          label={activeMode}
-          tone={isLive ? 'emerald' : 'amber'}
-          pulse={isLive}
-        />
+        <div className="flex items-center gap-2">
+          {!isAdmin && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-slate-700/80 bg-slate-800/80 px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-slate-300">
+              <Lock className="h-3 w-3 text-slate-400" aria-hidden="true" />
+              Khusus Admin
+            </span>
+          )}
+          <StatusPill
+            label={activeMode}
+            tone={isLive ? 'emerald' : 'amber'}
+            pulse={isLive}
+          />
+        </div>
       }
       bodyClassName="space-y-4"
     >
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         <button
           type="button"
-          disabled={isChangingMode}
-          onClick={() => onSelectMode('LIVE')}
+          disabled={isModeDisabled}
+          title={!isAdmin ? 'Khusus Admin' : undefined}
+          onClick={() => {
+            if (isAdmin) onSelectMode('LIVE');
+          }}
           className={cn(
-            'flex items-start justify-between gap-3 rounded-xl border p-4 text-left transition-colors cursor-pointer disabled:cursor-not-allowed',
+            'flex items-start justify-between gap-3 rounded-xl border p-4 text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60',
             isLive
               ? 'border-emerald-500/50 bg-emerald-500/10'
               : 'border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/40'
@@ -72,10 +87,13 @@ export function NetworkModeCard({
 
         <button
           type="button"
-          disabled={isChangingMode}
-          onClick={() => onSelectMode('SIMULATION')}
+          disabled={isModeDisabled}
+          title={!isAdmin ? 'Khusus Admin' : undefined}
+          onClick={() => {
+            if (isAdmin) onSelectMode('SIMULATION');
+          }}
           className={cn(
-            'flex items-start justify-between gap-3 rounded-xl border p-4 text-left transition-colors cursor-pointer disabled:cursor-not-allowed',
+            'flex items-start justify-between gap-3 rounded-xl border p-4 text-left transition-colors cursor-pointer disabled:cursor-not-allowed disabled:opacity-60',
             !isLive
               ? 'border-amber-500/50 bg-amber-500/10'
               : 'border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-800/40'

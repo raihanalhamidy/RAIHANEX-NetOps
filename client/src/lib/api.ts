@@ -17,6 +17,9 @@ import type {
   ExecuteManualActionResponse,
   HealthStatus,
   LiveSyncSummary,
+  LoginPayload,
+  LoginResponse,
+  MeResponse,
   PackageItem,
   ScenarioTag,
   SetSystemModeResponse,
@@ -28,19 +31,33 @@ import type {
   ToolInvocationItem,
   UpdateTicketPayload,
 } from '../types/netops';
+import { getAuthToken, notifyUnauthorized } from './auth';
 
 const API_BASE_URL =
   (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/$/, '') ||
   'http://localhost:5000/api';
 
+function buildAuthHeaders(extraHeaders?: HeadersInit): Headers {
+  const headers = new Headers(extraHeaders);
+  if (!headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+  const token = getAuthToken();
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
+  return headers;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: {
-      'Content-Type': 'application/json',
-      ...(init?.headers ?? {}),
-    },
     ...init,
+    headers: buildAuthHeaders(init?.headers),
   });
+
+  if (response.status === 401 && path !== '/auth/login') {
+    notifyUnauthorized();
+  }
 
   const payload = (await response.json().catch(() => null)) as ApiResponse<T> | null;
 
@@ -61,6 +78,19 @@ export interface StreamChatCallbacks {
 }
 
 export const netopsApi = {
+  login: (payload: LoginPayload) =>
+    request<LoginResponse>('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  getMe: () => request<MeResponse>('/auth/me'),
+
+  logout: () =>
+    request<{ message: string }>('/auth/logout', {
+      method: 'POST',
+    }),
+
   getHealth: () => request<HealthStatus>('/health'),
 
   getSystemStatus: () => request<SystemStatusResponse>('/system/status'),
@@ -194,15 +224,17 @@ export const netopsApi = {
   }: StreamChatCallbacks): Promise<string | undefined> => {
     const response = await fetch(`${API_BASE_URL}/chat`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
+      headers: buildAuthHeaders(),
       body: JSON.stringify({
         ...(sessionId ? { sessionId } : {}),
         message,
         stream: true,
       }),
     });
+
+    if (response.status === 401) {
+      notifyUnauthorized();
+    }
 
     const resolvedSessionId = response.headers.get('X-Session-Id') ?? sessionId;
     if (resolvedSessionId) {

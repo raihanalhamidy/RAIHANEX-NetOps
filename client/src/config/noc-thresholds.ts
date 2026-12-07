@@ -1,4 +1,5 @@
 import type {
+  ActionStatus,
   BillingStatus,
   OpticalStatus,
   ScenarioTag,
@@ -179,6 +180,14 @@ export const TICKET_PRIORITY_MAP: Record<TicketPriority, { label: string; tone: 
   medium: { label: 'MEDIUM', tone: 'sky' },
   high: { label: 'HIGH', tone: 'amber' },
   critical: { label: 'CRITICAL', tone: 'rose' },
+};
+
+export const ACTION_STATUS_MAP: Record<ActionStatus, { label: string; tone: NocTone }> = {
+  pending: { label: 'PENDING', tone: 'amber' },
+  approved: { label: 'APPROVED', tone: 'sky' },
+  executed: { label: 'EXECUTED', tone: 'emerald' },
+  rejected: { label: 'REJECTED', tone: 'rose' },
+  failed: { label: 'FAILED', tone: 'rose' },
 };
 
 export function getScenarioChartColor(scenario: string): string {
