@@ -36,3 +36,9 @@ trigger: always_on
 - Keep interfaces clean and uncluttered—avoid verbose instructional paragraphs or redundant helper text.
 - Use top-right toast notifications (`sonner`) for all action feedback.
 - Use Indonesian language for UI labels and AI Copilot responses.
+
+## Workflow & Git Discipline
+- Strict Scope: dilarang ubah file di luar tugas yang diminta.
+- Wajib cek `git diff --stat`, `typecheck`, dan `build` sebelum commit.
+- Kerja di branch terpisah (`fix/...` atau `feat/...`), jangan langsung commit ke `main`.
+- Untuk perubahan besar (>3 file), tampilkan daftar file yang akan diubah dulu sebelum edit.
