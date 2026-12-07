@@ -61,7 +61,12 @@ export async function listActionRequests(statusFilter?: ActionStatus) {
     }));
 }
 
-export async function approveActionRequest(actionId: string, adminNote?: string) {
+export async function approveActionRequest(
+  actionId: string,
+  adminNote?: string,
+  actor?: string
+) {
+  const actorLabel = actor?.trim() || 'NOC Admin';
   const claimedAt = new Date();
   const claimedRows = await db
     .update(aiActionRequests)
@@ -108,10 +113,12 @@ export async function approveActionRequest(actionId: string, adminNote?: string)
     customerId: customer.id,
     sessionId: action.sessionId,
     eventType: 'action_approved',
-    summary: `Admin menyetujui aksi '${action.actionType}' untuk ${customer.fullName}.`,
+    summary: `${actorLabel} menyetujui aksi '${action.actionType}' untuk ${customer.fullName}.`,
     details: {
       actionRequestId: action.id,
       actionType: action.actionType,
+      approvedBy: actorLabel,
+      actor: actorLabel,
       adminNote: adminNote ?? null,
     },
   });
@@ -177,10 +184,20 @@ export async function approveActionRequest(actionId: string, adminNote?: string)
       }
     }
   } catch (error) {
-    // DB constraint ai_action_requests_status_check hanya mengizinkan
-    // pending | approved | rejected | executed (tidak ada 'failed'),
-    // sehingga status tetap 'approved' agar aksi tidak tereksekusi ganda.
     const errorMessage = error instanceof Error ? error.message : 'Eksekusi aksi gagal.';
+    try {
+      await db
+        .update(aiActionRequests)
+        .set({
+          status: 'failed',
+          decidedAt: new Date(),
+        })
+        .where(eq(aiActionRequests.id, actionId))
+        .returning();
+    } catch {
+      // Jangan tutupi error utama dari eksekusi aksi
+    }
+
     try {
       await recordAuditLog({
         customerId: customer.id,
@@ -190,6 +207,8 @@ export async function approveActionRequest(actionId: string, adminNote?: string)
         details: {
           actionRequestId: action.id,
           actionType: action.actionType,
+          approvedBy: actorLabel,
+          actor: actorLabel,
           event: 'failed',
           failed: true,
           error: errorMessage,
@@ -214,10 +233,12 @@ export async function approveActionRequest(actionId: string, adminNote?: string)
     customerId: customer.id,
     sessionId: action.sessionId,
     eventType: 'action_executed',
-    summary: `Aksi '${action.actionType}' untuk ${customer.fullName} selesai dieksekusi.`,
+    summary: `Aksi '${action.actionType}' untuk ${customer.fullName} selesai dieksekusi oleh ${actorLabel}.`,
     details: {
       actionRequestId: action.id,
       actionType: action.actionType,
+      approvedBy: actorLabel,
+      actor: actorLabel,
       executionResult,
     },
   });
@@ -228,7 +249,12 @@ export async function approveActionRequest(actionId: string, adminNote?: string)
   };
 }
 
-export async function rejectActionRequest(actionId: string, adminNote?: string) {
+export async function rejectActionRequest(
+  actionId: string,
+  adminNote?: string,
+  actor?: string
+) {
+  const actorLabel = actor?.trim() || 'NOC Admin';
   const updatedRows = await db
     .update(aiActionRequests)
     .set({
@@ -267,10 +293,12 @@ export async function rejectActionRequest(actionId: string, adminNote?: string) 
     customerId: updated.customerId,
     sessionId: updated.sessionId,
     eventType: 'action_rejected',
-    summary: `Admin menolak usulan aksi '${updated.actionType}' untuk ${customer?.fullName ?? updated.customerId}.`,
+    summary: `${actorLabel} menolak usulan aksi '${updated.actionType}' untuk ${customer?.fullName ?? updated.customerId}.`,
     details: {
       actionRequestId: updated.id,
       actionType: updated.actionType,
+      rejectedBy: actorLabel,
+      actor: actorLabel,
       reason: updated.reason,
       adminNote: adminNote ?? null,
     },

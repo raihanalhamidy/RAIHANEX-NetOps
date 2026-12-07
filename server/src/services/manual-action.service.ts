@@ -20,11 +20,13 @@ export interface ExecuteManualActionInput {
   customerId: string;
   actionType: ManualActionType;
   reason?: string;
+  actor?: string;
 }
 
 export async function executeManualCustomerAction(input: ExecuteManualActionInput) {
   const { customerId, actionType } = input;
   const reason = input.reason?.trim() || null;
+  const actorLabel = input.actor?.trim() || 'NOC Admin';
 
   const rows = await db
     .select()
@@ -63,9 +65,9 @@ export async function executeManualCustomerAction(input: ExecuteManualActionInpu
         customerId: customer.id,
         sessionId: null,
         eventType: 'action_executed',
-        summary: `Admin gagal mengeksekusi '${actionType}' untuk ${customer.fullName}: ${errorMessage}`,
+        summary: `${actorLabel} gagal mengeksekusi '${actionType}' untuk ${customer.fullName}: ${errorMessage}`,
         details: {
-          actor: 'Admin',
+          actor: actorLabel,
           source: 'manual_noc_drawer',
           event: 'failed',
           actionType,
@@ -90,9 +92,9 @@ export async function executeManualCustomerAction(input: ExecuteManualActionInpu
     customerId: customer.id,
     sessionId: null,
     eventType: 'action_executed',
-    summary: `Admin mengeksekusi '${actionType}' secara langsung untuk ${customer.fullName}.`,
+    summary: `${actorLabel} mengeksekusi '${actionType}' secara langsung untuk ${customer.fullName}.`,
     details: {
-      actor: 'Admin',
+      actor: actorLabel,
       source: 'manual_noc_drawer',
       event: 'executed',
       actionType,

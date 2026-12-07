@@ -159,18 +159,29 @@ describe('action.service atomic guards', () => {
     expect(mockKickPppoe).not.toHaveBeenCalled();
   });
 
-  it('mencatat audit log kegagalan dan mempertahankan status approved jika adapter error', async () => {
+  it('mengubah status ke failed dan mencatat audit log kegagalan + actor jika adapter error', async () => {
     mockKickPppoe.mockRejectedValueOnce(new AppError('MikroTik timeout', 502));
 
-    await expect(approveActionRequest('act-1')).rejects.toMatchObject({
+    await expect(approveActionRequest('act-1', 'Coba reset', 'operator1')).rejects.toMatchObject({
       statusCode: 502,
     });
 
-    expect(storedAction?.status).toBe('approved');
+    expect(storedAction?.status).toBe('failed');
+    expect(mockRecordAuditLog).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventType: 'action_approved',
+        details: expect.objectContaining({
+          approvedBy: 'operator1',
+          actor: 'operator1',
+        }),
+      })
+    );
     expect(mockRecordAuditLog).toHaveBeenCalledWith(
       expect.objectContaining({
         eventType: 'action_executed',
         details: expect.objectContaining({
+          approvedBy: 'operator1',
+          actor: 'operator1',
           event: 'failed',
           failed: true,
           error: 'MikroTik timeout',

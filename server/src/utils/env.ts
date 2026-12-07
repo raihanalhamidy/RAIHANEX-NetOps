@@ -17,6 +17,10 @@ const envSchema = z.object({
   MIKROTIK_USER: z.string().optional().default(''),
   MIKROTIK_PASS: z.string().optional().default(''),
   GENIEACS_NBI_URL: z.string().optional().default(''),
+  JWT_SECRET: z.string().optional().default(''),
+  JWT_EXPIRES_IN: z.string().min(1).optional().default('12h'),
+  DEFAULT_ADMIN_USERNAME: z.string().optional().default(''),
+  DEFAULT_ADMIN_PASSWORD: z.string().optional().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -40,4 +44,13 @@ export function getGeminiFallbackModelId(): string | null {
 
 export function getGoogleApiKey(): string {
   return process.env.GOOGLE_GENERATIVE_AI_API_KEY?.trim() ?? '';
+}
+
+export function getJwtSecret(): string {
+  return process.env.JWT_SECRET?.trim() ?? '';
+}
+
+export function getJwtExpiresIn(): string {
+  const value = process.env.JWT_EXPIRES_IN?.trim();
+  return value && value.length > 0 ? value : '12h';
 }

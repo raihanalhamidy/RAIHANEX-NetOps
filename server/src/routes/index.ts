@@ -31,16 +31,24 @@ import {
   postTestConnection,
 } from '../controllers/system.controller.js';
 import { getTickets, patchTicket, postTicket } from '../controllers/ticket.controller.js';
+import { requireAuth, requireRole } from '../middleware/auth.middleware.js';
 import { asyncHandler } from '../middleware/error.middleware.js';
+import { authRouter } from './auth.routes.js';
 
 export const apiRouter = Router();
 
-// System & Dashboard
+// Public Endpoints (Tanpa JWT)
 apiRouter.get('/health', asyncHandler(getHealth));
+apiRouter.use('/auth', authRouter);
+
+// Proteksi JWT untuk seluruh route operasional /api/*
+apiRouter.use(requireAuth);
+
+// System & Dashboard
 apiRouter.get('/dashboard/summary', asyncHandler(getDashboard));
 apiRouter.get('/alerts', asyncHandler(getAlerts));
 apiRouter.get('/system/status', asyncHandler(getSystemStatus));
-apiRouter.post('/system/mode', asyncHandler(postSystemMode));
+apiRouter.post('/system/mode', requireRole('admin'), asyncHandler(postSystemMode));
 apiRouter.post('/system/test-connection', asyncHandler(postTestConnection));
 apiRouter.post('/system/sync', asyncHandler(postSystemSync));
 

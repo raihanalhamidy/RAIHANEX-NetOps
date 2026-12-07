@@ -102,10 +102,12 @@ export async function patchSimulatorScenario(req: Request, res: Response) {
 export async function postExecuteCustomerAction(req: Request, res: Response) {
   const { id } = uuidParamSchema.parse(req.params);
   const body = executeActionBodySchema.parse(req.body);
+  const actor = req.user?.username ?? req.user?.name;
   const data = await executeManualCustomerAction({
     customerId: id,
     actionType: body.actionType,
     reason: body.reason,
+    actor,
   });
   return sendSuccess(res, data);
 }
