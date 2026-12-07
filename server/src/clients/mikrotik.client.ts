@@ -1,7 +1,14 @@
 import { AppError } from '../utils/apiResponse.js';
 import { env } from '../utils/env.js';
 
-const REQUEST_TIMEOUT_MS = 5000;
+const DEFAULT_REQUEST_TIMEOUT_MS = 5000;
+
+function getRequestTimeoutMs(): number {
+  const raw = process.env.MIKROTIK_TIMEOUT_MS;
+  if (!raw) return DEFAULT_REQUEST_TIMEOUT_MS;
+  const parsed = Number(raw);
+  return Number.isFinite(parsed) && parsed > 0 ? Math.round(parsed) : DEFAULT_REQUEST_TIMEOUT_MS;
+}
 
 export interface MikrotikSystemResource {
   version: string;
@@ -91,6 +98,9 @@ async function mikrotikRequest<T>(path: string, init?: RequestInit): Promise<T> 
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const url = `${host}/rest${normalizedPath}`;
 
+  const timeoutSignal = AbortSignal.timeout(getRequestTimeoutMs());
+  const signal = init?.signal ? AbortSignal.any([init.signal, timeoutSignal]) : timeoutSignal;
+
   let response: Response;
   try {
     response = await fetch(url, {
@@ -100,7 +110,7 @@ async function mikrotikRequest<T>(path: string, init?: RequestInit): Promise<T> 
         'Content-Type': 'application/json',
         ...(init?.headers ?? {}),
       },
-      signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+      signal,
     });
   } catch (error) {
     const reason = error instanceof Error ? error.message : 'Koneksi timeout atau gagal';
@@ -154,12 +164,30 @@ export async function getSimpleQueues(): Promise<MikrotikSimpleQueue[]> {
   return Array.isArray(result) ? result : [];
 }
 
+async function getPppSecretByUsername(username: string): Promise<MikrotikPppSecret | undefined> {
+  const result = await mikrotikRequest<MikrotikPppSecret[]>(
+    `/ppp/secret?name=${encodeURIComponent(username)}`
+  );
+  return Array.isArray(result) ? result.find((s) => s.name === username) : undefined;
+}
+
+async function getPppProfileByName(profileName: string): Promise<MikrotikPppProfile | undefined> {
+  const result = await mikrotikRequest<MikrotikPppProfile[]>(
+    `/ppp/profile?name=${encodeURIComponent(profileName)}`
+  );
+  return Array.isArray(result) ? result.find((p) => p.name === profileName) : undefined;
+}
+
 export async function kickPppActive(username: string): Promise<{
   kickedCount: number;
   sessions: Array<{ id: string; address?: string; sessionId?: string }>;
 }> {
-  const activeSessions = await getPppActive();
-  const matching = activeSessions.filter((s) => s.name === username);
+  const activeSessions = await mikrotikRequest<MikrotikPppActive[]>(
+    `/ppp/active?name=${encodeURIComponent(username)}`
+  );
+  const matching = Array.isArray(activeSessions)
+    ? activeSessions.filter((s) => s.name === username)
+    : [];
 
   const kicked: Array<{ id: string; address?: string; sessionId?: string }> = [];
   for (const session of matching) {
@@ -183,8 +211,7 @@ export async function setPppSecretProfile(
   username: string,
   profileName: string
 ): Promise<MikrotikPppSecret> {
-  const secrets = await getPppSecrets();
-  const target = secrets.find((s) => s.name === username);
+  const target = await getPppSecretByUsername(username);
   if (!target) {
     throw new AppError(`PPP secret untuk '${username}' tidak ditemukan di MikroTik.`, 404);
   }
@@ -195,22 +222,34 @@ export async function setPppSecretProfile(
   });
 }
 
-export async function ensureBoostProfile(boostMbps: number): Promise<string> {
+export async function ensureBoostProfile(
+  boostMbps: number,
+  baseProfileName?: string
+): Promise<string> {
   const cleanMbps = Math.max(1, Math.round(boostMbps));
   const profileName = `Boost-${cleanMbps}M`;
-  const profiles = await getPppProfiles();
-  const existing = profiles.find((p) => p.name === profileName);
+  const existing = await getPppProfileByName(profileName);
   const rateLimit = `${cleanMbps}M/${cleanMbps}M`;
 
   if (!existing) {
+    const body: Record<string, string> = {
+      name: profileName,
+      'rate-limit': rateLimit,
+    };
+
+    if (baseProfileName) {
+      const baseProfile = await getPppProfileByName(baseProfileName);
+      if (baseProfile?.['local-address']) {
+        body['local-address'] = baseProfile['local-address'];
+      }
+      if (baseProfile?.['remote-address']) {
+        body['remote-address'] = baseProfile['remote-address'];
+      }
+    }
+
     await mikrotikRequest<MikrotikPppProfile>('/ppp/profile', {
       method: 'PUT',
-      body: JSON.stringify({
-        name: profileName,
-        'local-address': '10.10.10.1',
-        'remote-address': 'pool-pppoe',
-        'rate-limit': rateLimit,
-      }),
+      body: JSON.stringify(body),
     });
   } else if (existing['rate-limit'] !== rateLimit) {
     await mikrotikRequest<MikrotikPppProfile>(
@@ -233,13 +272,25 @@ export async function boostCustomerBandwidth(
   rateLimit: string;
   kickedActiveCount: number;
 }> {
-  const profileName = await ensureBoostProfile(boostMbps);
-  await setPppSecretProfile(username, profileName);
+  const targetSecret = await getPppSecretByUsername(username);
+  if (!targetSecret) {
+    throw new AppError(`PPP secret untuk '${username}' tidak ditemukan di MikroTik.`, 404);
+  }
+
+  const profileName = await ensureBoostProfile(boostMbps, targetSecret.profile);
+  await mikrotikRequest<MikrotikPppSecret>(
+    `/ppp/secret/${encodeURIComponent(targetSecret['.id'])}`,
+    {
+      method: 'PATCH',
+      body: JSON.stringify({ profile: profileName }),
+    }
+  );
   const kickResult = await kickPppActive(username);
 
+  const cleanMbps = Math.max(1, Math.round(boostMbps));
   return {
     profileName,
-    rateLimit: `${Math.max(1, Math.round(boostMbps))}M/${Math.max(1, Math.round(boostMbps))}M`,
+    rateLimit: `${cleanMbps}M/${cleanMbps}M`,
     kickedActiveCount: kickResult.kickedCount,
   };
 }

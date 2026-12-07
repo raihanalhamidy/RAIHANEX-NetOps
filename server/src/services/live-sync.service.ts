@@ -88,6 +88,19 @@ function parseSimpleQueueMbps(queue?: MikrotikSimpleQueue): number {
   return Number((maxBps / 1_000_000).toFixed(2));
 }
 
+export function resolveSyncedBillingStatus(
+  profileName: string,
+  currentBillingStatus?: BillingStatus | null
+): BillingStatus {
+  if (profileName === 'isolir') {
+    return 'isolated';
+  }
+  if (currentBillingStatus === 'unpaid') {
+    return 'unpaid';
+  }
+  return 'paid';
+}
+
 function formatFallbackName(username: string): string {
   const localPart = username.split('@')[0] ?? username;
   return localPart
@@ -226,7 +239,15 @@ async function performLiveSync(): Promise<LiveSyncSummary> {
 
     const genieDevice = genieBySn.get(resolvedSn) ?? genieMatchByUser;
     const fullName = meta.name ?? existing?.fullName ?? formatFallbackName(secret.name);
-    const billingStatus: BillingStatus = secret.profile === 'isolir' ? 'isolated' : 'paid';
+    const currentBillingStatus: BillingStatus | null =
+      existing?.billingStatus === 'unpaid'
+        ? 'unpaid'
+        : existing?.billingStatus === 'isolated'
+          ? 'isolated'
+          : existing?.billingStatus === 'paid'
+            ? 'paid'
+            : null;
+    const billingStatus = resolveSyncedBillingStatus(secret.profile, currentBillingStatus);
 
     let customerId: string;
 
