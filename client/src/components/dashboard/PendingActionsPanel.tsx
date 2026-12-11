@@ -47,8 +47,9 @@ export function PendingActionsPanel({
         </div>
       ) : (
         <div className="divide-y divide-slate-800/60">
-          {actions.map((action) => {
+          {actions.map((action, idx) => {
             const isBusy = busyActionId === action.id;
+            const tooltipSide = idx === 0 ? 'bottom' : 'top';
             return (
               <div
                 key={action.id}
@@ -64,12 +65,15 @@ export function PendingActionsPanel({
                       {action.customer.ontSn}
                     </span>
                   </div>
-                  <p className="truncate text-xs text-slate-400">{action.reason}</p>
+                  <p title={action.reason} className="truncate text-xs text-slate-400">
+                    {action.reason}
+                  </p>
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
                   <IconActionButton
                     variant="primary"
+                    tooltipSide={tooltipSide}
                     icon={<Check className="h-4 w-4" aria-hidden="true" />}
                     label="Approve & Eksekusi"
                     disabled={isBusy}
@@ -77,6 +81,8 @@ export function PendingActionsPanel({
                   />
                   <IconActionButton
                     variant="danger"
+                    tooltipSide={tooltipSide}
+                    tooltipAlign="right"
                     icon={<X className="h-4 w-4" aria-hidden="true" />}
                     label="Reject"
                     disabled={isBusy}

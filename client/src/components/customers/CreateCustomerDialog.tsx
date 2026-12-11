@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { AlertCircle } from 'lucide-react';
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Input, Textarea } from '@/components/ui/Input';
@@ -67,13 +68,23 @@ export function CreateCustomerDialog({
   const [formErrors, setFormErrors] = useState<
     Partial<Record<keyof CreateCustomerPayload, string>>
   >({});
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const prevOpenRef = useRef(false);
 
   useEffect(() => {
-    if (open) {
+    if (open && !prevOpenRef.current) {
       setFormState({ ...INITIAL_FORM, packageId: packages[0]?.id ?? '' });
       setFormErrors({});
+      setSubmitError(null);
     }
+    prevOpenRef.current = open;
   }, [open, packages]);
+
+  useEffect(() => {
+    if (open && !formState.packageId && packages[0]?.id) {
+      setFormState((s) => (s.packageId ? s : { ...s, packageId: packages[0].id }));
+    }
+  }, [open, packages, formState.packageId]);
 
   const validateField = (name: keyof CreateCustomerPayload, value: string): string => {
     if (name === 'fullName' && value.trim().length < 2) return 'Nama lengkap minimal 2 karakter.';
@@ -88,6 +99,7 @@ export function CreateCustomerDialog({
 
   const updateField = (field: keyof CreateCustomerPayload, value: string) => {
     setFormState((s) => ({ ...s, [field]: value }));
+    setSubmitError(null);
     if (formErrors[field]) {
       setFormErrors((prev) => ({
         ...prev,
@@ -98,6 +110,7 @@ export function CreateCustomerDialog({
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
     const fields: Array<keyof CreateCustomerPayload> = [
       'fullName',
       'phone',
@@ -119,16 +132,22 @@ export function CreateCustomerDialog({
       return;
     }
 
+    setSubmitError(null);
     try {
       await onSubmit(formState);
       onClose();
-    } catch {
-      // Error toast ditangani oleh mutation hook
+    } catch (err) {
+      setSubmitError(err instanceof Error ? err.message : 'Gagal menambahkan pelanggan.');
     }
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title="Tambah Pelanggan FTTH">
+    <Dialog
+      open={open}
+      disableDismiss={isSubmitting}
+      onClose={onClose}
+      title="Tambah Pelanggan FTTH"
+    >
       <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-4">
         <FormField id="create-fullName" label="Nama Lengkap" required error={formErrors.fullName}>
           <Input
@@ -236,9 +255,19 @@ export function CreateCustomerDialog({
           </Select>
         </FormField>
 
+        {submitError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+          >
+            <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
+            <span>{submitError}</span>
+          </div>
+        )}
+
         <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-4">
-          <Button type="button" variant="ghost" onClick={onClose}>
-            Batal
+          <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
+            Tutup
           </Button>
           <Button type="submit" variant="primary" disabled={isSubmitting}>
             {isSubmitting ? 'Menyimpan...' : 'Simpan Pelanggan'}

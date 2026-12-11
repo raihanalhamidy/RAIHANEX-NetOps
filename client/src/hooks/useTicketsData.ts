@@ -60,10 +60,12 @@ export function useTicketsData(filters: {
     tickets: ticketsQuery.data ?? [],
     customers: customersQuery.data ?? [],
     isLoading: ticketsQuery.isLoading,
+    isError: ticketsQuery.isError,
     isCreating: createTicketMutation.isPending,
     updatingTicketId: updateStatusMutation.isPending
       ? (updateStatusMutation.variables?.id ?? null)
       : null,
+    refetch: () => void ticketsQuery.refetch(),
     createTicket: createTicketMutation.mutateAsync,
     updateStatus: (id: string, status: TicketStatus) =>
       updateStatusMutation.mutate({ id, status }),

@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
-import { Toaster } from 'sonner';
 import { AppShell } from './components/layout/AppShell';
+import { TopLayerToaster } from './components/ui/TopLayerToaster';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { I18nProvider } from './contexts/I18nContext';
 import { AuditLogsPage } from './pages/AuditLogsPage';
+import { BillingPage } from './pages/BillingPage';
 import { CopilotPage } from './pages/CopilotPage';
 import { CustomersPage } from './pages/CustomersPage';
 import { DashboardPage } from './pages/DashboardPage';
@@ -68,29 +70,32 @@ function ProtectedLayout() {
 
 export function App() {
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthProvider>
-        <BrowserRouter>
-          <Routes>
-            <Route element={<PublicOnlyRoute />}>
-              <Route path="/login" element={<LoginPage />} />
-            </Route>
+    <I18nProvider>
+      <QueryClientProvider client={queryClient}>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route element={<PublicOnlyRoute />}>
+                <Route path="/login" element={<LoginPage />} />
+              </Route>
 
-            <Route element={<ProtectedLayout />}>
-              <Route path="/" element={<DashboardPage />} />
-              <Route path="/copilot" element={<CopilotPage />} />
-              <Route path="/customers" element={<CustomersPage />} />
-              <Route path="/tickets" element={<TicketsPage />} />
-              <Route path="/audit-logs" element={<AuditLogsPage />} />
-              <Route path="/settings" element={<SettingsPage />} />
-            </Route>
+              <Route element={<ProtectedLayout />}>
+                <Route path="/" element={<DashboardPage />} />
+                <Route path="/copilot" element={<CopilotPage />} />
+                <Route path="/customers" element={<CustomersPage />} />
+                <Route path="/billing" element={<BillingPage />} />
+                <Route path="/tickets" element={<TicketsPage />} />
+                <Route path="/audit-logs" element={<AuditLogsPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+              </Route>
 
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-        <Toaster position="top-right" theme="dark" richColors />
-      </AuthProvider>
-    </QueryClientProvider>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+          <TopLayerToaster />
+        </AuthProvider>
+      </QueryClientProvider>
+    </I18nProvider>
   );
 }
 

@@ -98,7 +98,7 @@ export function NetworkChartsPanel({
                     tick={{ fill: '#94a3b8', fontSize: 10, fontFamily: 'var(--font-mono)' }}
                     axisLine={{ stroke: '#334155' }}
                     tickLine={false}
-                    interval={0}
+                    interval="preserveStartEnd"
                   />
                   <YAxis
                     allowDecimals={false}

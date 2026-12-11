@@ -171,7 +171,7 @@ export const SCENARIO_STATUS_MAP: Record<ScenarioTag, { label: string; tone: Noc
 
 export const BILLING_STATUS_MAP: Record<BillingStatus, { label: string; tone: NocTone }> = {
   paid: { label: 'LUNAS', tone: 'emerald' },
-  unpaid: { label: 'UNPAID', tone: 'amber' },
+  unpaid: { label: 'BELUM BAYAR', tone: 'amber' },
   isolated: { label: 'ISOLIR', tone: 'violet' },
 };
 

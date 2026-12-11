@@ -6,6 +6,7 @@ import {
   LogOut,
   Menu,
   Network,
+  Receipt,
   ServerCog,
   Ticket,
   Users,
@@ -17,6 +18,7 @@ import { toast } from 'sonner';
 import { InfraHealthStrip } from '@/components/noc/InfraHealthStrip';
 import { StatusPill } from '@/components/noc/StatusPill';
 import { useAuth } from '@/contexts/AuthContext';
+import { useI18n } from '@/contexts/I18nContext';
 import { useInfraHealth } from '@/hooks/useInfraHealth';
 import { netopsApi } from '@/lib/api';
 import { cn } from '@/lib/utils';
@@ -31,6 +33,7 @@ export function AppShell({ children }: AppShellProps) {
   const location = useLocation();
   const isCopilotRoute = location.pathname === '/copilot';
   const { user, isAuthenticated, logout } = useAuth();
+  const { locale, setLocale, t } = useI18n();
 
   const { networkMode, isLiveMode, indicators } = useInfraHealth();
 
@@ -46,7 +49,7 @@ export function AppShell({ children }: AppShellProps) {
     setIsLoggingOut(true);
     try {
       await logout();
-      toast.success('Sesi diakhiri.');
+      toast.success(t('nav.logoutSuccess'));
     } finally {
       setIsLoggingOut(false);
       setMobileOpen(false);
@@ -56,16 +59,17 @@ export function AppShell({ children }: AppShellProps) {
   const pendingCount = pendingActionsQuery.data?.length ?? 0;
 
   const navItems = [
-    { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
-    { to: '/copilot', label: 'AI Copilot', icon: Bot, badge: pendingCount },
+    { to: '/', label: t('nav.dashboard'), icon: LayoutDashboard, end: true },
+    { to: '/copilot', label: t('nav.copilot'), icon: Bot, badge: pendingCount },
     {
       to: '/customers',
-      label: isLiveMode ? 'Pelanggan' : 'Pelanggan & Simulasi',
+      label: isLiveMode ? t('nav.customers') : t('nav.customersSim'),
       icon: Users,
     },
-    { to: '/tickets', label: 'Tiket Gangguan', icon: Ticket },
-    { to: '/audit-logs', label: 'Audit Log AI', icon: FileClock },
-    { to: '/settings', label: 'Integrasi & Sistem', icon: ServerCog },
+    { to: '/billing', label: t('nav.billing'), icon: Receipt },
+    { to: '/tickets', label: t('nav.tickets'), icon: Ticket },
+    { to: '/audit-logs', label: t('nav.auditLogs'), icon: FileClock },
+    { to: '/settings', label: t('nav.settings'), icon: ServerCog },
   ];
 
   const sidebarContent = (
@@ -93,14 +97,14 @@ export function AppShell({ children }: AppShellProps) {
           <button
             type="button"
             onClick={() => setMobileOpen(false)}
-            aria-label="Tutup menu navigasi"
+            aria-label={t('nav.closeMenu')}
             className="lg:hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
 
-        <nav aria-label="Navigasi utama" className="space-y-1 p-2.5">
+        <nav aria-label={t('nav.mainNav')} className="space-y-1 p-2.5">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -133,8 +137,34 @@ export function AppShell({ children }: AppShellProps) {
         </nav>
       </div>
 
-      <div className="border-t border-slate-800/60 p-3 space-y-2.5">
+      <div className="border-t border-slate-800/60 p-3 space-y-2">
         <InfraHealthStrip items={indicators} />
+
+        <div className="flex items-center justify-between px-1">
+          <span className="text-[11px] font-medium text-slate-500">{t('nav.language')}</span>
+          <div
+            role="group"
+            aria-label={t('nav.language')}
+            className="inline-flex rounded-md border border-slate-800 bg-slate-950/80 p-0.5 font-mono text-[10px]"
+          >
+            {(['id', 'en'] as const).map((code) => (
+              <button
+                key={code}
+                type="button"
+                aria-pressed={locale === code}
+                onClick={() => setLocale(code)}
+                className={cn(
+                  'rounded px-2 py-0.5 font-semibold uppercase transition-colors cursor-pointer',
+                  locale === code
+                    ? 'bg-sky-500/20 text-sky-300'
+                    : 'text-slate-400 hover:text-slate-200'
+                )}
+              >
+                {code}
+              </button>
+            ))}
+          </div>
+        </div>
 
         {user && (
           <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-slate-950/60 px-2.5 py-2">
@@ -152,12 +182,12 @@ export function AppShell({ children }: AppShellProps) {
               type="button"
               disabled={isLoggingOut}
               onClick={() => void handleLogout()}
-              title="Keluar"
-              aria-label="Keluar dari sesi"
+              title={t('nav.logout')}
+              aria-label={t('nav.logoutAria')}
               className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-2.5 text-xs font-medium text-slate-300 transition-colors hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300 disabled:opacity-50 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Keluar</span>
+              <span>{t('nav.logout')}</span>
             </button>
           </div>
         )}
@@ -186,7 +216,7 @@ export function AppShell({ children }: AppShellProps) {
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
-          aria-label="Buka menu navigasi"
+          aria-label={t('nav.openMenu')}
           className="rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-200 hover:bg-slate-800"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
@@ -195,7 +225,7 @@ export function AppShell({ children }: AppShellProps) {
 
       {/* Mobile Drawer Overlay */}
       {mobileOpen && (
-        <div className="fixed inset-0 z-40 lg:hidden flex">
+        <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="w-72 max-w-[85vw] h-full">{sidebarContent}</div>
           <div
             className="flex-1 bg-slate-950/75 backdrop-blur-xs"

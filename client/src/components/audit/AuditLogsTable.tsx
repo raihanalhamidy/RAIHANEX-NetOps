@@ -106,7 +106,7 @@ export function AuditLogsTable({
                 </td>
               </tr>
             ) : (
-              logs.map((log) => {
+              logs.map((log, idx) => {
                 const parsed = parseAuditLogRow(log);
                 const actorCfg = ACTOR_BADGE[parsed.actor];
                 const ActorIcon = actorCfg.icon;
@@ -142,16 +142,23 @@ export function AuditLogsTable({
                     </td>
 
                     <td className="px-3 py-2.5">
-                      <div className="max-w-[170px] truncate text-sm font-medium text-slate-100">
+                      <div
+                        title={parsed.targetPrimary}
+                        className="max-w-[170px] truncate text-sm font-medium text-slate-100"
+                      >
                         {parsed.targetPrimary}
                       </div>
-                      <div className="max-w-[170px] truncate font-mono text-[11px] text-slate-400">
+                      <div
+                        title={parsed.targetSecondary}
+                        className="max-w-[170px] truncate font-mono text-[11px] text-slate-400"
+                      >
                         {parsed.targetSecondary}
                       </div>
                     </td>
 
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
                       <IconActionButton
+                        tooltipSide={idx === 0 ? 'bottom' : 'top'}
                         tooltipAlign="right"
                         icon={<Code2 className="h-4 w-4" aria-hidden="true" />}
                         label="Lihat Payload JSON"

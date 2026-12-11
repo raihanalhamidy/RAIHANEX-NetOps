@@ -329,7 +329,13 @@ export function CopilotPage() {
           <Button
             size="sm"
             variant={historyOpen ? 'secondary' : 'ghost'}
-            onClick={() => setHistoryOpen((prev) => !prev)}
+            onClick={() =>
+              setHistoryOpen((prev) => {
+                const next = !prev;
+                if (next && window.innerWidth < 1280) setActionsDrawerOpen(false);
+                return next;
+              })
+            }
             aria-expanded={historyOpen}
             aria-label="Toggle Riwayat Chat"
             className="px-2.5 whitespace-nowrap"
@@ -340,7 +346,10 @@ export function CopilotPage() {
 
           <div className="h-4 w-px bg-slate-800 shrink-0" aria-hidden="true" />
 
-          <h1 className="truncate text-sm font-semibold text-slate-100 max-w-[140px] sm:max-w-[260px] md:max-w-sm">
+          <h1
+            title={activeTitle}
+            className="truncate text-sm font-semibold text-slate-100 max-w-[140px] sm:max-w-[260px] md:max-w-sm"
+          >
             {activeTitle}
           </h1>
 
@@ -371,7 +380,13 @@ export function CopilotPage() {
           <Button
             size="sm"
             variant={actionsDrawerOpen ? 'secondary' : 'outline'}
-            onClick={() => setActionsDrawerOpen((prev) => !prev)}
+            onClick={() =>
+              setActionsDrawerOpen((prev) => {
+                const next = !prev;
+                if (next && window.innerWidth < 1280) setHistoryOpen(false);
+                return next;
+              })
+            }
             aria-expanded={actionsDrawerOpen}
             className={cn(
               'whitespace-nowrap',

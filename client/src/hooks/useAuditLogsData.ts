@@ -12,6 +12,7 @@ export function useAuditLogsData(eventFilter: AuditEventType | '') {
   return {
     logs: logsQuery.data ?? [],
     isLoading: logsQuery.isLoading,
+    isError: logsQuery.isError,
     isFetching: logsQuery.isFetching,
     refresh: () => void logsQuery.refetch(),
   };
