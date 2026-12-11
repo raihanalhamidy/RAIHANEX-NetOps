@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, inArray } from 'drizzle-orm';
+import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import {
   billingPackages,
@@ -68,12 +68,18 @@ export async function generateMonthlyInvoices(
       .orderBy(asc(customers.fullName)),
     db.select().from(billingPackages),
     db
-      .select({ customerId: invoices.customerId, invoiceNumber: invoices.invoiceNumber })
+      .select({
+        customerId: invoices.customerId,
+        invoiceNumber: invoices.invoiceNumber,
+        status: invoices.status,
+      })
       .from(invoices)
       .where(eq(invoices.billingPeriod, targetPeriod)),
   ]);
 
-  const existingCustomerIds = new Set(existingPeriodInvoices.map((row) => row.customerId));
+  const existingCustomerIds = new Set(
+    existingPeriodInvoices.filter((row) => row.status !== 'void').map((row) => row.customerId)
+  );
   const prefix = getInvoiceNumberPrefix(targetPeriod);
   let maxSequence = findMaxInvoiceSequence(
     existingPeriodInvoices.map((row) => row.invoiceNumber),
@@ -144,7 +150,10 @@ export async function generateMonthlyInvoices(
     createdInvoices = await db
       .insert(invoices)
       .values(rowsToInsert)
-      .onConflictDoNothing({ target: [invoices.customerId, invoices.billingPeriod] })
+      .onConflictDoNothing({
+        target: [invoices.customerId, invoices.billingPeriod],
+        where: sql`${invoices.status} <> 'void'`,
+      })
       .returning();
 
     const createdCustomerIds = new Set(createdInvoices.map((inv) => inv.customerId));

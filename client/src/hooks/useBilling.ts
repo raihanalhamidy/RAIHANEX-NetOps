@@ -4,6 +4,7 @@ import { useI18n } from '@/contexts/I18nContext';
 import { billingApi } from '@/lib/billingApi';
 import type {
   CreateBillingPackagePayload,
+  CreateSingleInvoicePayload,
   ExtendInvoicePayload,
   GenerateInvoicesPayload,
   InvoiceListFilters,
@@ -53,6 +54,26 @@ export function useBillingPackages() {
   return useQuery({
     queryKey: billingKeys.packages,
     queryFn: () => billingApi.getPackages(),
+  });
+}
+
+export function useCreateSingleInvoice() {
+  const queryClient = useQueryClient();
+  const { t } = useI18n();
+
+  return useMutation({
+    mutationFn: (payload: CreateSingleInvoicePayload) => billingApi.createSingleInvoice(payload),
+    onSuccess: (res) => {
+      toast.success(
+        t('billing.toast.createSingleSuccess', {
+          invoice: res.invoice.invoiceNumber,
+        })
+      );
+      invalidateBillingRelated(queryClient, res.invoice.customerId);
+    },
+    onError: (err) => {
+      toast.error(err instanceof Error ? err.message : t('billing.toast.createSingleError'));
+    },
   });
 }
 

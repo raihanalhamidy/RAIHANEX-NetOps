@@ -1,5 +1,6 @@
 import { X } from 'lucide-react';
 import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 
@@ -95,7 +96,7 @@ export function Dialog({
     };
   }, [onClose, disableDismiss]);
 
-  return (
+  const dialogNode = (
     <dialog
       ref={dialogRef}
       aria-labelledby={titleId}
@@ -124,4 +125,6 @@ export function Dialog({
       <div className="p-5">{children}</div>
     </dialog>
   );
+
+  return typeof document !== 'undefined' ? createPortal(dialogNode, document.body) : dialogNode;
 }

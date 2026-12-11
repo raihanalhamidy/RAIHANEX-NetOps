@@ -204,7 +204,9 @@ CREATE TABLE IF NOT EXISTS invoices (
 );
 
 CREATE INDEX IF NOT EXISTS idx_invoices_status_due_date ON invoices(status, due_date);
-CREATE UNIQUE INDEX IF NOT EXISTS idx_invoices_customer_period ON invoices(customer_id, billing_period);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_invoices_customer_period
+    ON invoices(customer_id, billing_period)
+    WHERE status <> 'void';
 
 -- 12. Tabel payments (Catatan Pembayaran Invoice)
 CREATE TABLE IF NOT EXISTS payments (
@@ -220,6 +222,18 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 
 CREATE INDEX IF NOT EXISTS idx_payments_invoice_id ON payments(invoice_id);
+
+-- 13. Tabel billing_settings (Pengaturan Global Billing & Scheduler)
+CREATE TABLE IF NOT EXISTS billing_settings (
+    id TEXT PRIMARY KEY DEFAULT 'default' CHECK (id = 'default'),
+    auto_generate_enabled BOOLEAN NOT NULL DEFAULT false,
+    auto_generate_day INTEGER NOT NULL DEFAULT 1 CHECK (auto_generate_day BETWEEN 1 AND 28),
+    last_auto_generated_period TEXT,
+    auto_isolate_enabled BOOLEAN NOT NULL DEFAULT true,
+    auto_isolate_interval_minutes INTEGER NOT NULL DEFAULT 15 CHECK (auto_isolate_interval_minutes BETWEEN 1 AND 1440),
+    updated_by TEXT,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
 
 -- ============================================================================
 -- Seed Data Awal (Bahasa Indonesia)
@@ -239,6 +253,11 @@ SELECT p.name, p.name, p.speed_mbps, p.price, true
 FROM packages p
 WHERE LOWER(p.name) <> 'isolir'
 ON CONFLICT DO NOTHING;
+
+-- Seed Billing Settings Singleton secara idempoten
+INSERT INTO billing_settings (id, auto_generate_enabled, auto_generate_day)
+VALUES ('default', false, 1)
+ON CONFLICT (id) DO NOTHING;
 
 -- Seed 14 Pelanggan + Network States
 WITH customer_seed (
