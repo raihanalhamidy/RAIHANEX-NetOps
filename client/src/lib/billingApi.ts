@@ -1,7 +1,10 @@
 import type {
   BillingPackage,
+  BillingSettings,
   BillingSummary,
   CreateBillingPackagePayload,
+  CreateSingleInvoicePayload,
+  CreateSingleInvoiceResult,
   ExtendInvoicePayload,
   ExtendInvoiceResult,
   GenerateInvoicesPayload,
@@ -15,6 +18,7 @@ import type {
   PayInvoiceResult,
   RunAutoIsolateResult,
   UpdateBillingPackagePayload,
+  UpdateBillingSettingsPayload,
   UpdateDueDayResult,
   VoidInvoicePayload,
 } from '@/types/billing';
@@ -38,6 +42,12 @@ export const billingApi = {
 
   generateInvoices: (payload: GenerateInvoicesPayload = {}) =>
     request<GenerateInvoicesResult>('/billing/invoices/generate', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+
+  createSingleInvoice: (payload: CreateSingleInvoicePayload) =>
+    request<CreateSingleInvoiceResult>('/billing/invoices', {
       method: 'POST',
       body: JSON.stringify(payload),
     }),
@@ -100,5 +110,13 @@ export const billingApi = {
   runAutoIsolate: () =>
     request<RunAutoIsolateResult>('/billing/run-auto-isolate', {
       method: 'POST',
+    }),
+
+  getBillingSettings: () => request<BillingSettings>('/billing/settings'),
+
+  updateBillingSettings: (payload: UpdateBillingSettingsPayload) =>
+    request<BillingSettings>('/billing/settings', {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
     }),
 };

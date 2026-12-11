@@ -1,4 +1,7 @@
 import { Activity, ExternalLink, RefreshCw, Router, Wifi } from 'lucide-react';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { BillingAutomationCard } from '@/components/settings/BillingAutomationCard';
 import {
   InfraStatusCard,
   type InfraMetricItem,
@@ -25,7 +28,18 @@ export function SettingsPage() {
     triggerSync,
   } = useSystemSettings();
 
+  const location = useLocation();
   const genieacsUiUrl = deriveGenieacsUiUrl(genieacs?.nbiUrl);
+
+  useEffect(() => {
+    if (location.hash !== '#billing-automation') return;
+    const frameId = requestAnimationFrame(() => {
+      document
+        .getElementById('billing-automation')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => cancelAnimationFrame(frameId);
+  }, [location.hash]);
 
   const mikrotikMetrics: InfraMetricItem[] = [
     { label: 'Host REST API', value: mikrotik?.host ?? '-', breakAll: true },
@@ -118,6 +132,8 @@ export function SettingsPage() {
           }
         />
       </div>
+
+      <BillingAutomationCard />
     </div>
   );
 }

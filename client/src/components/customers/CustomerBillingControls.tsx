@@ -1,14 +1,12 @@
-import { AlertCircle, Check, Loader2, Lock, Pencil, Unlock, X } from 'lucide-react';
+import { AlertCircle, Loader2, Lock, Unlock } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { CreateSingleInvoiceModal } from '@/components/billing/CreateSingleInvoiceModal';
+import { CustomerDueDayRow } from '@/components/customers/CustomerDueDayRow';
 import { Button } from '@/components/ui/Button';
-import { IconActionButton } from '@/components/ui/IconActionButton';
 import { Input } from '@/components/ui/Input';
-import { Select } from '@/components/ui/Select';
 import { useI18n } from '@/contexts/I18nContext';
 import { useBillingMutations } from '@/hooks/useBilling';
 import type { CustomerItem } from '@/types/netops';
-
-const DUE_DAY_OPTIONS = Array.from({ length: 28 }, (_, idx) => idx + 1);
 
 interface CustomerBillingControlsProps {
   customer: CustomerItem;
@@ -16,42 +14,24 @@ interface CustomerBillingControlsProps {
 
 export function CustomerBillingControls({ customer }: CustomerBillingControlsProps) {
   const { t } = useI18n();
-  const { updateCustomerDueDay, manualIsolate, manualRestore } = useBillingMutations();
+  const { manualIsolate, manualRestore } = useBillingMutations();
 
   const currentDueDay = customer.billingDueDay ?? 10;
   const isIsolated = customer.billingStatus === 'isolated';
 
-  const [editingDue, setEditingDue] = useState(false);
-  const [draftDueDay, setDraftDueDay] = useState(String(currentDueDay));
+  const [singleModalOpen, setSingleModalOpen] = useState(false);
   const [confirmMode, setConfirmMode] = useState<'isolate' | 'restore' | null>(null);
   const [reason, setReason] = useState('');
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
-    setEditingDue(false);
-    setDraftDueDay(String(customer.billingDueDay ?? 10));
+    setSingleModalOpen(false);
     setConfirmMode(null);
     setReason('');
     setErrorMessage(null);
-  }, [customer.id, customer.billingDueDay]);
+  }, [customer.id]);
 
-  const isDueSaving = updateCustomerDueDay.isPending;
   const isActionBusy = manualIsolate.isPending || manualRestore.isPending;
-
-  const handleSaveDueDay = async () => {
-    const parsed = Number(draftDueDay);
-    if (!Number.isInteger(parsed) || parsed < 1 || parsed > 28 || isDueSaving) return;
-    setErrorMessage(null);
-    try {
-      await updateCustomerDueDay.mutateAsync({
-        customerId: customer.id,
-        billingDueDay: parsed,
-      });
-      setEditingDue(false);
-    } catch (err) {
-      setErrorMessage(err instanceof Error ? err.message : t('billing.toast.dueDayError'));
-    }
-  };
 
   const handleConfirmIsolationAction = async () => {
     if (!confirmMode || isActionBusy) return;
@@ -87,67 +67,11 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
       </div>
 
       <div className="rounded-lg border border-slate-800/80 bg-slate-900/70 p-3 space-y-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <span className="text-xs text-slate-400">{t('billing.drawer.dueDayLabel')}</span>
-
-          {editingDue ? (
-            <div className="flex items-center gap-1.5">
-              <div className="w-20">
-                <Select
-                  aria-label={t('billing.drawer.dueDayLabel')}
-                  value={draftDueDay}
-                  disabled={isDueSaving}
-                  onChange={(e) => setDraftDueDay(e.target.value)}
-                  className="h-8 font-mono text-xs"
-                >
-                  {DUE_DAY_OPTIONS.map((day) => (
-                    <option key={day} value={day}>
-                      {day}
-                    </option>
-                  ))}
-                </Select>
-              </div>
-              <IconActionButton
-                variant="primary"
-                disabled={isDueSaving}
-                icon={
-                  isDueSaving ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                  )
-                }
-                label={t('billing.action.save')}
-                onClick={() => void handleSaveDueDay()}
-              />
-              <IconActionButton
-                disabled={isDueSaving}
-                icon={<X className="h-3.5 w-3.5" aria-hidden="true" />}
-                label={t('billing.action.close')}
-                onClick={() => {
-                  setEditingDue(false);
-                  setDraftDueDay(String(currentDueDay));
-                  setErrorMessage(null);
-                }}
-              />
-            </div>
-          ) : (
-            <div className="flex items-center gap-2">
-              <span className="font-mono text-xs font-semibold tabular-nums text-slate-100">
-                {t('billing.drawer.dueDayValue', { day: currentDueDay })}
-              </span>
-              <IconActionButton
-                icon={<Pencil className="h-3.5 w-3.5" aria-hidden="true" />}
-                label={t('billing.action.edit')}
-                onClick={() => {
-                  setDraftDueDay(String(currentDueDay));
-                  setErrorMessage(null);
-                  setEditingDue(true);
-                }}
-              />
-            </div>
-          )}
-        </div>
+        <CustomerDueDayRow
+          customerId={customer.id}
+          currentDueDay={currentDueDay}
+          onError={setErrorMessage}
+        />
 
         <div className="border-t border-slate-800/60 pt-2.5">
           {confirmMode ? (
@@ -187,34 +111,44 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
                 </Button>
               </div>
             </div>
-          ) : isIsolated ? (
-            <Button
-              size="sm"
-              variant="success"
-              disabled={isActionBusy}
-              onClick={() => {
-                setErrorMessage(null);
-                setConfirmMode('restore');
-              }}
-              className="w-full justify-start"
-            >
-              <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('billing.action.restore')}
-            </Button>
           ) : (
-            <Button
-              size="sm"
-              variant="danger"
-              disabled={isActionBusy}
-              onClick={() => {
-                setErrorMessage(null);
-                setConfirmMode('isolate');
-              }}
-              className="w-full justify-start"
-            >
-              <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('billing.action.isolate')}
-            </Button>
+            <div className="grid grid-cols-2 gap-2">
+              <Button
+                size="sm"
+                variant="primary"
+                onClick={() => setSingleModalOpen(true)}
+              >
+                {t('billing.action.createSingle')}
+              </Button>
+
+              {isIsolated ? (
+                <Button
+                  size="sm"
+                  variant="success"
+                  disabled={isActionBusy}
+                  onClick={() => {
+                    setErrorMessage(null);
+                    setConfirmMode('restore');
+                  }}
+                >
+                  <Unlock className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('billing.action.restore')}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="danger"
+                  disabled={isActionBusy}
+                  onClick={() => {
+                    setErrorMessage(null);
+                    setConfirmMode('isolate');
+                  }}
+                >
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t('billing.action.isolate')}
+                </Button>
+              )}
+            </div>
           )}
         </div>
 
@@ -228,6 +162,12 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
           </div>
         )}
       </div>
+
+      <CreateSingleInvoiceModal
+        open={singleModalOpen}
+        onClose={() => setSingleModalOpen(false)}
+        lockedCustomer={customer}
+      />
     </section>
   );
 }

@@ -1,14 +1,13 @@
-import { FilePlus2, Loader2, ShieldAlert } from 'lucide-react';
 import { useMemo, useState } from 'react';
+import { BillingHeaderActions } from '@/components/billing/BillingHeaderActions';
 import { BillingKpiStrip } from '@/components/billing/BillingKpiStrip';
+import { CreateSingleInvoiceModal } from '@/components/billing/CreateSingleInvoiceModal';
 import { ExtendDueModal } from '@/components/billing/ExtendDueModal';
 import { InvoiceTable } from '@/components/billing/InvoiceTable';
 import { PackagesPanel } from '@/components/billing/PackagesPanel';
 import { PayInvoiceModal } from '@/components/billing/PayInvoiceModal';
-import { Button } from '@/components/ui/Button';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { PageHeader } from '@/components/ui/PageHeader';
-import { Select } from '@/components/ui/Select';
 import { getBillingPeriodOptions, getCurrentBillingPeriod } from '@/config/billing';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
@@ -38,6 +37,7 @@ export function BillingPage() {
   const [search, setSearch] = useState('');
   const [payingInvoice, setPayingInvoice] = useState<Invoice | null>(null);
   const [extendingInvoice, setExtendingInvoice] = useState<Invoice | null>(null);
+  const [singleModalOpen, setSingleModalOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<HeaderConfirmAction>(null);
   const [headerConfirmError, setHeaderConfirmError] = useState<string | null>(null);
 
@@ -94,58 +94,17 @@ export function BillingPage() {
       <PageHeader
         title={t('billing.title')}
         actions={
-          <>
-            <div className="w-44">
-              <label htmlFor="billing-period" className="sr-only">
-                {t('billing.period')}
-              </label>
-              <Select
-                id="billing-period"
-                value={period}
-                onChange={(e) => setPeriod(e.target.value)}
-                className="h-8 bg-slate-900/70 font-mono text-xs"
-              >
-                <option value="">{t('billing.allPeriods')}</option>
-                {periodOptions.map((opt) => (
-                  <option key={opt} value={opt}>
-                    {opt}
-                  </option>
-                ))}
-              </Select>
-            </div>
-
-            {isAdmin && (
-              <>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={mutations.runAutoIsolate.isPending}
-                  onClick={() => openHeaderConfirm('autoIsolate')}
-                >
-                  {mutations.runAutoIsolate.isPending ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <ShieldAlert className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
-                  )}
-                  {t('billing.action.checkIsolate')}
-                </Button>
-
-                <Button
-                  size="sm"
-                  variant="primary"
-                  disabled={mutations.generateInvoices.isPending}
-                  onClick={() => openHeaderConfirm('generate')}
-                >
-                  {mutations.generateInvoices.isPending ? (
-                    <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                  ) : (
-                    <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  )}
-                  {t('billing.action.generate')}
-                </Button>
-              </>
-            )}
-          </>
+          <BillingHeaderActions
+            period={period}
+            periodOptions={periodOptions}
+            isAdmin={isAdmin}
+            isGenerating={mutations.generateInvoices.isPending}
+            isRunningAutoIsolate={mutations.runAutoIsolate.isPending}
+            onPeriodChange={setPeriod}
+            onOpenCreateSingle={() => setSingleModalOpen(true)}
+            onOpenGenerate={() => openHeaderConfirm('generate')}
+            onOpenAutoIsolate={() => openHeaderConfirm('autoIsolate')}
+          />
         }
       />
 
@@ -225,6 +184,12 @@ export function BillingPage() {
         isSubmitting={mutations.extendInvoice.isPending}
         onClose={() => setExtendingInvoice(null)}
         onSubmit={(params) => mutations.extendInvoice.mutateAsync(params)}
+      />
+
+      <CreateSingleInvoiceModal
+        open={singleModalOpen}
+        onClose={() => setSingleModalOpen(false)}
+        defaultPeriod={targetPeriod}
       />
 
       <ConfirmDialog
