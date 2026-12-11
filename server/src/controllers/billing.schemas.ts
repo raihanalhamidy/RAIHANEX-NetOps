@@ -1,0 +1,158 @@
+import { z } from 'zod';
+import { isValidDateString } from '../services/billing.service.js';
+import { INVOICE_STATUSES, PAYMENT_METHODS } from '../types/domain.js';
+
+export const billingPeriodRegex = /^\d{4}-(0[1-9]|1[0-2])$/;
+export const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
+
+export const uuidParamSchema = z.object({
+  id: z.string().uuid('ID harus berupa UUID yang valid'),
+});
+
+export const summaryQuerySchema = z.object({
+  period: z
+    .string()
+    .regex(billingPeriodRegex, "Format period harus 'YYYY-MM'")
+    .optional(),
+});
+
+export const listInvoicesQuerySchema = z.object({
+  status: z.enum(INVOICE_STATUSES).optional(),
+  period: z
+    .string()
+    .regex(billingPeriodRegex, "Format period harus 'YYYY-MM'")
+    .optional(),
+  customerId: z.string().uuid('customerId harus berupa UUID yang valid').optional(),
+  search: z.string().trim().max(120).optional(),
+});
+
+export const generateInvoicesBodySchema = z
+  .object({
+    billingPeriod: z
+      .string()
+      .regex(billingPeriodRegex, "Format billingPeriod harus 'YYYY-MM'")
+      .optional(),
+    period: z
+      .string()
+      .regex(billingPeriodRegex, "Format period harus 'YYYY-MM'")
+      .optional(),
+  })
+  .default({});
+
+export const createSingleInvoiceBodySchema = z.object({
+  customerId: z.string().uuid('customerId harus berupa UUID yang valid'),
+  billingPeriod: z
+    .string()
+    .regex(billingPeriodRegex, "Format billingPeriod harus 'YYYY-MM'")
+    .optional(),
+  amount: z.coerce
+    .number()
+    .int('Nominal tagihan harus bilangan bulat')
+    .min(0, 'Nominal tagihan minimal 0')
+    .optional(),
+  dueDate: z
+    .string()
+    .trim()
+    .regex(isoDateRegex, "Format dueDate harus 'YYYY-MM-DD'")
+    .refine((val) => isValidDateString(val), 'dueDate bukan tanggal kalender yang valid')
+    .optional(),
+  note: z.string().trim().max(300, 'Catatan maksimal 300 karakter').optional(),
+});
+
+export const payInvoiceBodySchema = z.object({
+  amount: z.coerce.number().int().positive('Nominal pembayaran harus lebih dari 0').optional(),
+  method: z.enum(PAYMENT_METHODS).default('cash'),
+  reference: z.string().trim().max(120, 'Referensi maksimal 120 karakter').optional(),
+  note: z.string().trim().max(300, 'Catatan maksimal 300 karakter').optional(),
+});
+
+export const extendInvoiceBodySchema = z
+  .object({
+    extendDays: z.coerce
+      .number()
+      .int('extendDays harus bilangan bulat')
+      .min(1, 'Perpanjangan minimal 1 hari')
+      .max(90, 'Perpanjangan maksimal 90 hari')
+      .optional(),
+    newDueDate: z
+      .string()
+      .regex(isoDateRegex, "Format newDueDate harus 'YYYY-MM-DD'")
+      .optional(),
+    note: z.string().trim().max(300, 'Catatan perpanjangan maksimal 300 karakter').optional(),
+  })
+  .refine((val) => val.extendDays !== undefined || val.newDueDate !== undefined, {
+    message: 'Wajib mengisi extendDays atau newDueDate',
+  });
+
+export const voidInvoiceBodySchema = z
+  .object({
+    reason: z.string().trim().max(300, 'Alasan pembatalan maksimal 300 karakter').optional(),
+  })
+  .default({});
+
+export const createPackageBodySchema = z.object({
+  name: z.string().trim().min(2, 'Nama paket minimal 2 karakter').max(100),
+  mikrotikProfile: z.string().trim().min(2, 'Nama profil MikroTik minimal 2 karakter').max(100),
+  speedMbps: z.coerce.number().int().positive('Kecepatan paket harus lebih dari 0 Mbps'),
+  monthlyPrice: z.coerce.number().int().min(0, 'Harga bulanan tidak boleh negatif'),
+  isActive: z.boolean().optional().default(true),
+});
+
+export const updatePackageBodySchema = z
+  .object({
+    name: z.string().trim().min(2).max(100).optional(),
+    mikrotikProfile: z.string().trim().min(2).max(100).optional(),
+    speedMbps: z.coerce.number().int().positive().optional(),
+    monthlyPrice: z.coerce.number().int().min(0).optional(),
+    isActive: z.boolean().optional(),
+  })
+  .refine((val) => Object.keys(val).length > 0, {
+    message: 'Minimal satu field harus diisi untuk pembaruan paket billing',
+  });
+
+export const updateDueDayBodySchema = z
+  .object({
+    billingDueDay: z.coerce
+      .number()
+      .int('billingDueDay harus bilangan bulat')
+      .min(1, 'Tanggal jatuh tempo minimal 1')
+      .max(28, 'Tanggal jatuh tempo maksimal 28')
+      .optional(),
+    dueDay: z.coerce
+      .number()
+      .int('dueDay harus bilangan bulat')
+      .min(1, 'Tanggal jatuh tempo minimal 1')
+      .max(28, 'Tanggal jatuh tempo maksimal 28')
+      .optional(),
+  })
+  .refine((val) => val.billingDueDay !== undefined || val.dueDay !== undefined, {
+    message: 'Wajib menyertakan billingDueDay atau dueDay (1-28)',
+  });
+
+export const manualCustomerActionBodySchema = z
+  .object({
+    reason: z.string().trim().max(300, 'Alasan maksimal 300 karakter').optional(),
+  })
+  .default({});
+
+export const updateBillingSettingsBodySchema = z
+  .object({
+    autoGenerateEnabled: z.boolean().optional(),
+    autoGenerateDay: z
+      .number()
+      .int('autoGenerateDay harus bilangan bulat')
+      .min(1, 'autoGenerateDay minimal 1')
+      .max(28, 'autoGenerateDay maksimal 28')
+      .optional(),
+    autoIsolateEnabled: z.boolean().optional(),
+    autoIsolateIntervalMinutes: z
+      .number()
+      .int('autoIsolateIntervalMinutes harus bilangan bulat')
+      .min(1, 'Interval auto-isolir minimal 1 menit')
+      .max(1440, 'Interval auto-isolir maksimal 1440 menit')
+      .optional(),
+  })
+  .strict()
+  .refine((val) => Object.keys(val).length > 0, {
+    message: 'Minimal satu field pengaturan billing harus diisi',
+  });

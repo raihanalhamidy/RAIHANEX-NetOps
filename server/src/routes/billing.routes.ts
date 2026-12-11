@@ -2,11 +2,15 @@ import { Router } from 'express';
 import {
   deleteBillingPackage,
   getBillingPackages,
+  getBillingSchedulerStatusController,
+  getBillingSettingsController,
   getInvoices,
   getSummary,
   patchBillingPackage,
+  patchBillingSettingsController,
   patchCustomerDueDay,
   postBillingPackage,
+  postCreateSingleInvoice,
   postExtendInvoice,
   postGenerateInvoices,
   postManualIsolateCustomer,
@@ -23,6 +27,7 @@ export const billingRouter = Router();
 // Summary & Invoices
 billingRouter.get('/summary', asyncHandler(getSummary));
 billingRouter.get('/invoices', asyncHandler(getInvoices));
+billingRouter.post('/invoices', asyncHandler(postCreateSingleInvoice));
 billingRouter.post(
   '/invoices/generate',
   requireRole('admin'),
@@ -52,4 +57,17 @@ billingRouter.post(
   '/run-auto-isolate',
   requireRole('admin'),
   asyncHandler(postRunAutoIsolate)
+);
+
+// Billing Settings & Scheduler Status
+billingRouter.get('/settings', asyncHandler(getBillingSettingsController));
+billingRouter.patch(
+  '/settings',
+  requireRole('admin'),
+  asyncHandler(patchBillingSettingsController)
+);
+billingRouter.get(
+  '/scheduler/status',
+  requireRole('admin'),
+  asyncHandler(getBillingSchedulerStatusController)
 );

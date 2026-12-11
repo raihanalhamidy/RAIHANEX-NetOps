@@ -27,5 +27,5 @@ app.listen(env.PORT, () => {
     `[RAIHANEX NetOps Server] berjalan di http://localhost:${env.PORT} (mode: ${getNetworkMode()})`
   );
   startLiveSyncScheduler();
-  startBillingScheduler();
+  void startBillingScheduler();
 });
