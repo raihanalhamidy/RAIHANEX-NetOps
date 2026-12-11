@@ -57,7 +57,7 @@ export const id = {
   // Action labels (1-2 words max)
   'billing.action.generate': 'Buat Tagihan',
   'billing.action.checkIsolate': 'Cek Isolir',
-  'billing.action.runIsolate': 'Jalankan',
+  'billing.action.runIsolate': 'Isolir',
   'billing.action.pay': 'Bayar',
   'billing.action.extend': 'Perpanjang',
   'billing.action.isolate': 'Isolir',
@@ -77,8 +77,7 @@ export const id = {
   'billing.confirm.generateTitle': 'Buat Tagihan',
   'billing.confirm.generateMessage': 'Buat tagihan bulanan periode {period}?',
   'billing.confirm.autoIsolateTitle': 'Cek Isolir',
-  'billing.confirm.autoIsolateMessage':
-    'Pelanggan dengan tagihan lewat jatuh tempo akan diisolir sekarang.',
+  'billing.confirm.autoIsolateMessage': 'Isolir tagihan lewat jatuh tempo?',
   'billing.confirm.voidTitle': 'Batalkan Tagihan',
   'billing.confirm.voidMessage': 'Batalkan tagihan {invoice} milik {customer}?',
   'billing.confirm.restoreTitle': 'Buka Isolir',

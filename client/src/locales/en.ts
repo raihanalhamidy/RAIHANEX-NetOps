@@ -59,7 +59,7 @@ export const en: TranslationDict = {
   // Action labels (1-2 words max)
   'billing.action.generate': 'Generate',
   'billing.action.checkIsolate': 'Check Isolate',
-  'billing.action.runIsolate': 'Run Check',
+  'billing.action.runIsolate': 'Isolate',
   'billing.action.pay': 'Pay',
   'billing.action.extend': 'Extend',
   'billing.action.isolate': 'Isolate',
@@ -79,8 +79,7 @@ export const en: TranslationDict = {
   'billing.confirm.generateTitle': 'Generate Invoices',
   'billing.confirm.generateMessage': 'Generate monthly invoices for {period}?',
   'billing.confirm.autoIsolateTitle': 'Check Isolate',
-  'billing.confirm.autoIsolateMessage':
-    'Customers with overdue invoices will be isolated now.',
+  'billing.confirm.autoIsolateMessage': 'Isolate overdue invoices?',
   'billing.confirm.voidTitle': 'Void Invoice',
   'billing.confirm.voidMessage': 'Void invoice {invoice} for {customer}?',
   'billing.confirm.restoreTitle': 'Restore Customer',
