@@ -5,7 +5,9 @@ import { toast } from 'sonner';
 import { StatusPill } from '@/components/noc/StatusPill';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { APP_NAME } from '@/config/brand';
 import { useAuth } from '@/contexts/AuthContext';
+import { useI18n } from '@/contexts/I18nContext';
 
 interface LoginLocationState {
   from?: {
@@ -16,6 +18,7 @@ interface LoginLocationState {
 
 export function LoginPage() {
   const { login } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const state = location.state as LoginLocationState | null;
@@ -33,7 +36,7 @@ export function LoginPage() {
     event.preventDefault();
     const trimmedUsername = username.trim();
     if (!trimmedUsername || !password) {
-      setErrorMessage('Username dan password wajib diisi.');
+      setErrorMessage(t('auth.validationRequired'));
       return;
     }
 
@@ -42,11 +45,11 @@ export function LoginPage() {
 
     try {
       const user = await login(trimmedUsername, password);
-      toast.success(`Masuk sebagai ${user.name}`);
+      toast.success(t('auth.loginSuccess', { name: user.name }));
       navigate(redirectTarget, { replace: true });
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : 'Login gagal. Periksa kredensial Anda.'
+        error instanceof Error ? error.message : t('auth.loginFailed')
       );
     } finally {
       setIsSubmitting(false);
@@ -63,12 +66,12 @@ export function LoginPage() {
             </div>
             <div className="min-w-0">
               <h1 className="truncate text-sm font-bold tracking-tight text-zinc-100">
-                RAIHANEX NetOps
+                {APP_NAME}
               </h1>
-              <div className="font-mono text-[11px] text-zinc-400">NOC Console</div>
+              <div className="font-mono text-[11px] text-zinc-400">{t('auth.consoleSubtitle')}</div>
             </div>
           </div>
-          <StatusPill label="AUTH" tone="crimson" />
+          <StatusPill label={t('auth.badge')} tone="crimson" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -77,7 +80,7 @@ export function LoginPage() {
               htmlFor="username"
               className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
             >
-              Username
+              {t('auth.usernameLabel')}
             </label>
             <Input
               id="username"
@@ -93,7 +96,7 @@ export function LoginPage() {
               autoCapitalize="none"
               autoCorrect="off"
               enterKeyHint="next"
-              placeholder="admin"
+              placeholder={t('auth.usernamePlaceholder')}
               disabled={isSubmitting}
               required
               autoFocus
@@ -105,7 +108,7 @@ export function LoginPage() {
               htmlFor="current-password"
               className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
             >
-              Password
+              {t('auth.passwordLabel')}
             </label>
             <div className="relative">
               <Input
@@ -119,7 +122,7 @@ export function LoginPage() {
                 }}
                 autoComplete="current-password"
                 enterKeyHint="done"
-                placeholder="••••••••"
+                placeholder={t('auth.passwordPlaceholder')}
                 disabled={isSubmitting}
                 required
                 className="pr-10"
@@ -127,7 +130,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 aria-pressed={showPassword}
                 disabled={isSubmitting}
                 className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-zinc-400 transition-colors hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-accent-soft rounded-r-lg cursor-pointer"
@@ -155,12 +158,12 @@ export function LoginPage() {
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Memverifikasi...
+                {t('auth.submitting')}
               </>
             ) : (
               <>
                 <LogIn className="h-4 w-4" aria-hidden="true" />
-                Masuk
+                {t('auth.submit')}
               </>
             )}
           </Button>

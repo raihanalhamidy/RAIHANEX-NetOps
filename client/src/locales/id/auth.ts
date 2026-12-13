@@ -1,0 +1,16 @@
+export const authId = {
+  'auth.verifyingSession': 'Memverifikasi sesi...',
+  'auth.consoleSubtitle': 'NOC Console',
+  'auth.badge': 'AUTH',
+  'auth.usernameLabel': 'Username',
+  'auth.usernamePlaceholder': 'admin',
+  'auth.passwordLabel': 'Password',
+  'auth.passwordPlaceholder': '••••••••',
+  'auth.showPassword': 'Tampilkan password',
+  'auth.hidePassword': 'Sembunyikan password',
+  'auth.submit': 'Masuk',
+  'auth.submitting': 'Memverifikasi...',
+  'auth.validationRequired': 'Username dan password wajib diisi.',
+  'auth.loginSuccess': 'Masuk sebagai {name}',
+  'auth.loginFailed': 'Login gagal. Periksa kredensial Anda.',
+} as const;

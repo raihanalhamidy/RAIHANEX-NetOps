@@ -6,6 +6,7 @@ import { IconActionButton } from '@/components/ui/IconActionButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { TONE_TEXT_CLASSES, evaluateRamUsage } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import type { DiagnosticAlert } from '@/types/netops';
 
@@ -22,16 +23,17 @@ export function ActiveAlertsPanel({
   onAnalyzeAlert,
   className,
 }: ActiveAlertsPanelProps) {
+  const { t } = useI18n();
   const hasCritical = alerts.some((a) => a.severity === 'critical');
 
   return (
     <SurfaceCard
-      title="Active Alerts"
+      title={t('dashboard.alerts.title')}
       noPadding
       className={cn('flex flex-col', className)}
       actions={
         <StatusPill
-          label={`${alerts.length} Anomali`}
+          label={t('dashboard.alerts.countBadge', { count: alerts.length })}
           tone={hasCritical ? 'rose' : alerts.length > 0 ? 'amber' : 'emerald'}
           pulse={alerts.length > 0}
         />
@@ -48,7 +50,7 @@ export function ActiveAlertsPanel({
         <div className="p-4">
           <EmptyState
             icon={<CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />}
-            message="Semua perangkat beroperasi normal"
+            message={t('dashboard.alerts.empty')}
           />
         </div>
       ) : (
@@ -86,12 +88,12 @@ export function ActiveAlertsPanel({
                 </div>
 
                 <div className="shrink-0">
-                  <IconActionButton
+                    <IconActionButton
                     variant="primary"
                     tooltipSide={idx === 0 ? 'bottom' : 'top'}
                     tooltipAlign="right"
                     icon={<Bot className="h-4 w-4" aria-hidden="true" />}
-                    label="Analisa AI"
+                    label={t('dashboard.alerts.analyzeAction')}
                     onClick={() => onAnalyzeAlert(alert)}
                   />
                 </div>

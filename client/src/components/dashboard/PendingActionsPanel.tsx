@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { IconActionButton } from '@/components/ui/IconActionButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { useI18n } from '@/contexts/I18nContext';
 import type { ActionRequestItem } from '@/types/netops';
 
 interface PendingActionsPanelProps {
@@ -22,13 +23,15 @@ export function PendingActionsPanel({
   onApprove,
   onReject,
 }: PendingActionsPanelProps) {
+  const { t, formatCurrency } = useI18n();
+
   return (
     <SurfaceCard
-      title="Action Queue (HITL)"
+      title={t('dashboard.pending.title')}
       noPadding
       actions={
         <StatusPill
-          label={`${actions.length} Pending`}
+          label={t('dashboard.pending.countBadge', { count: actions.length })}
           tone={actions.length > 0 ? 'amber' : 'slate'}
           pulse={actions.length > 0}
         />
@@ -43,7 +46,7 @@ export function PendingActionsPanel({
         <div className="p-4">
           <EmptyState
             icon={<Bot className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
-            message="Tidak ada usulan aksi AI menunggu persetujuan"
+            message={t('dashboard.pending.empty')}
           />
         </div>
       ) : (
@@ -51,7 +54,10 @@ export function PendingActionsPanel({
           {actions.map((action, idx) => {
             const isBusy = busyActionId === action.id;
             const tooltipSide = idx === 0 ? 'bottom' : 'top';
-            const presentation = getActionPresentation(action.actionType, action.payload);
+            const presentation = getActionPresentation(action.actionType, action.payload, {
+              t,
+              formatCurrency,
+            });
             return (
               <div
                 key={action.id}
@@ -83,7 +89,7 @@ export function PendingActionsPanel({
                     variant="primary"
                     tooltipSide={tooltipSide}
                     icon={<Check className="h-4 w-4" aria-hidden="true" />}
-                    label="Setujui"
+                    label={t('common.approve')}
                     disabled={isBusy}
                     onClick={() => onApprove(action.id)}
                   />
@@ -92,7 +98,7 @@ export function PendingActionsPanel({
                     tooltipSide={tooltipSide}
                     tooltipAlign="right"
                     icon={<X className="h-4 w-4" aria-hidden="true" />}
-                    label="Tolak"
+                    label={t('common.reject')}
                     disabled={isBusy}
                     onClick={() => onReject(action.id)}
                   />

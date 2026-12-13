@@ -1,6 +1,8 @@
 import type { BadgeVariant } from '@/components/ui/Badge';
+import type { Translator } from '@/contexts/I18nContext';
+import type { TranslationKey } from '@/locales/id';
 import {
-  ACTION_LABELS,
+  ACTION_LABEL_KEYS,
   type ActionStatus,
   type ActionType,
   type ToolInvocationItem,
@@ -18,11 +20,11 @@ export const ACTION_BADGE_VARIANT: Record<ActionType, BadgeVariant> = {
   pay_invoice: 'emerald',
 };
 
-export const PAYMENT_METHOD_LABELS: Record<string, string> = {
-  cash: 'Tunai',
-  transfer: 'Transfer',
-  qris: 'QRIS',
-  other: 'Lainnya',
+const PAYMENT_METHOD_KEYS: Record<string, TranslationKey> = {
+  cash: 'copilot.action.method.cash',
+  transfer: 'copilot.action.method.transfer',
+  qris: 'copilot.action.method.qris',
+  other: 'copilot.action.method.other',
 };
 
 export interface ActionPayloadField {
@@ -39,6 +41,11 @@ export interface ActionPresentation {
   warning: string | null;
 }
 
+export interface ActionPresentationHelpers {
+  t: Translator;
+  formatCurrency: (amount: number) => string;
+}
+
 export interface ProposedActionSnapshot {
   actionRequestId: string;
   actionType: ActionType;
@@ -46,11 +53,6 @@ export interface ProposedActionSnapshot {
   reason: string;
   status: ActionStatus;
   payload: Record<string, unknown>;
-}
-
-export function formatRupiah(amount: number): string {
-  if (!Number.isFinite(amount)) return 'Rp0';
-  return `Rp${Math.round(amount).toLocaleString('id-ID')}`;
 }
 
 function asRecord(val: unknown): Record<string, unknown> {
@@ -70,7 +72,7 @@ function readNumber(obj: Record<string, unknown>, key: string): number | null {
 }
 
 function isActionType(value: unknown): value is ActionType {
-  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ACTION_LABELS, value);
+  return typeof value === 'string' && Object.prototype.hasOwnProperty.call(ACTION_LABEL_KEYS, value);
 }
 
 function isActionStatus(value: unknown): value is ActionStatus {
@@ -85,7 +87,8 @@ function isActionStatus(value: unknown): value is ActionStatus {
 
 export function getActionPresentation(
   actionType: ActionType,
-  rawPayload?: Record<string, unknown> | null
+  rawPayload: Record<string, unknown> | null | undefined,
+  { t, formatCurrency }: ActionPresentationHelpers
 ): ActionPresentation {
   const payload = asRecord(rawPayload);
   const fields: ActionPayloadField[] = [];
@@ -100,19 +103,27 @@ export function getActionPresentation(
     if (hasUnpaid) {
       warning =
         warningText ??
-        `Pelanggan masih memiliki ${unpaidCount ?? 0} tagihan belum lunas.`;
+        t('copilot.action.unpaidWarningFallback', { count: unpaidCount ?? 0 });
       if (unpaidCount !== null) {
-        fields.push({ label: 'Tagihan Aktif', value: `${unpaidCount} invoice`, mono: true });
+        fields.push({
+          label: t('copilot.action.field.activeInvoices'),
+          value: t('copilot.action.value.invoiceCount', { count: unpaidCount }),
+          mono: true,
+        });
       }
       if (totalUnpaid !== null) {
-        fields.push({ label: 'Total Tunggakan', value: formatRupiah(totalUnpaid), mono: true });
+        fields.push({
+          label: t('copilot.action.field.totalArrears'),
+          value: formatCurrency(totalUnpaid),
+          mono: true,
+        });
       }
     }
     const note = readString(payload, 'note');
-    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
+    if (note) fields.push({ label: t('copilot.action.field.note'), value: note, fullWidth: true });
   } else if (actionType === 'isolate_customer') {
     const note = readString(payload, 'note');
-    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
+    if (note) fields.push({ label: t('copilot.action.field.note'), value: note, fullWidth: true });
   } else if (actionType === 'extend_due_date') {
     const invNo = readString(payload, 'invoice_number');
     const period = readString(payload, 'billing_period');
@@ -120,13 +131,19 @@ export function getActionPresentation(
     const extraDays = readNumber(payload, 'extra_days');
     const note = readString(payload, 'note');
 
-    if (invNo) fields.push({ label: 'Invoice', value: invNo, mono: true });
-    if (period) fields.push({ label: 'Periode', value: period, mono: true });
-    if (currentDue) fields.push({ label: 'Tempo Saat Ini', value: currentDue, mono: true });
-    if (extraDays !== null) {
-      fields.push({ label: 'Perpanjangan', value: `+${extraDays} hari`, mono: true });
+    if (invNo) fields.push({ label: t('copilot.action.field.invoice'), value: invNo, mono: true });
+    if (period) fields.push({ label: t('copilot.action.field.period'), value: period, mono: true });
+    if (currentDue) {
+      fields.push({ label: t('copilot.action.field.currentDue'), value: currentDue, mono: true });
     }
-    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
+    if (extraDays !== null) {
+      fields.push({
+        label: t('copilot.action.field.extension'),
+        value: t('copilot.action.value.extraDays', { days: extraDays }),
+        mono: true,
+      });
+    }
+    if (note) fields.push({ label: t('copilot.action.field.note'), value: note, fullWidth: true });
   } else if (actionType === 'create_single_invoice') {
     const period = readString(payload, 'billing_period');
     const pkgName = readString(payload, 'package_name');
@@ -136,23 +153,25 @@ export function getActionPresentation(
     const resolvedDue = readString(payload, 'resolved_due_date') ?? overrideDue;
     const note = readString(payload, 'note');
 
-    if (period) fields.push({ label: 'Periode', value: period, mono: true });
-    if (pkgName) fields.push({ label: 'Paket', value: pkgName });
+    if (period) fields.push({ label: t('copilot.action.field.period'), value: period, mono: true });
+    if (pkgName) fields.push({ label: t('copilot.action.field.package'), value: pkgName });
     if (resolvedAmount !== null) {
+      const overrideSuffix = overrideAmount !== null ? t('copilot.action.value.overrideSuffix') : '';
       fields.push({
-        label: 'Nominal',
-        value: `${formatRupiah(resolvedAmount)}${overrideAmount !== null ? ' (Override)' : ''}`,
+        label: t('copilot.action.field.amount'),
+        value: `${formatCurrency(resolvedAmount)}${overrideSuffix}`,
         mono: true,
       });
     }
     if (resolvedDue) {
+      const overrideSuffix = overrideDue ? t('copilot.action.value.overrideSuffix') : '';
       fields.push({
-        label: 'Jatuh Tempo',
-        value: `${resolvedDue}${overrideDue ? ' (Override)' : ''}`,
+        label: t('copilot.action.field.dueDate'),
+        value: `${resolvedDue}${overrideSuffix}`,
         mono: true,
       });
     }
-    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
+    if (note) fields.push({ label: t('copilot.action.field.note'), value: note, fullWidth: true });
   } else if (actionType === 'pay_invoice') {
     const invNo = readString(payload, 'invoice_number');
     const period = readString(payload, 'billing_period');
@@ -161,37 +180,71 @@ export function getActionPresentation(
     const reference = readString(payload, 'reference');
     const note = readString(payload, 'note');
 
-    if (invNo) fields.push({ label: 'Invoice', value: invNo, mono: true });
-    if (period) fields.push({ label: 'Periode', value: period, mono: true });
-    if (amount !== null) fields.push({ label: 'Nominal', value: formatRupiah(amount), mono: true });
-    if (method) {
-      fields.push({ label: 'Metode', value: PAYMENT_METHOD_LABELS[method] ?? method });
+    if (invNo) fields.push({ label: t('copilot.action.field.invoice'), value: invNo, mono: true });
+    if (period) fields.push({ label: t('copilot.action.field.period'), value: period, mono: true });
+    if (amount !== null) {
+      fields.push({
+        label: t('copilot.action.field.amount'),
+        value: formatCurrency(amount),
+        mono: true,
+      });
     }
-    if (reference) fields.push({ label: 'Referensi', value: reference, mono: true });
-    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
+    if (method) {
+      const methodKey = PAYMENT_METHOD_KEYS[method];
+      fields.push({
+        label: t('copilot.action.field.method'),
+        value: methodKey ? t(methodKey) : method,
+      });
+    }
+    if (reference) {
+      fields.push({ label: t('copilot.action.field.reference'), value: reference, mono: true });
+    }
+    if (note) fields.push({ label: t('copilot.action.field.note'), value: note, fullWidth: true });
   } else if (actionType === 'boost_bandwidth') {
     const boostMbps = readNumber(payload, 'boost_mbps');
     const durationMin = readNumber(payload, 'duration_minutes');
     if (boostMbps !== null) {
-      fields.push({ label: 'Target Speed', value: `${boostMbps} Mbps`, mono: true });
+      fields.push({
+        label: t('copilot.action.field.targetSpeed'),
+        value: `${boostMbps} Mbps`,
+        mono: true,
+      });
     }
     if (durationMin !== null) {
-      fields.push({ label: 'Durasi', value: `${durationMin} menit`, mono: true });
+      fields.push({
+        label: t('copilot.action.field.duration'),
+        value: t('copilot.action.value.durationMinutes', { minutes: durationMin }),
+        mono: true,
+      });
     }
   } else if (actionType === 'create_ticket') {
     const priority = readString(payload, 'priority');
     const title = readString(payload, 'title');
     const description = readString(payload, 'description');
-    if (priority) fields.push({ label: 'Prioritas', value: priority.toUpperCase(), mono: true });
-    if (title) fields.push({ label: 'Judul', value: title, fullWidth: true });
-    if (description) fields.push({ label: 'Deskripsi', value: description, fullWidth: true });
+    if (priority) {
+      fields.push({
+        label: t('copilot.action.field.priority'),
+        value: priority.toUpperCase(),
+        mono: true,
+      });
+    }
+    if (title) {
+      fields.push({ label: t('copilot.action.field.title'), value: title, fullWidth: true });
+    }
+    if (description) {
+      fields.push({
+        label: t('copilot.action.field.description'),
+        value: description,
+        fullWidth: true,
+      });
+    }
   } else {
     const note = readString(payload, 'note');
-    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
+    if (note) fields.push({ label: t('copilot.action.field.note'), value: note, fullWidth: true });
   }
 
   return {
-    label: ACTION_LABELS[actionType],
+    label: t(ACTION_LABEL_KEYS[actionType]),
     variant: ACTION_BADGE_VARIANT[actionType],
     fields,
     warning,
@@ -199,7 +252,8 @@ export function getActionPresentation(
 }
 
 export function extractProposedActionsFromTools(
-  invocations: ToolInvocationItem[]
+  invocations: ToolInvocationItem[],
+  fallbackCustomerName = 'Pelanggan'
 ): ProposedActionSnapshot[] {
   const results: ProposedActionSnapshot[] = [];
   const seen = new Set<string>();
@@ -222,7 +276,7 @@ export function extractProposedActionsFromTools(
     results.push({
       actionRequestId,
       actionType: rawActionType,
-      customerName: readString(output, 'customer_name') ?? 'Pelanggan',
+      customerName: readString(output, 'customer_name') ?? fallbackCustomerName,
       reason: readString(output, 'reason') ?? readString(input, 'reason') ?? '',
       status: isActionStatus(output.status) ? output.status : 'pending',
       payload: rawPayload,

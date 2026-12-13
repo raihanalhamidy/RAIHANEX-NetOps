@@ -1,5 +1,6 @@
 import { Activity, AlertTriangle, CheckCircle2, Users } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import type { DashboardSummary } from '@/types/netops';
 
@@ -9,9 +10,11 @@ interface KpiStripProps {
 }
 
 export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
+  const { t } = useI18n();
+
   if (isLoading) {
     return (
-      <section aria-label="Ringkasan KPI" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label={t('dashboard.kpi.sectionAria')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <div key={i} className="glass-panel rounded-xl p-4 space-y-2">
             <Skeleton className="h-3 w-20" />
@@ -48,11 +51,11 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
         : 'bg-accent';
 
   return (
-    <section aria-label="Ringkasan KPI" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+    <section aria-label={t('dashboard.kpi.sectionAria')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            PELANGGAN
+            {t('dashboard.kpi.customers')}
           </span>
           <Users className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
         </div>
@@ -60,14 +63,15 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
           {totalCustomers}
         </div>
         <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
-          PPPoE: <span className="text-zinc-200">{onlinePppoeCount}/{totalCustomers}</span>
+          {t('dashboard.kpi.pppoeLabel')}:{' '}
+          <span className="text-zinc-200">{onlinePppoeCount}/{totalCustomers}</span>
         </div>
       </div>
 
       <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            NORMAL
+            {t('dashboard.kpi.normal')}
           </span>
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
         </div>
@@ -75,14 +79,15 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
           {onlineNormalCount}
         </div>
         <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
-          Tiket: <span className="text-zinc-200">{openTicketsCount}</span>
+          {t('dashboard.kpi.ticketsLabel')}:{' '}
+          <span className="text-zinc-200">{openTicketsCount}</span>
         </div>
       </div>
 
       <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            ALERT
+            {t('dashboard.kpi.alert')}
           </span>
           <AlertTriangle
             className={cn(
@@ -100,7 +105,7 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
           {alertCount}
         </div>
         <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
-          Kritis:{' '}
+          {t('dashboard.kpi.criticalLabel')}:{' '}
           <span className={criticalAlertCount > 0 ? 'text-rose-400 font-semibold' : 'text-zinc-200'}>
             {criticalAlertCount}
           </span>
@@ -110,7 +115,7 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
       <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-            TRAFIK
+            {t('dashboard.kpi.traffic')}
           </span>
           <Activity className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
         </div>
@@ -121,7 +126,7 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
         <div className="mt-2 flex items-center gap-2">
           <div
             role="progressbar"
-            aria-label="Utilisasi trafik total"
+            aria-label={t('dashboard.kpi.trafficProgressAria')}
             aria-valuenow={avgUtilizationPct}
             aria-valuemin={0}
             aria-valuemax={100}

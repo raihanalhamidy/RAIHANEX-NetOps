@@ -3,6 +3,7 @@ import {
   TONE_TEXT_CLASSES,
   evaluateRamUsage,
 } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 
 interface RamUsageBarProps {
@@ -12,13 +13,14 @@ interface RamUsageBarProps {
 }
 
 export function RamUsageBar({ usagePct, showBar = true, className }: RamUsageBarProps) {
+  const { t } = useI18n();
   const { pct, tone, statusLabel } = evaluateRamUsage(usagePct);
 
   return (
     <div className={cn('inline-flex items-center gap-2 min-w-[84px]', className)}>
       <span
         className={cn('font-mono text-xs font-medium tabular-nums w-9 shrink-0', TONE_TEXT_CLASSES[tone])}
-        title={`RAM ONT: ${pct}% (${statusLabel})`}
+        title={t('noc.ram.tooltip', { pct, status: statusLabel })}
       >
         {pct}%
       </span>
@@ -26,7 +28,7 @@ export function RamUsageBar({ usagePct, showBar = true, className }: RamUsageBar
       {showBar && (
         <div
           role="progressbar"
-          aria-label="Penggunaan RAM ONT"
+          aria-label={t('noc.ram.ariaLabel')}
           aria-valuenow={pct}
           aria-valuemin={0}
           aria-valuemax={100}

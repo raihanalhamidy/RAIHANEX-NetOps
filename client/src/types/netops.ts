@@ -1,3 +1,5 @@
+import type { TranslationKey } from '@/locales/id';
+
 export type BillingStatus = 'paid' | 'unpaid' | 'isolated';
 export type PppoeStatus = 'online' | 'offline' | 'stuck';
 export type OpticalStatus = 'online' | 'los' | 'dying_gasp';
@@ -392,6 +394,18 @@ export interface SetSystemModeResponse {
   syncSummary: LiveSyncSummary | null;
   syncError: string | null;
 }
+
+export const ACTION_LABEL_KEYS: Record<ActionType, TranslationKey> = {
+  kick_pppoe: 'action.kick_pppoe',
+  reboot_ont: 'action.reboot_ont',
+  open_isolation: 'action.open_isolation',
+  boost_bandwidth: 'action.boost_bandwidth',
+  create_ticket: 'action.create_ticket',
+  isolate_customer: 'action.isolate_customer',
+  extend_due_date: 'action.extend_due_date',
+  create_single_invoice: 'action.create_single_invoice',
+  pay_invoice: 'action.pay_invoice',
+};
 
 export const ACTION_LABELS: Record<ActionType, string> = {
   kick_pppoe: 'Reset PPPoE',

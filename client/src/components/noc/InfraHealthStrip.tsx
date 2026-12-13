@@ -1,4 +1,5 @@
 import { TONE_DOT_CLASSES, type NocTone } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 
 export type InfraServiceState = 'healthy' | 'warning' | 'error' | 'checking';
@@ -22,9 +23,11 @@ interface InfraHealthStripProps {
 }
 
 export function InfraHealthStrip({ items, className }: InfraHealthStripProps) {
+  const { t } = useI18n();
+
   return (
     <div
-      aria-label="Status kesehatan infrastruktur"
+      aria-label={t('noc.infra.ariaLabel')}
       className={cn(
         'flex items-center justify-between gap-1.5 rounded-lg border border-white/[0.08] bg-surface-muted/70 px-2.5 py-2',
         className

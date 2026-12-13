@@ -1,6 +1,7 @@
 import { RefreshCw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatRelativeSeconds } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 
 interface LiveSyncPillProps {
@@ -16,6 +17,7 @@ export function LiveSyncPill({
   onRefresh,
   className,
 }: LiveSyncPillProps) {
+  const { locale, t } = useI18n();
   const [, setTick] = useState(0);
 
   useEffect(() => {
@@ -26,7 +28,9 @@ export function LiveSyncPill({
     return () => window.clearInterval(timer);
   }, [lastSyncedAt]);
 
-  const relativeLabel = lastSyncedAt ? `Synced ${formatRelativeSeconds(lastSyncedAt)}` : 'Belum sync';
+  const relativeLabel = lastSyncedAt
+    ? t('noc.sync.synced', { time: formatRelativeSeconds(lastSyncedAt, locale) })
+    : t('noc.sync.notSynced');
 
   return (
     <div
@@ -43,7 +47,7 @@ export function LiveSyncPill({
         aria-hidden="true"
       />
       <span className="font-mono text-[11px] tabular-nums whitespace-nowrap">
-        {isSyncing ? 'Syncing...' : relativeLabel}
+        {isSyncing ? t('noc.sync.syncing') : relativeLabel}
       </span>
 
       {onRefresh && (
@@ -51,8 +55,8 @@ export function LiveSyncPill({
           type="button"
           onClick={onRefresh}
           disabled={isSyncing}
-          aria-label="Sinkronkan sekarang"
-          title="Sinkronkan sekarang"
+          aria-label={t('noc.sync.refreshAria')}
+          title={t('noc.sync.refreshAria')}
           className="ml-0.5 rounded-full p-0.5 text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-accent-soft disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         >
           <RefreshCw

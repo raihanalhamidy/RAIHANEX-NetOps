@@ -2,6 +2,7 @@ import { AlertTriangle, Check, Loader2, X } from 'lucide-react';
 import { StatusPill } from '@/components/noc/StatusPill';
 import { Button } from '@/components/ui/Button';
 import { TONE_DOT_CLASSES } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import type { ActionRequestItem } from '@/types/netops';
 import {
@@ -24,6 +25,7 @@ export function InlineActionCard({
   onApprove,
   onReject,
 }: InlineActionCardProps) {
+  const { t, formatCurrency } = useI18n();
   const actionId = liveAction?.id ?? proposal.actionRequestId;
   const actionType = liveAction?.actionType ?? proposal.actionType;
   const status = liveAction?.status ?? proposal.status;
@@ -32,7 +34,7 @@ export function InlineActionCard({
   const pppoeUsername = liveAction?.customer.pppoeUsername;
   const payload = liveAction?.payload ?? proposal.payload;
 
-  const presentation = getActionPresentation(actionType, payload);
+  const presentation = getActionPresentation(actionType, payload, { t, formatCurrency });
   const isPending = status === 'pending';
   const isFailed = status === 'failed';
   const isBusy = busyActionId === actionId;
@@ -141,7 +143,7 @@ export function InlineActionCard({
             className="whitespace-nowrap"
           >
             <X className="h-3.5 w-3.5" aria-hidden="true" />
-            Tolak
+            {t('common.reject')}
           </Button>
           <Button
             size="sm"
@@ -155,7 +157,7 @@ export function InlineActionCard({
             ) : (
               <Check className="h-3.5 w-3.5" aria-hidden="true" />
             )}
-            Setujui
+            {t('common.approve')}
           </Button>
         </div>
       )}

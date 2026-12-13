@@ -16,6 +16,7 @@ import {
   getScenarioChartColor,
   getScenarioShortLabel,
 } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import type { CustomerItem } from '@/types/netops';
 
@@ -44,6 +45,7 @@ export function NetworkChartsPanel({
   isLoading,
   className,
 }: NetworkChartsPanelProps) {
+  const { t } = useI18n();
   const statusChartData = scenarioDistribution.map((item) => ({
     rawName: item.name,
     label: getScenarioShortLabel(item.name),
@@ -75,7 +77,7 @@ export function NetworkChartsPanel({
 
   return (
     <SurfaceCard
-      title="Distribusi Status & Top Trafik"
+      title={t('dashboard.charts.title')}
       className={cn('flex flex-col', className)}
       bodyClassName="space-y-4"
     >
@@ -88,7 +90,7 @@ export function NetworkChartsPanel({
         <>
           <div>
             <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-              Distribusi Status
+              {t('dashboard.charts.statusDistribution')}
             </h3>
             <div className="h-40 w-full min-w-0">
               <ResponsiveContainer width="100%" height="100%">
@@ -117,9 +119,9 @@ export function NetworkChartsPanel({
                   <Tooltip
                     cursor={{ fill: 'rgba(255, 255, 255, 0.04)' }}
                     contentStyle={TOOLTIP_STYLE}
-                    formatter={(value: number) => [`${value}`, 'Perangkat']}
+                    formatter={(value: number) => [`${value}`, t('dashboard.charts.devicesSeries')]}
                   />
-                  <Bar dataKey="count" name="Perangkat" radius={[4, 4, 0, 0]}>
+                  <Bar dataKey="count" name={t('dashboard.charts.devicesSeries')} radius={[4, 4, 0, 0]}>
                     {statusChartData.map((entry) => (
                       <Cell key={entry.rawName} fill={getBarColor(entry.rawName)} />
                     ))}
@@ -132,17 +134,17 @@ export function NetworkChartsPanel({
           <div className="border-t border-white/[0.07] pt-3.5">
             <div className="mb-2 flex items-center justify-between gap-2">
               <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
-                Top Trafik (Mbps)
+                {t('dashboard.charts.topTraffic')}
               </h3>
               {isAllOnlineIdle && (
                 <span className="font-mono text-[10px] text-zinc-500">
-                  Pelanggan online idle (0 Mbps)
+                  {t('dashboard.charts.idleNotice')}
                 </span>
               )}
             </div>
             {topTrafficData.length === 0 ? (
               <div className="flex h-36 items-center justify-center rounded-lg border border-dashed border-white/10 bg-surface-muted/50 text-xs text-zinc-500">
-                Tidak ada pelanggan PPPoE online.
+                {t('dashboard.charts.emptyTraffic')}
               </div>
             ) : (
               <div className="h-36 w-full min-w-0">
@@ -179,7 +181,7 @@ export function NetworkChartsPanel({
                         const row = payload?.[0]?.payload as { fullName?: string } | undefined;
                         return row?.fullName ?? String(_label ?? '');
                       }}
-                      formatter={(value: number) => [`${value} Mbps`, 'Trafik']}
+                      formatter={(value: number) => [`${value} Mbps`, t('dashboard.charts.trafficSeries')]}
                     />
                     <Bar
                       dataKey="traffic"

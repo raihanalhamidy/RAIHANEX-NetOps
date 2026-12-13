@@ -12,10 +12,12 @@ import {
 } from '@/components/copilot/CopilotMessage';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useI18n } from '@/contexts/I18nContext';
 import { useCopilotChat } from '@/hooks/useCopilotChat';
 import { cn } from '@/lib/utils';
 
 export function CopilotPage() {
+  const { t } = useI18n();
   const [historyOpen, setHistoryOpen] = useState(false);
   const [actionsDrawerOpen, setActionsDrawerOpen] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -59,11 +61,11 @@ export function CopilotPage() {
               })
             }
             aria-expanded={historyOpen}
-            aria-label="Toggle Riwayat Chat"
+            aria-label={t('copilot.historyToggleAria')}
             className="px-2.5 whitespace-nowrap"
           >
             <PanelLeft className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">Riwayat</span>
+            <span className="hidden sm:inline">{t('copilot.historyButton')}</span>
           </Button>
 
           <div className="h-4 w-px bg-white/10 shrink-0" aria-hidden="true" />
@@ -83,7 +85,7 @@ export function CopilotPage() {
               )}
               aria-hidden="true"
             />
-            {chat.isStreaming ? 'Menganalisa...' : 'Siap'}
+            {chat.isStreaming ? t('copilot.statusAnalyzing') : t('copilot.statusReady')}
           </span>
         </div>
 
@@ -96,7 +98,7 @@ export function CopilotPage() {
             className="whitespace-nowrap border-white/12"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span className="hidden sm:inline">Chat Baru</span>
+            <span className="hidden sm:inline">{t('copilot.newChat')}</span>
           </Button>
 
           <Button
@@ -124,7 +126,7 @@ export function CopilotPage() {
               )}
               aria-hidden="true"
             />
-            <span className="hidden md:inline">Action Queue</span>
+            <span className="hidden md:inline">{t('copilot.actionQueue')}</span>
             <span
               className={cn(
                 'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold tabular-nums',
@@ -155,7 +157,7 @@ export function CopilotPage() {
 
         {/* Kolom Tengah: Percakapan + Floating Composer */}
         <section
-          aria-label="Area percakapan AI Copilot"
+          aria-label={t('copilot.chatAreaAria')}
           className="flex min-w-0 flex-1 flex-col min-h-0 bg-transparent"
         >
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">

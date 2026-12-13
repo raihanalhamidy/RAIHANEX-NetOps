@@ -1,3 +1,4 @@
+import type { Locale } from '@/contexts/I18nContext';
 import type {
   ActionStatus,
   BillingStatus,
@@ -133,7 +134,7 @@ export function formatRxPower(
   return Number.isFinite(num) ? `${num.toFixed(decimals)} dBm` : 'N/A';
 }
 
-export function formatUptimeCompact(seconds: number): string {
+export function formatUptimeCompact(seconds: number, locale: Locale = 'id'): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return '0m';
   const total = Math.floor(seconds);
   const days = Math.floor(total / 86400);
@@ -141,25 +142,36 @@ export function formatUptimeCompact(seconds: number): string {
   const mins = Math.floor((total % 3600) / 60);
   const secs = total % 60;
 
-  if (days > 0) return `${days}h ${hours}j`;
-  if (hours > 0) return `${hours}j ${mins}m`;
+  const dayUnit = locale === 'en' ? 'd' : 'h';
+  const hourUnit = locale === 'en' ? 'h' : 'j';
+  const secUnit = locale === 'en' ? 's' : 'd';
+
+  if (days > 0) return `${days}${dayUnit} ${hours}${hourUnit}`;
+  if (hours > 0) return `${hours}${hourUnit} ${mins}m`;
   if (mins > 0) return `${mins}m`;
-  return `${secs}d`;
+  return `${secs}${secUnit}`;
 }
 
-export function formatRelativeSeconds(date: string | Date | null | undefined): string {
+export function formatRelativeSeconds(
+  date: string | Date | null | undefined,
+  locale: Locale = 'id'
+): string {
   if (!date) return '—';
   const timestamp = date instanceof Date ? date.getTime() : new Date(date).getTime();
   if (!Number.isFinite(timestamp)) return '—';
 
+  const dayUnit = locale === 'en' ? 'd' : 'h';
+  const hourUnit = locale === 'en' ? 'h' : 'j';
+  const secUnit = locale === 'en' ? 's' : 'd';
+
   const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
-  if (diffSec < 60) return `${diffSec}s`;
+  if (diffSec < 60) return `${diffSec}${secUnit}`;
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) return `${diffMin}m`;
   const diffHours = Math.floor(diffMin / 60);
-  if (diffHours < 24) return `${diffHours}j`;
+  if (diffHours < 24) return `${diffHours}${hourUnit}`;
   const diffDays = Math.floor(diffHours / 24);
-  return `${diffDays}h`;
+  return `${diffDays}${dayUnit}`;
 }
 
 export const SCENARIO_STATUS_MAP: Record<ScenarioTag, { label: string; tone: NocTone }> = {

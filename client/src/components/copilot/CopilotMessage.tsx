@@ -2,6 +2,7 @@ import { Bot, ChevronRight, Loader2, Wrench } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Badge } from '@/components/ui/Badge';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import type { ActionRequestItem, ToolInvocationItem } from '@/types/netops';
 import { extractProposedActionsFromTools } from './actionPresentation';
@@ -29,6 +30,7 @@ export function ToolCallPill({
   invocations: ToolInvocationItem[];
   isStreaming?: boolean;
 }) {
+  const { t } = useI18n();
   if (!invocations || invocations.length === 0) return null;
 
   const hasPendingOutput =
@@ -44,8 +46,8 @@ export function ToolCallPill({
         )}
         <span>
           {hasPendingOutput
-            ? `Memeriksa ${invocations.length} tool...`
-            : `${invocations.length} tool diperiksa`}
+            ? t('copilot.tools.checking', { count: invocations.length })
+            : t('copilot.tools.checked', { count: invocations.length })}
         </span>
         <ChevronRight
           className="h-3 w-3 shrink-0 text-zinc-500 transition-transform group-open:rotate-90"
@@ -65,17 +67,19 @@ export function ToolCallPill({
                 variant={inv.output !== undefined && inv.output !== null ? 'emerald' : 'crimson'}
                 className="py-0 text-[10px]"
               >
-                {inv.output !== undefined && inv.output !== null ? 'Selesai' : 'Berjalan'}
+                {inv.output !== undefined && inv.output !== null
+                  ? t('copilot.tools.done')
+                  : t('copilot.tools.running')}
               </Badge>
             </div>
             {inv.input !== undefined && (
               <pre className="mt-1.5 overflow-x-auto font-mono text-[11px] text-zinc-300">
-                Input: {JSON.stringify(inv.input, null, 2)}
+                {t('copilot.tools.inputLabel')}: {JSON.stringify(inv.input, null, 2)}
               </pre>
             )}
             {inv.output !== undefined && inv.output !== null && (
               <pre className="mt-1.5 overflow-x-auto font-mono text-[11px] text-emerald-300/90">
-                Output: {JSON.stringify(inv.output, null, 2)}
+                {t('copilot.tools.outputLabel')}: {JSON.stringify(inv.output, null, 2)}
               </pre>
             )}
           </div>
@@ -185,7 +189,8 @@ export function AssistantChatMessage({
   onApproveAction?: (actionId: string) => void;
   onRejectAction?: (actionId: string) => void;
 }) {
-  const proposedActions = extractProposedActionsFromTools(toolInvocations);
+  const { t } = useI18n();
+  const proposedActions = extractProposedActionsFromTools(toolInvocations, t('common.customer'));
 
   return (
     <div className="flex items-start gap-3">
@@ -229,6 +234,8 @@ export function AssistantChatMessage({
 }
 
 export function CopilotTypingIndicator() {
+  const { t } = useI18n();
+
   return (
     <div className="inline-flex items-center gap-2 py-1 text-xs text-zinc-400">
       <span className="flex items-center gap-1" aria-hidden="true">
@@ -236,7 +243,7 @@ export function CopilotTypingIndicator() {
         <span className="h-1.5 w-1.5 rounded-full bg-accent-soft animate-bounce [animation-delay:-0.1s]" />
         <span className="h-1.5 w-1.5 rounded-full bg-accent-soft animate-bounce" />
       </span>
-      <span>Sedang menganalisa telemetri...</span>
+      <span>{t('copilot.typingIndicator')}</span>
     </div>
   );
 }

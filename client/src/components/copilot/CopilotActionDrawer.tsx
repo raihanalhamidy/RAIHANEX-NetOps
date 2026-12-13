@@ -5,12 +5,13 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { TONE_DOT_CLASSES } from '@/config/noc-thresholds';
+import { useI18n, type Locale } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import type { ActionRequestItem } from '@/types/netops';
 import { getActionPresentation } from './actionPresentation';
 
-function formatShortDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('id-ID', {
+function formatShortDateTime(iso: string, locale: Locale): string {
+  return new Date(iso).toLocaleString(locale === 'id' ? 'id-ID' : 'en-GB', {
     day: '2-digit',
     month: 'short',
     hour: '2-digit',
@@ -39,6 +40,8 @@ export function CopilotActionDrawer({
   onApprove,
   onReject,
 }: CopilotActionDrawerProps) {
+  const { locale, t, formatCurrency } = useI18n();
+
   useEffect(() => {
     if (!open) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -58,7 +61,7 @@ export function CopilotActionDrawer({
         <div className="flex items-center gap-2 min-w-0">
           <ShieldAlert className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
           <h2 className="truncate text-xs font-semibold uppercase tracking-wider text-zinc-300">
-            Action Queue (HITL)
+            {t('copilot.drawer.title')}
           </h2>
         </div>
 
@@ -67,12 +70,12 @@ export function CopilotActionDrawer({
             variant={pendingCount > 0 ? 'amber' : 'slate'}
             className="font-mono text-[11px] tabular-nums"
           >
-            {pendingCount} Pending
+            {t('copilot.drawer.pendingBadge', { count: pendingCount })}
           </Badge>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Tutup panel Action Queue"
+            aria-label={t('copilot.drawer.closeAria')}
             className="rounded-lg p-1 text-zinc-400 hover:bg-white/[0.08] hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-accent-soft cursor-pointer"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -85,14 +88,17 @@ export function CopilotActionDrawer({
           Array.from({ length: 3 }).map((_, idx) => <Skeleton key={idx} className="h-28 w-full" />)
         ) : actions.length === 0 ? (
           <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-white/10 bg-surface-muted/50 p-4 text-center text-xs text-zinc-400">
-            Belum ada usulan aksi jaringan atau billing dari AI Copilot.
+            {t('copilot.drawer.empty')}
           </div>
         ) : (
           actions.map((action) => {
             const isPending = action.status === 'pending';
             const isFailed = action.status === 'failed';
             const isBusy = busyActionId === action.id;
-            const presentation = getActionPresentation(action.actionType, action.payload);
+            const presentation = getActionPresentation(action.actionType, action.payload, {
+              t,
+              formatCurrency,
+            });
 
             return (
               <div
@@ -167,7 +173,7 @@ export function CopilotActionDrawer({
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                   <span className="font-mono text-[10px] tabular-nums text-zinc-500 whitespace-nowrap">
-                    {formatShortDateTime(action.createdAt)}
+                    {formatShortDateTime(action.createdAt, locale)}
                   </span>
 
                   {isPending && (
@@ -184,7 +190,7 @@ export function CopilotActionDrawer({
                         ) : (
                           <Check className="h-3.5 w-3.5" aria-hidden="true" />
                         )}
-                        Setujui
+                        {t('common.approve')}
                       </Button>
                       <Button
                         size="sm"
@@ -194,7 +200,7 @@ export function CopilotActionDrawer({
                         className="whitespace-nowrap"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
-                        Tolak
+                        {t('common.reject')}
                       </Button>
                     </div>
                   )}
@@ -210,7 +216,7 @@ export function CopilotActionDrawer({
   return (
     <>
       {/* Desktop Side Drawer */}
-      <aside aria-label="Antrean persetujuan aksi jaringan" className="hidden lg:flex lg:shrink-0">
+      <aside aria-label={t('copilot.drawer.drawerAria')} className="hidden lg:flex lg:shrink-0">
         {drawerBody}
       </aside>
 

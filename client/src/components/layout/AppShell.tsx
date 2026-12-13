@@ -17,6 +17,7 @@ import { NavLink, useLocation } from 'react-router-dom';
 import { toast } from 'sonner';
 import { InfraHealthStrip } from '@/components/noc/InfraHealthStrip';
 import { StatusPill } from '@/components/noc/StatusPill';
+import { APP_NAME } from '@/config/brand';
 import { useAuth } from '@/contexts/AuthContext';
 import { useI18n } from '@/contexts/I18nContext';
 import { useInfraHealth } from '@/hooks/useInfraHealth';
@@ -35,7 +36,7 @@ export function AppShell({ children }: AppShellProps) {
   const { user, isAuthenticated, logout } = useAuth();
   const { locale, setLocale, t } = useI18n();
 
-  const { networkMode, isLiveMode, indicators } = useInfraHealth();
+  const { isLiveMode, indicators } = useInfraHealth();
 
   const pendingActionsQuery = useQuery({
     queryKey: ['actions', 'pending'],
@@ -78,10 +79,14 @@ export function AppShell({ children }: AppShellProps) {
             </div>
             <div className="min-w-0">
               <div className="truncate text-sm font-bold tracking-tight text-zinc-100">
-                RAIHANEX NetOps
+                {APP_NAME}
               </div>
               <div className="mt-0.5 flex items-center gap-1.5">
-                <StatusPill label={networkMode} tone={isLiveMode ? 'emerald' : 'amber'} pulse={isLiveMode} />
+                <StatusPill
+                  label={t(isLiveMode ? 'mode.live' : 'mode.simulation')}
+                  tone={isLiveMode ? 'emerald' : 'amber'}
+                  pulse={isLiveMode}
+                />
               </div>
             </div>
           </div>
@@ -163,7 +168,10 @@ export function AppShell({ children }: AppShellProps) {
             <div className="min-w-0">
               <div className="truncate text-xs font-semibold text-zinc-100">{user.name}</div>
               <div className="mt-1 flex items-center gap-1.5">
-                <StatusPill label={user.role} tone={user.role === 'admin' ? 'crimson' : 'slate'} />
+                <StatusPill
+                  label={t(user.role === 'admin' ? 'role.admin' : 'role.operator')}
+                  tone={user.role === 'admin' ? 'crimson' : 'slate'}
+                />
               </div>
             </div>
 
@@ -195,8 +203,12 @@ export function AppShell({ children }: AppShellProps) {
       <header className="glass-panel sticky top-0 z-30 shrink-0 flex items-center justify-between border-x-0 border-t-0 border-b border-white/[0.08] px-4 py-3 lg:hidden">
         <div className="flex items-center gap-2.5">
           <Network className="h-5 w-5 text-accent-soft" aria-hidden="true" />
-          <span className="text-sm font-bold tracking-tight">RAIHANEX NetOps</span>
-          <StatusPill label={networkMode} tone={isLiveMode ? 'emerald' : 'amber'} pulse={isLiveMode} />
+          <span className="text-sm font-bold tracking-tight">{APP_NAME}</span>
+          <StatusPill
+            label={t(isLiveMode ? 'mode.live' : 'mode.simulation')}
+            tone={isLiveMode ? 'emerald' : 'amber'}
+            pulse={isLiveMode}
+          />
         </div>
         <button
           type="button"
