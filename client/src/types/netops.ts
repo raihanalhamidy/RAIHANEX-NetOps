@@ -18,7 +18,13 @@ export type ManualActionType =
   | 'open_isolation'
   | 'boost_bandwidth';
 
-export type ActionType = ManualActionType | 'create_ticket';
+export type BillingActionType =
+  | 'isolate_customer'
+  | 'extend_due_date'
+  | 'create_single_invoice'
+  | 'pay_invoice';
+
+export type ActionType = ManualActionType | 'create_ticket' | BillingActionType;
 
 export type UserRole = 'admin' | 'operator';
 
@@ -388,9 +394,13 @@ export interface SetSystemModeResponse {
 }
 
 export const ACTION_LABELS: Record<ActionType, string> = {
-  kick_pppoe: 'Reset Sesi PPPoE',
+  kick_pppoe: 'Reset PPPoE',
   reboot_ont: 'Reboot ONT',
   open_isolation: 'Buka Isolir',
   boost_bandwidth: 'Boost Bandwidth',
-  create_ticket: 'Buat Tiket Teknisi',
+  create_ticket: 'Buat Tiket',
+  isolate_customer: 'Isolir Pelanggan',
+  extend_due_date: 'Perpanjang Tempo',
+  create_single_invoice: 'Buat Tagihan',
+  pay_invoice: 'Catat Bayar',
 };

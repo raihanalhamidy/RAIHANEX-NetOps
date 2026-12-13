@@ -1,10 +1,11 @@
-import { Bot, Check, X } from 'lucide-react';
+import { AlertTriangle, Bot, Check, X } from 'lucide-react';
+import { getActionPresentation } from '@/components/copilot/actionPresentation';
 import { StatusPill } from '@/components/noc/StatusPill';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { IconActionButton } from '@/components/ui/IconActionButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { ACTION_LABELS, type ActionRequestItem } from '@/types/netops';
+import type { ActionRequestItem } from '@/types/netops';
 
 interface PendingActionsPanelProps {
   actions: ActionRequestItem[];
@@ -50,6 +51,7 @@ export function PendingActionsPanel({
           {actions.map((action, idx) => {
             const isBusy = busyActionId === action.id;
             const tooltipSide = idx === 0 ? 'bottom' : 'top';
+            const presentation = getActionPresentation(action.actionType, action.payload);
             return (
               <div
                 key={action.id}
@@ -57,7 +59,7 @@ export function PendingActionsPanel({
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill label={ACTION_LABELS[action.actionType]} tone="sky" />
+                    <StatusPill label={presentation.label} tone={presentation.variant} />
                     <span className="truncate text-sm font-semibold text-slate-100">
                       {action.customer.fullName}
                     </span>
@@ -68,6 +70,12 @@ export function PendingActionsPanel({
                   <p title={action.reason} className="truncate text-xs text-slate-400">
                     {action.reason}
                   </p>
+                  {presentation.warning && (
+                    <p className="flex items-center gap-1 truncate text-[11px] text-amber-300">
+                      <AlertTriangle className="h-3 w-3 shrink-0 text-amber-400" aria-hidden="true" />
+                      <span className="truncate">{presentation.warning}</span>
+                    </p>
+                  )}
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1.5">
@@ -75,7 +83,7 @@ export function PendingActionsPanel({
                     variant="primary"
                     tooltipSide={tooltipSide}
                     icon={<Check className="h-4 w-4" aria-hidden="true" />}
-                    label="Approve & Eksekusi"
+                    label="Setujui"
                     disabled={isBusy}
                     onClick={() => onApprove(action.id)}
                   />
@@ -84,7 +92,7 @@ export function PendingActionsPanel({
                     tooltipSide={tooltipSide}
                     tooltipAlign="right"
                     icon={<X className="h-4 w-4" aria-hidden="true" />}
-                    label="Reject"
+                    label="Tolak"
                     disabled={isBusy}
                     onClick={() => onReject(action.id)}
                   />

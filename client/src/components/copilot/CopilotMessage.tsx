@@ -2,7 +2,9 @@ import { Bot, ChevronRight, Loader2, Wrench } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/utils';
-import type { ToolInvocationItem } from '@/types/netops';
+import type { ActionRequestItem, ToolInvocationItem } from '@/types/netops';
+import { extractProposedActionsFromTools } from './actionPresentation';
+import { InlineActionCard } from './InlineActionCard';
 
 /**
  * Menghapus sisa tag HTML mentah di luar blok kode backtick agar Markdown selalu tampil bersih.
@@ -162,11 +164,21 @@ export function AssistantChatMessage({
   content,
   toolInvocations = [],
   isStreaming = false,
+  actionsById,
+  busyActionId = null,
+  onApproveAction,
+  onRejectAction,
 }: {
   content: string;
   toolInvocations?: ToolInvocationItem[];
   isStreaming?: boolean;
+  actionsById?: Map<string, ActionRequestItem>;
+  busyActionId?: string | null;
+  onApproveAction?: (actionId: string) => void;
+  onRejectAction?: (actionId: string) => void;
 }) {
+  const proposedActions = extractProposedActionsFromTools(toolInvocations);
+
   return (
     <div className="flex items-start gap-3">
       <div
@@ -179,13 +191,30 @@ export function AssistantChatMessage({
         <Bot className="h-4 w-4" />
       </div>
 
-      <div className="min-w-0 flex-1 pt-0.5">
-        <ToolCallPill invocations={toolInvocations} isStreaming={isStreaming} />
-        {content ? (
-          <MarkdownMessage content={content} />
-        ) : isStreaming ? (
-          <CopilotTypingIndicator />
-        ) : null}
+      <div className="min-w-0 flex-1 space-y-3 pt-0.5">
+        <div>
+          <ToolCallPill invocations={toolInvocations} isStreaming={isStreaming} />
+          {content ? (
+            <MarkdownMessage content={content} />
+          ) : isStreaming ? (
+            <CopilotTypingIndicator />
+          ) : null}
+        </div>
+
+        {proposedActions.length > 0 && onApproveAction && onRejectAction && (
+          <div className="space-y-2.5">
+            {proposedActions.map((proposal) => (
+              <InlineActionCard
+                key={proposal.actionRequestId}
+                proposal={proposal}
+                liveAction={actionsById?.get(proposal.actionRequestId)}
+                busyActionId={busyActionId}
+                onApprove={onApproveAction}
+                onReject={onRejectAction}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

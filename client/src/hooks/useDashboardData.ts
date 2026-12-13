@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { netopsApi } from '@/lib/api';
+import { billingKeys } from './useBilling';
 
 const DASHBOARD_POLL_MS = 15_000;
 
@@ -46,6 +47,9 @@ export function useDashboardData() {
       queryClient.invalidateQueries({ queryKey: ['alerts'] }),
       queryClient.invalidateQueries({ queryKey: ['customers'] }),
       queryClient.invalidateQueries({ queryKey: ['actions'] }),
+      queryClient.invalidateQueries({ queryKey: billingKeys.all }),
+      queryClient.invalidateQueries({ queryKey: ['tickets'] }),
+      queryClient.invalidateQueries({ queryKey: ['audit-logs'] }),
       queryClient.invalidateQueries({ queryKey: ['system-status'] }),
       queryClient.invalidateQueries({ queryKey: ['health'] }),
     ]);
