@@ -29,6 +29,7 @@ export interface ActionPayloadField {
   label: string;
   value: string;
   mono?: boolean;
+  fullWidth?: boolean;
 }
 
 export interface ActionPresentation {
@@ -108,10 +109,10 @@ export function getActionPresentation(
       }
     }
     const note = readString(payload, 'note');
-    if (note) fields.push({ label: 'Catatan', value: note });
+    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
   } else if (actionType === 'isolate_customer') {
     const note = readString(payload, 'note');
-    if (note) fields.push({ label: 'Catatan', value: note });
+    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
   } else if (actionType === 'extend_due_date') {
     const invNo = readString(payload, 'invoice_number');
     const period = readString(payload, 'billing_period');
@@ -125,7 +126,7 @@ export function getActionPresentation(
     if (extraDays !== null) {
       fields.push({ label: 'Perpanjangan', value: `+${extraDays} hari`, mono: true });
     }
-    if (note) fields.push({ label: 'Catatan', value: note });
+    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
   } else if (actionType === 'create_single_invoice') {
     const period = readString(payload, 'billing_period');
     const pkgName = readString(payload, 'package_name');
@@ -151,7 +152,7 @@ export function getActionPresentation(
         mono: true,
       });
     }
-    if (note) fields.push({ label: 'Catatan', value: note });
+    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
   } else if (actionType === 'pay_invoice') {
     const invNo = readString(payload, 'invoice_number');
     const period = readString(payload, 'billing_period');
@@ -167,7 +168,7 @@ export function getActionPresentation(
       fields.push({ label: 'Metode', value: PAYMENT_METHOD_LABELS[method] ?? method });
     }
     if (reference) fields.push({ label: 'Referensi', value: reference, mono: true });
-    if (note) fields.push({ label: 'Catatan', value: note });
+    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
   } else if (actionType === 'boost_bandwidth') {
     const boostMbps = readNumber(payload, 'boost_mbps');
     const durationMin = readNumber(payload, 'duration_minutes');
@@ -180,11 +181,13 @@ export function getActionPresentation(
   } else if (actionType === 'create_ticket') {
     const priority = readString(payload, 'priority');
     const title = readString(payload, 'title');
+    const description = readString(payload, 'description');
     if (priority) fields.push({ label: 'Prioritas', value: priority.toUpperCase(), mono: true });
-    if (title) fields.push({ label: 'Judul', value: title });
+    if (title) fields.push({ label: 'Judul', value: title, fullWidth: true });
+    if (description) fields.push({ label: 'Deskripsi', value: description, fullWidth: true });
   } else {
     const note = readString(payload, 'note');
-    if (note) fields.push({ label: 'Catatan', value: note });
+    if (note) fields.push({ label: 'Catatan', value: note, fullWidth: true });
   }
 
   return {

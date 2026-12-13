@@ -1,5 +1,6 @@
 import { Bot, ChevronRight, Loader2, Wrench } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/utils';
 import type { ActionRequestItem, ToolInvocationItem } from '@/types/netops';
@@ -90,6 +91,7 @@ export function MarkdownMessage({ content }: { content: string }) {
   return (
     <div className="space-y-2.5 text-sm leading-relaxed text-slate-200">
       <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
         components={{
           p: ({ children }) => <p className="leading-relaxed">{children}</p>,
           ul: ({ children }) => <ul className="list-disc pl-5 space-y-1.5">{children}</ul>,
@@ -109,18 +111,24 @@ export function MarkdownMessage({ content }: { content: string }) {
           ),
           hr: () => <hr className="my-3 border-slate-800" />,
           table: ({ children }) => (
-            <div className="overflow-x-auto rounded-lg border border-slate-800">
-              <table className="w-full border-collapse text-left text-xs">{children}</table>
+            <div className="w-full overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/50">
+              <table className="w-full border-collapse text-left text-xs tabular-nums">
+                {children}
+              </table>
             </div>
           ),
           thead: ({ children }) => (
             <thead className="bg-slate-900/90 text-slate-300">{children}</thead>
           ),
           th: ({ children }) => (
-            <th className="border-b border-slate-800 px-3 py-2 font-semibold">{children}</th>
+            <th className="border-b border-slate-800 px-3 py-2 font-semibold whitespace-nowrap">
+              {children}
+            </th>
           ),
           td: ({ children }) => (
-            <td className="border-b border-slate-800/70 px-3 py-2 text-slate-200">{children}</td>
+            <td className="border-b border-slate-800/70 px-3 py-2 text-slate-200 align-top">
+              {children}
+            </td>
           ),
           code: ({ className, children }) => {
             const isBlock = Boolean(className?.includes('language-'));

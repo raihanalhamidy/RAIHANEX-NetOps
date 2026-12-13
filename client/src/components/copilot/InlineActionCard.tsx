@@ -84,24 +84,41 @@ export function InlineActionCard({
         )}
 
         {presentation.fields.length > 0 && (
-          <div className="grid grid-cols-1 gap-x-4 gap-y-1 rounded-lg border border-slate-800/70 bg-slate-950/60 px-3 py-2 sm:grid-cols-2">
-            {presentation.fields.map((field) => (
-              <div
-                key={`${field.label}-${field.value}`}
-                className="flex items-baseline justify-between gap-2 text-[11px] min-w-0"
-              >
-                <span className="shrink-0 text-slate-400">{field.label}</span>
-                <span
-                  title={field.value}
-                  className={cn(
-                    'truncate text-right text-slate-200',
-                    field.mono && 'font-mono tabular-nums'
-                  )}
+          <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 rounded-lg border border-slate-800/70 bg-slate-950/60 px-3 py-2 sm:grid-cols-2">
+            {presentation.fields.map((field) =>
+              field.fullWidth ? (
+                <div
+                  key={`${field.label}-${field.value}`}
+                  className="sm:col-span-2 flex flex-col gap-0.5 border-t border-slate-800/60 pt-1.5 first:border-t-0 first:pt-0 text-[11px] min-w-0"
                 >
-                  {field.value}
-                </span>
-              </div>
-            ))}
+                  <span className="text-slate-400">{field.label}</span>
+                  <span
+                    className={cn(
+                      'break-words text-left leading-relaxed text-slate-200',
+                      field.mono && 'font-mono tabular-nums'
+                    )}
+                  >
+                    {field.value}
+                  </span>
+                </div>
+              ) : (
+                <div
+                  key={`${field.label}-${field.value}`}
+                  className="flex items-baseline justify-between gap-2 text-[11px] min-w-0"
+                >
+                  <span className="shrink-0 text-slate-400">{field.label}</span>
+                  <span
+                    title={field.value}
+                    className={cn(
+                      'truncate text-right text-slate-200',
+                      field.mono && 'font-mono tabular-nums'
+                    )}
+                  >
+                    {field.value}
+                  </span>
+                </div>
+              )
+            )}
           </div>
         )}
 
