@@ -7,12 +7,14 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { CURRENCY_CODE, CURRENCY_LOCALE } from '@/config/brand';
 import { en } from '@/locales/en';
 import { id, type TranslationDict, type TranslationKey } from '@/locales/id';
 
 export type Locale = 'id' | 'en';
 
-const LOCALE_STORAGE_KEY = 'raihanex_locale';
+const LOCALE_STORAGE_KEY = 'netops_locale';
+const LEGACY_LOCALE_STORAGE_KEY = 'raihanex_locale';
 
 const DICTIONARIES: Record<Locale, TranslationDict> = {
   id,
@@ -22,7 +24,9 @@ const DICTIONARIES: Record<Locale, TranslationDict> = {
 function readInitialLocale(): Locale {
   if (typeof window === 'undefined') return 'id';
   try {
-    const saved = window.localStorage.getItem(LOCALE_STORAGE_KEY);
+    const saved =
+      window.localStorage.getItem(LOCALE_STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_LOCALE_STORAGE_KEY);
     return saved === 'en' ? 'en' : 'id';
   } catch {
     return 'id';
@@ -45,13 +49,15 @@ function parseDateValue(input: string | Date): Date | null {
   return Number.isNaN(parsed.getTime()) ? null : parsed;
 }
 
-interface I18nContextValue {
+export interface I18nContextValue {
   locale: Locale;
   setLocale: (next: Locale) => void;
   t: (key: TranslationKey, params?: Record<string, string | number>) => string;
   formatDate: (date: string | Date | null | undefined) => string;
   formatCurrency: (amount: number) => string;
 }
+
+export type Translator = I18nContextValue['t'];
 
 const I18nContext = createContext<I18nContextValue | null>(null);
 
@@ -102,9 +108,9 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const formatCurrency = useCallback((amount: number): string => {
     const safeAmount = Number.isFinite(amount) ? amount : 0;
-    return new Intl.NumberFormat('id-ID', {
+    return new Intl.NumberFormat(CURRENCY_LOCALE, {
       style: 'currency',
-      currency: 'IDR',
+      currency: CURRENCY_CODE,
       maximumFractionDigits: 0,
     }).format(safeAmount);
   }, []);

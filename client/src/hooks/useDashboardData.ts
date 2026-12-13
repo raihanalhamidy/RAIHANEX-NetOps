@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { useI18n } from '@/contexts/I18nContext';
 import { netopsApi } from '@/lib/api';
 import { billingKeys } from './useBilling';
 
@@ -8,6 +9,7 @@ const DASHBOARD_POLL_MS = 15_000;
 
 export function useDashboardData() {
   const queryClient = useQueryClient();
+  const { t } = useI18n();
   const [isManualSyncing, setIsManualSyncing] = useState(false);
 
   const summaryQuery = useQuery({
@@ -62,12 +64,15 @@ export function useDashboardData() {
       if (systemStatusQuery.data?.networkMode === 'LIVE') {
         const summary = await netopsApi.triggerLiveSync();
         toast.success(
-          `Synced ${summary.totalCustomers} perangkat (${summary.activePppoeCount} PPPoE aktif)`
+          t('dashboard.toast.liveSyncSuccess', {
+            total: summary.totalCustomers,
+            active: summary.activePppoeCount,
+          })
         );
       }
       await invalidateDashboard();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Gagal menyinkronkan data dashboard.');
+      toast.error(err instanceof Error ? err.message : t('dashboard.toast.syncError'));
       await invalidateDashboard();
     } finally {
       setIsManualSyncing(false);
@@ -77,22 +82,22 @@ export function useDashboardData() {
   const approveMutation = useMutation({
     mutationFn: (actionId: string) => netopsApi.approveAction(actionId),
     onSuccess: () => {
-      toast.success('Aksi disetujui dan dieksekusi.');
+      toast.success(t('dashboard.toast.approveSuccess'));
       void invalidateDashboard();
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menyetujui aksi.');
+      toast.error(err instanceof Error ? err.message : t('dashboard.toast.approveError'));
     },
   });
 
   const rejectMutation = useMutation({
     mutationFn: (actionId: string) => netopsApi.rejectAction(actionId),
     onSuccess: () => {
-      toast.success('Usulan aksi ditolak.');
+      toast.success(t('dashboard.toast.rejectSuccess'));
       void invalidateDashboard();
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menolak aksi.');
+      toast.error(err instanceof Error ? err.message : t('dashboard.toast.rejectError'));
     },
   });
 

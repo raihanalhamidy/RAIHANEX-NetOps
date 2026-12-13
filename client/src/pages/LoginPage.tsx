@@ -5,7 +5,9 @@ import { toast } from 'sonner';
 import { StatusPill } from '@/components/noc/StatusPill';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { APP_NAME } from '@/config/brand';
 import { useAuth } from '@/contexts/AuthContext';
+import { useI18n } from '@/contexts/I18nContext';
 
 interface LoginLocationState {
   from?: {
@@ -16,6 +18,7 @@ interface LoginLocationState {
 
 export function LoginPage() {
   const { login } = useAuth();
+  const { t } = useI18n();
   const navigate = useNavigate();
   const location = useLocation();
   const state = location.state as LoginLocationState | null;
@@ -33,7 +36,7 @@ export function LoginPage() {
     event.preventDefault();
     const trimmedUsername = username.trim();
     if (!trimmedUsername || !password) {
-      setErrorMessage('Username dan password wajib diisi.');
+      setErrorMessage(t('auth.validationRequired'));
       return;
     }
 
@@ -42,11 +45,11 @@ export function LoginPage() {
 
     try {
       const user = await login(trimmedUsername, password);
-      toast.success(`Masuk sebagai ${user.name}`);
+      toast.success(t('auth.loginSuccess', { name: user.name }));
       navigate(redirectTarget, { replace: true });
     } catch (error) {
       setErrorMessage(
-        error instanceof Error ? error.message : 'Login gagal. Periksa kredensial Anda.'
+        error instanceof Error ? error.message : t('auth.loginFailed')
       );
     } finally {
       setIsSubmitting(false);
@@ -54,30 +57,30 @@ export function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-slate-950 px-4 py-8 text-slate-100">
-      <div className="w-full max-w-sm rounded-xl border border-slate-800/80 bg-slate-900/70 p-6 shadow-2xl">
-        <div className="mb-6 flex items-center justify-between gap-3 border-b border-slate-800/60 pb-4">
+    <div className="flex min-h-dvh items-center justify-center bg-transparent px-4 py-8 text-zinc-100">
+      <div className="glass-panel-strong w-full max-w-sm rounded-xl border-white/10 p-6 shadow-2xl">
+        <div className="mb-6 flex items-center justify-between gap-3 border-b border-white/[0.08] pb-4">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-sky-500/30 bg-sky-500/15 text-sky-400">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-accent/35 bg-accent/15 text-accent-soft">
               <Network className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <h1 className="truncate text-sm font-bold tracking-tight text-slate-100">
-                RAIHANEX NetOps
+              <h1 className="truncate text-sm font-bold tracking-tight text-zinc-100">
+                {APP_NAME}
               </h1>
-              <div className="font-mono text-[11px] text-slate-400">NOC Console</div>
+              <div className="font-mono text-[11px] text-zinc-400">{t('auth.consoleSubtitle')}</div>
             </div>
           </div>
-          <StatusPill label="AUTH" tone="sky" />
+          <StatusPill label={t('auth.badge')} tone="crimson" />
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
             <label
               htmlFor="username"
-              className="block text-xs font-medium uppercase tracking-wider text-slate-400"
+              className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
             >
-              Username
+              {t('auth.usernameLabel')}
             </label>
             <Input
               id="username"
@@ -93,7 +96,7 @@ export function LoginPage() {
               autoCapitalize="none"
               autoCorrect="off"
               enterKeyHint="next"
-              placeholder="admin"
+              placeholder={t('auth.usernamePlaceholder')}
               disabled={isSubmitting}
               required
               autoFocus
@@ -103,9 +106,9 @@ export function LoginPage() {
           <div className="space-y-1.5">
             <label
               htmlFor="current-password"
-              className="block text-xs font-medium uppercase tracking-wider text-slate-400"
+              className="block text-xs font-medium uppercase tracking-wider text-zinc-400"
             >
-              Password
+              {t('auth.passwordLabel')}
             </label>
             <div className="relative">
               <Input
@@ -119,7 +122,7 @@ export function LoginPage() {
                 }}
                 autoComplete="current-password"
                 enterKeyHint="done"
-                placeholder="••••••••"
+                placeholder={t('auth.passwordPlaceholder')}
                 disabled={isSubmitting}
                 required
                 className="pr-10"
@@ -127,10 +130,10 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
-                aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
+                aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 aria-pressed={showPassword}
                 disabled={isSubmitting}
-                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-slate-400 transition-colors hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-sky-500 rounded-r-lg cursor-pointer"
+                className="absolute inset-y-0 right-0 flex w-10 items-center justify-center text-zinc-400 transition-colors hover:text-zinc-200 focus-visible:outline-2 focus-visible:outline-accent-soft rounded-r-lg cursor-pointer"
               >
                 {showPassword ? (
                   <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -144,7 +147,7 @@ export function LoginPage() {
           {errorMessage && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+              className="flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-2 text-xs text-rose-300"
             >
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
               <span>{errorMessage}</span>
@@ -155,12 +158,12 @@ export function LoginPage() {
             {isSubmitting ? (
               <>
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                Memverifikasi...
+                {t('auth.submitting')}
               </>
             ) : (
               <>
                 <LogIn className="h-4 w-4" aria-hidden="true" />
-                Masuk
+                {t('auth.submit')}
               </>
             )}
           </Button>

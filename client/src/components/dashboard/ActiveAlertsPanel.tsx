@@ -6,6 +6,7 @@ import { IconActionButton } from '@/components/ui/IconActionButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import { TONE_TEXT_CLASSES, evaluateRamUsage } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import type { DiagnosticAlert } from '@/types/netops';
 
@@ -22,16 +23,17 @@ export function ActiveAlertsPanel({
   onAnalyzeAlert,
   className,
 }: ActiveAlertsPanelProps) {
+  const { t } = useI18n();
   const hasCritical = alerts.some((a) => a.severity === 'critical');
 
   return (
     <SurfaceCard
-      title="Active Alerts"
+      title={t('dashboard.alerts.title')}
       noPadding
       className={cn('flex flex-col', className)}
       actions={
         <StatusPill
-          label={`${alerts.length} Anomali`}
+          label={t('dashboard.alerts.countBadge', { count: alerts.length })}
           tone={hasCritical ? 'rose' : alerts.length > 0 ? 'amber' : 'emerald'}
           pulse={alerts.length > 0}
         />
@@ -48,28 +50,28 @@ export function ActiveAlertsPanel({
         <div className="p-4">
           <EmptyState
             icon={<CheckCircle2 className="h-4 w-4 text-emerald-400" aria-hidden="true" />}
-            message="Semua perangkat beroperasi normal"
+            message={t('dashboard.alerts.empty')}
           />
         </div>
       ) : (
-        <div className="max-h-[372px] divide-y divide-slate-800/60 overflow-y-auto overflow-x-hidden overscroll-contain">
+        <div className="max-h-[372px] divide-y divide-white/[0.06] overflow-y-auto overflow-x-hidden overscroll-contain">
           {alerts.map((alert, idx) => {
             const ramEval = evaluateRamUsage(alert.ontRamUsagePct);
 
             return (
               <div
                 key={alert.customerId}
-                className="flex items-center justify-between gap-2.5 px-4 py-2.5 transition-colors hover:bg-slate-800/30"
+                className="flex items-center justify-between gap-2.5 px-4 py-2.5 transition-colors hover:bg-white/[0.03]"
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="truncate text-sm font-semibold text-slate-100">
+                    <span className="truncate text-sm font-semibold text-zinc-100">
                       {alert.fullName}
                     </span>
                     <StatusPill scenario={alert.scenarioTag} className="shrink-0" />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums text-slate-400 min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums text-zinc-400 min-w-0">
                     <span className="truncate">{alert.ontSn}</span>
                     <RxPowerBadge
                       rxPowerDbm={alert.rxPowerDbm}
@@ -79,19 +81,19 @@ export function ActiveAlertsPanel({
                     <span className={cn('whitespace-nowrap', TONE_TEXT_CLASSES[ramEval.tone])}>
                       RAM {ramEval.pct}%
                     </span>
-                    <span className="whitespace-nowrap text-slate-300">
+                    <span className="whitespace-nowrap text-zinc-300">
                       {alert.currentTrafficMbps.toFixed(1)}/{alert.speedMbps} Mbps
                     </span>
                   </div>
                 </div>
 
                 <div className="shrink-0">
-                  <IconActionButton
+                    <IconActionButton
                     variant="primary"
                     tooltipSide={idx === 0 ? 'bottom' : 'top'}
                     tooltipAlign="right"
                     icon={<Bot className="h-4 w-4" aria-hidden="true" />}
-                    label="Analisa AI"
+                    label={t('dashboard.alerts.analyzeAction')}
                     onClick={() => onAnalyzeAlert(alert)}
                   />
                 </div>

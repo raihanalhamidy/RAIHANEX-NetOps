@@ -5,6 +5,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import { IconActionButton } from '@/components/ui/IconActionButton';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { useI18n } from '@/contexts/I18nContext';
 import type { ActionRequestItem } from '@/types/netops';
 
 interface PendingActionsPanelProps {
@@ -22,13 +23,15 @@ export function PendingActionsPanel({
   onApprove,
   onReject,
 }: PendingActionsPanelProps) {
+  const { t, formatCurrency } = useI18n();
+
   return (
     <SurfaceCard
-      title="Action Queue (HITL)"
+      title={t('dashboard.pending.title')}
       noPadding
       actions={
         <StatusPill
-          label={`${actions.length} Pending`}
+          label={t('dashboard.pending.countBadge', { count: actions.length })}
           tone={actions.length > 0 ? 'amber' : 'slate'}
           pulse={actions.length > 0}
         />
@@ -42,32 +45,35 @@ export function PendingActionsPanel({
       ) : actions.length === 0 ? (
         <div className="p-4">
           <EmptyState
-            icon={<Bot className="h-4 w-4 text-slate-400" aria-hidden="true" />}
-            message="Tidak ada usulan aksi AI menunggu persetujuan"
+            icon={<Bot className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
+            message={t('dashboard.pending.empty')}
           />
         </div>
       ) : (
-        <div className="divide-y divide-slate-800/60">
+        <div className="p-3 space-y-2">
           {actions.map((action, idx) => {
             const isBusy = busyActionId === action.id;
             const tooltipSide = idx === 0 ? 'bottom' : 'top';
-            const presentation = getActionPresentation(action.actionType, action.payload);
+            const presentation = getActionPresentation(action.actionType, action.payload, {
+              t,
+              formatCurrency,
+            });
             return (
               <div
                 key={action.id}
-                className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-slate-800/30"
+                className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] bg-surface-muted/80 px-3.5 py-2.5 transition-colors hover:border-white/15"
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusPill label={presentation.label} tone={presentation.variant} />
-                    <span className="truncate text-sm font-semibold text-slate-100">
+                    <span className="truncate text-sm font-semibold text-zinc-100">
                       {action.customer.fullName}
                     </span>
-                    <span className="font-mono text-[11px] tabular-nums text-slate-400">
+                    <span className="font-mono text-[11px] tabular-nums text-zinc-400">
                       {action.customer.ontSn}
                     </span>
                   </div>
-                  <p title={action.reason} className="truncate text-xs text-slate-400">
+                  <p title={action.reason} className="truncate text-xs text-zinc-400">
                     {action.reason}
                   </p>
                   {presentation.warning && (
@@ -83,7 +89,7 @@ export function PendingActionsPanel({
                     variant="primary"
                     tooltipSide={tooltipSide}
                     icon={<Check className="h-4 w-4" aria-hidden="true" />}
-                    label="Setujui"
+                    label={t('common.approve')}
                     disabled={isBusy}
                     onClick={() => onApprove(action.id)}
                   />
@@ -92,7 +98,7 @@ export function PendingActionsPanel({
                     tooltipSide={tooltipSide}
                     tooltipAlign="right"
                     icon={<X className="h-4 w-4" aria-hidden="true" />}
-                    label="Tolak"
+                    label={t('common.reject')}
                     disabled={isBusy}
                     onClick={() => onReject(action.id)}
                   />

@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
-import { formatCurrencyIdr } from '@/lib/utils';
+import { ISP_DOMAIN } from '@/config/brand';
+import { useI18n } from '@/contexts/I18nContext';
 import type {
   BillingStatus,
   CreateCustomerPayload,
@@ -36,7 +37,7 @@ function FormField({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-medium text-slate-300">
+      <label htmlFor={id} className="mb-1 block text-xs font-medium text-zinc-300">
         {label} {required && <span className="text-rose-400">*</span>}
       </label>
       {children}
@@ -64,6 +65,7 @@ export function CreateCustomerDialog({
   isSubmitting,
   onSubmit,
 }: CreateCustomerDialogProps) {
+  const { t, formatCurrency } = useI18n();
   const [formState, setFormState] = useState<CreateCustomerPayload>(INITIAL_FORM);
   const [formErrors, setFormErrors] = useState<
     Partial<Record<keyof CreateCustomerPayload, string>>
@@ -87,13 +89,12 @@ export function CreateCustomerDialog({
   }, [open, packages, formState.packageId]);
 
   const validateField = (name: keyof CreateCustomerPayload, value: string): string => {
-    if (name === 'fullName' && value.trim().length < 2) return 'Nama lengkap minimal 2 karakter.';
-    if (name === 'phone' && value.trim().length < 6) return 'Nomor telepon minimal 6 digit.';
-    if (name === 'address' && value.trim().length < 5) return 'Alamat minimal 5 karakter.';
-    if (name === 'packageId' && !value) return 'Silakan pilih paket internet.';
-    if (name === 'pppoeUsername' && value.trim().length < 3)
-      return 'PPPoE username minimal 3 karakter.';
-    if (name === 'ontSn' && value.trim().length < 6) return 'SN ONT minimal 6 karakter.';
+    if (name === 'fullName' && value.trim().length < 2) return t('customers.create.errFullName');
+    if (name === 'phone' && value.trim().length < 6) return t('customers.create.errPhone');
+    if (name === 'address' && value.trim().length < 5) return t('customers.create.errAddress');
+    if (name === 'packageId' && !value) return t('customers.create.errPackage');
+    if (name === 'pppoeUsername' && value.trim().length < 3) return t('customers.create.errPppoe');
+    if (name === 'ontSn' && value.trim().length < 6) return t('customers.create.errOntSn');
     return '';
   };
 
@@ -137,7 +138,7 @@ export function CreateCustomerDialog({
       await onSubmit(formState);
       onClose();
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Gagal menambahkan pelanggan.');
+      setSubmitError(err instanceof Error ? err.message : t('customers.create.errSubmit'));
     }
   };
 
@@ -146,10 +147,15 @@ export function CreateCustomerDialog({
       open={open}
       disableDismiss={isSubmitting}
       onClose={onClose}
-      title="Tambah Pelanggan FTTH"
+      title={t('customers.create.title')}
     >
       <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-4">
-        <FormField id="create-fullName" label="Nama Lengkap" required error={formErrors.fullName}>
+        <FormField
+          id="create-fullName"
+          label={t('customers.create.fullName')}
+          required
+          error={formErrors.fullName}
+        >
           <Input
             id="create-fullName"
             name="fullName"
@@ -158,12 +164,17 @@ export function CreateCustomerDialog({
             value={formState.fullName}
             onChange={(e) => updateField('fullName', e.target.value)}
             aria-invalid={Boolean(formErrors.fullName)}
-            placeholder="Andi Pratama"
+            placeholder={t('customers.create.fullNamePlaceholder')}
           />
         </FormField>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <FormField id="create-phone" label="No. Telepon" required error={formErrors.phone}>
+          <FormField
+            id="create-phone"
+            label={t('customers.create.phone')}
+            required
+            error={formErrors.phone}
+          >
             <Input
               id="create-phone"
               name="phone"
@@ -172,11 +183,16 @@ export function CreateCustomerDialog({
               value={formState.phone}
               onChange={(e) => updateField('phone', e.target.value)}
               aria-invalid={Boolean(formErrors.phone)}
-              placeholder="081234567890"
+              placeholder={t('customers.create.phonePlaceholder')}
             />
           </FormField>
 
-          <FormField id="create-packageId" label="Paket Internet" required error={formErrors.packageId}>
+          <FormField
+            id="create-packageId"
+            label={t('customers.create.package')}
+            required
+            error={formErrors.packageId}
+          >
             <Select
               id="create-packageId"
               name="packageId"
@@ -185,10 +201,10 @@ export function CreateCustomerDialog({
               onChange={(e) => updateField('packageId', e.target.value)}
               aria-invalid={Boolean(formErrors.packageId)}
             >
-              <option value="">Pilih Paket</option>
+              <option value="">{t('customers.create.packagePlaceholder')}</option>
               {packages.map((pkg) => (
                 <option key={pkg.id} value={pkg.id}>
-                  {pkg.name} ({formatCurrencyIdr(pkg.price)})
+                  {pkg.name} ({formatCurrency(pkg.price)})
                 </option>
               ))}
             </Select>
@@ -198,7 +214,7 @@ export function CreateCustomerDialog({
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <FormField
             id="create-pppoeUsername"
-            label="Username PPPoE"
+            label={t('customers.create.pppoe')}
             required
             error={formErrors.pppoeUsername}
           >
@@ -209,12 +225,17 @@ export function CreateCustomerDialog({
               value={formState.pppoeUsername}
               onChange={(e) => updateField('pppoeUsername', e.target.value)}
               aria-invalid={Boolean(formErrors.pppoeUsername)}
-              placeholder="andi.pratama@raihanex.net"
+              placeholder={`andi.pratama@${ISP_DOMAIN}`}
               className="font-mono"
             />
           </FormField>
 
-          <FormField id="create-ontSn" label="SN ONT" required error={formErrors.ontSn}>
+          <FormField
+            id="create-ontSn"
+            label={t('customers.create.ontSn')}
+            required
+            error={formErrors.ontSn}
+          >
             <Input
               id="create-ontSn"
               name="ontSn"
@@ -228,7 +249,12 @@ export function CreateCustomerDialog({
           </FormField>
         </div>
 
-        <FormField id="create-address" label="Alamat Pemasangan" required error={formErrors.address}>
+        <FormField
+          id="create-address"
+          label={t('customers.create.address')}
+          required
+          error={formErrors.address}
+        >
           <Textarea
             id="create-address"
             name="address"
@@ -236,11 +262,11 @@ export function CreateCustomerDialog({
             value={formState.address}
             onChange={(e) => updateField('address', e.target.value)}
             aria-invalid={Boolean(formErrors.address)}
-            placeholder="Jl. Mawar No. 10, Jakarta"
+            placeholder={t('customers.create.addressPlaceholder')}
           />
         </FormField>
 
-        <FormField id="create-billingStatus" label="Status Billing Awal">
+        <FormField id="create-billingStatus" label={t('customers.create.billingStatus')}>
           <Select
             id="create-billingStatus"
             name="billingStatus"
@@ -249,28 +275,28 @@ export function CreateCustomerDialog({
               setFormState((s) => ({ ...s, billingStatus: e.target.value as BillingStatus }))
             }
           >
-            <option value="paid">Lunas (Paid)</option>
-            <option value="unpaid">Belum Bayar (Unpaid)</option>
-            <option value="isolated">Terisolir (Isolated)</option>
+            <option value="paid">{t('customers.create.billingPaid')}</option>
+            <option value="unpaid">{t('customers.create.billingUnpaid')}</option>
+            <option value="isolated">{t('customers.create.billingIsolated')}</option>
           </Select>
         </FormField>
 
         {submitError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+            className="flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-2 text-xs text-rose-300"
           >
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
             <span>{submitError}</span>
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-4">
+        <div className="flex items-center justify-end gap-2 border-t border-white/[0.08] pt-4">
           <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
-            Tutup
+            {t('customers.create.cancel')}
           </Button>
           <Button type="submit" variant="primary" disabled={isSubmitting}>
-            {isSubmitting ? 'Menyimpan...' : 'Simpan Pelanggan'}
+            {isSubmitting ? t('customers.create.submitting') : t('customers.create.submit')}
           </Button>
         </div>
       </form>

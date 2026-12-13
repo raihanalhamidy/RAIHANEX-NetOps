@@ -1,3 +1,4 @@
+import type { Locale } from '@/contexts/I18nContext';
 import type {
   ActionStatus,
   BillingStatus,
@@ -6,51 +7,56 @@ import type {
   TicketPriority,
 } from '@/types/netops';
 
-export type NocTone = 'emerald' | 'amber' | 'rose' | 'sky' | 'violet' | 'slate';
+export type NocTone = 'emerald' | 'amber' | 'rose' | 'sky' | 'violet' | 'slate' | 'crimson';
 
 export const TONE_BADGE_CLASSES: Record<NocTone, string> = {
   emerald: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400',
   amber: 'border-amber-500/30 bg-amber-500/15 text-amber-400',
   rose: 'border-rose-500/30 bg-rose-500/15 text-rose-400',
-  sky: 'border-sky-500/30 bg-sky-500/15 text-sky-400',
+  sky: 'border-accent/35 bg-accent/15 text-accent-soft',
   violet: 'border-violet-500/30 bg-violet-500/15 text-violet-400',
-  slate: 'border-slate-700/80 bg-slate-800/80 text-slate-300',
+  slate: 'border-white/10 bg-white/[0.06] text-zinc-300',
+  crimson: 'border-accent/35 bg-accent/15 text-accent-soft',
 };
 
 export const TONE_DOT_CLASSES: Record<NocTone, string> = {
   emerald: 'bg-emerald-400',
   amber: 'bg-amber-400',
   rose: 'bg-rose-400',
-  sky: 'bg-sky-400',
+  sky: 'bg-accent-soft',
   violet: 'bg-violet-400',
-  slate: 'bg-slate-400',
+  slate: 'bg-zinc-400',
+  crimson: 'bg-accent-soft',
 };
 
 export const TONE_TEXT_CLASSES: Record<NocTone, string> = {
   emerald: 'text-emerald-400',
   amber: 'text-amber-400',
   rose: 'text-rose-400',
-  sky: 'text-sky-400',
+  sky: 'text-accent-soft',
   violet: 'text-violet-400',
-  slate: 'text-slate-400',
+  slate: 'text-zinc-400',
+  crimson: 'text-accent-soft',
 };
 
 export const TONE_BAR_CLASSES: Record<NocTone, string> = {
   emerald: 'bg-emerald-500',
   amber: 'bg-amber-500',
   rose: 'bg-rose-500',
-  sky: 'bg-sky-500',
+  sky: 'bg-accent',
   violet: 'bg-violet-500',
-  slate: 'bg-slate-500',
+  slate: 'bg-zinc-500',
+  crimson: 'bg-accent',
 };
 
 export const TONE_HEX_COLORS: Record<NocTone, string> = {
   emerald: '#10b981',
   amber: '#f59e0b',
   rose: '#f43f5e',
-  sky: '#0ea5e9',
+  sky: '#c81e2b',
   violet: '#8b5cf6',
-  slate: '#64748b',
+  slate: '#71717a',
+  crimson: '#c81e2b',
 };
 
 /** Ambang batas daya optik FTTH (dBm) */
@@ -128,7 +134,7 @@ export function formatRxPower(
   return Number.isFinite(num) ? `${num.toFixed(decimals)} dBm` : 'N/A';
 }
 
-export function formatUptimeCompact(seconds: number): string {
+export function formatUptimeCompact(seconds: number, locale: Locale = 'id'): string {
   if (!Number.isFinite(seconds) || seconds <= 0) return '0m';
   const total = Math.floor(seconds);
   const days = Math.floor(total / 86400);
@@ -136,25 +142,36 @@ export function formatUptimeCompact(seconds: number): string {
   const mins = Math.floor((total % 3600) / 60);
   const secs = total % 60;
 
-  if (days > 0) return `${days}h ${hours}j`;
-  if (hours > 0) return `${hours}j ${mins}m`;
+  const dayUnit = locale === 'en' ? 'd' : 'h';
+  const hourUnit = locale === 'en' ? 'h' : 'j';
+  const secUnit = locale === 'en' ? 's' : 'd';
+
+  if (days > 0) return `${days}${dayUnit} ${hours}${hourUnit}`;
+  if (hours > 0) return `${hours}${hourUnit} ${mins}m`;
   if (mins > 0) return `${mins}m`;
-  return `${secs}d`;
+  return `${secs}${secUnit}`;
 }
 
-export function formatRelativeSeconds(date: string | Date | null | undefined): string {
+export function formatRelativeSeconds(
+  date: string | Date | null | undefined,
+  locale: Locale = 'id'
+): string {
   if (!date) return '—';
   const timestamp = date instanceof Date ? date.getTime() : new Date(date).getTime();
   if (!Number.isFinite(timestamp)) return '—';
 
+  const dayUnit = locale === 'en' ? 'd' : 'h';
+  const hourUnit = locale === 'en' ? 'h' : 'j';
+  const secUnit = locale === 'en' ? 's' : 'd';
+
   const diffSec = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
-  if (diffSec < 60) return `${diffSec}s`;
+  if (diffSec < 60) return `${diffSec}${secUnit}`;
   const diffMin = Math.floor(diffSec / 60);
   if (diffMin < 60) return `${diffMin}m`;
   const diffHours = Math.floor(diffMin / 60);
-  if (diffHours < 24) return `${diffHours}j`;
+  if (diffHours < 24) return `${diffHours}${hourUnit}`;
   const diffDays = Math.floor(diffHours / 24);
-  return `${diffDays}h`;
+  return `${diffDays}${dayUnit}`;
 }
 
 export const SCENARIO_STATUS_MAP: Record<ScenarioTag, { label: string; tone: NocTone }> = {
@@ -177,14 +194,14 @@ export const BILLING_STATUS_MAP: Record<BillingStatus, { label: string; tone: No
 
 export const TICKET_PRIORITY_MAP: Record<TicketPriority, { label: string; tone: NocTone }> = {
   low: { label: 'LOW', tone: 'slate' },
-  medium: { label: 'MEDIUM', tone: 'sky' },
+  medium: { label: 'MEDIUM', tone: 'crimson' },
   high: { label: 'HIGH', tone: 'amber' },
   critical: { label: 'CRITICAL', tone: 'rose' },
 };
 
 export const ACTION_STATUS_MAP: Record<ActionStatus, { label: string; tone: NocTone }> = {
   pending: { label: 'PENDING', tone: 'amber' },
-  approved: { label: 'APPROVED', tone: 'sky' },
+  approved: { label: 'APPROVED', tone: 'crimson' },
   executed: { label: 'EXECUTED', tone: 'emerald' },
   rejected: { label: 'REJECTED', tone: 'rose' },
   failed: { label: 'FAILED', tone: 'rose' },
@@ -192,7 +209,7 @@ export const ACTION_STATUS_MAP: Record<ActionStatus, { label: string; tone: NocT
 
 export function getScenarioChartColor(scenario: string): string {
   const mapped = SCENARIO_STATUS_MAP[scenario as ScenarioTag];
-  return mapped ? TONE_HEX_COLORS[mapped.tone] : TONE_HEX_COLORS.sky;
+  return mapped ? TONE_HEX_COLORS[mapped.tone] : TONE_HEX_COLORS.crimson;
 }
 
 export function getScenarioShortLabel(scenario: string): string {

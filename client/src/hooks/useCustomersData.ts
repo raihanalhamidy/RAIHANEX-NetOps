@@ -1,10 +1,12 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { useI18n } from '@/contexts/I18nContext';
 import { netopsApi } from '@/lib/api';
-import type {
-  CreateCustomerPayload,
-  ManualActionType,
-  ScenarioTag,
+import {
+  SCENARIO_LABEL_KEYS,
+  type CreateCustomerPayload,
+  type ManualActionType,
+  type ScenarioTag,
 } from '@/types/netops';
 
 export function useCustomerDetail(customerId: string | null) {
@@ -20,6 +22,7 @@ export function useCustomersData(filters: {
   scenario: ScenarioTag | '';
 }) {
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   const healthQuery = useQuery({
     queryKey: ['health'],
@@ -58,13 +61,17 @@ export function useCustomersData(filters: {
     mutationFn: netopsApi.triggerLiveSync,
     onSuccess: (summary) => {
       toast.success(
-        `Sync selesai: ${summary.totalCustomers} pelanggan (${summary.importedCount} baru, ${summary.updatedCount} update).`
+        t('customers.toast.syncSuccess', {
+          total: summary.totalCustomers,
+          imported: summary.importedCount,
+          updated: summary.updatedCount,
+        })
       );
       invalidateAll();
     },
     onError: (err) => {
       toast.error(
-        err instanceof Error ? err.message : 'Gagal sinkronisasi dari MikroTik & GenieACS.'
+        err instanceof Error ? err.message : t('customers.toast.syncError')
       );
     },
   });
@@ -74,23 +81,26 @@ export function useCustomersData(filters: {
       netopsApi.applySimulatorScenario(customerId, scenario),
     onSuccess: (updated) => {
       toast.success(
-        `Skenario ${updated.fullName} diubah ke "${updated.networkState.scenarioTag}".`
+        t('customers.toast.scenarioSuccess', {
+          name: updated.fullName,
+          scenario: t(SCENARIO_LABEL_KEYS[updated.networkState.scenarioTag]),
+        })
       );
       invalidateAll();
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal mengubah skenario simulasi.');
+      toast.error(err instanceof Error ? err.message : t('customers.toast.scenarioError'));
     },
   });
 
   const createMutation = useMutation({
     mutationFn: (payload: CreateCustomerPayload) => netopsApi.createCustomer(payload),
     onSuccess: (created) => {
-      toast.success(`Pelanggan ${created.fullName} berhasil ditambahkan.`);
+      toast.success(t('customers.toast.createSuccess', { name: created.fullName }));
       invalidateAll();
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menambahkan pelanggan.');
+      toast.error(err instanceof Error ? err.message : t('customers.toast.createError'));
     },
   });
 
@@ -114,7 +124,7 @@ export function useCustomersData(filters: {
     },
     onError: (err, variables) => {
       toast.error(
-        err instanceof Error ? err.message : 'Gagal mengeksekusi aksi jaringan.'
+        err instanceof Error ? err.message : t('customers.toast.actionError')
       );
       void queryClient.invalidateQueries({
         queryKey: ['customer-detail', variables.customerId],

@@ -23,7 +23,7 @@ const STATUS_FILTERS: Array<{
   {
     value: '',
     labelKey: 'billing.filter.all',
-    activeClass: 'border-sky-500/50 bg-sky-500/15 text-sky-300',
+    activeClass: 'border-accent/50 bg-accent/15 text-zinc-100',
   },
   {
     value: 'unpaid',
@@ -46,8 +46,8 @@ const STATUS_FILTERS: Array<{
   {
     value: 'void',
     labelKey: 'billing.filter.void',
-    activeClass: 'border-slate-600 bg-slate-800 text-slate-200',
-    dotClass: 'bg-slate-400',
+    activeClass: 'border-white/20 bg-white/10 text-zinc-200',
+    dotClass: 'bg-zinc-400',
   },
 ];
 
@@ -129,7 +129,7 @@ export function InvoiceTable({
                   'inline-flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors cursor-pointer',
                   active
                     ? opt.activeClass
-                    : 'border-slate-800 bg-slate-900/70 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                    : 'border-white/[0.08] bg-surface-muted/80 text-zinc-400 hover:border-white/15 hover:text-zinc-200'
                 )}
               >
                 {opt.dotClass && (
@@ -149,7 +149,7 @@ export function InvoiceTable({
             {t('billing.searchLabel')}
           </label>
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
             aria-hidden="true"
           />
           <Input
@@ -161,7 +161,7 @@ export function InvoiceTable({
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck={false}
-            className="h-9 bg-slate-900/70 pl-9 text-sm"
+            className="h-9 bg-surface-muted/85 pl-9 text-sm"
           />
         </div>
       </div>
@@ -169,33 +169,33 @@ export function InvoiceTable({
       <SurfaceCard noPadding className="overflow-hidden">
         <div className="overflow-x-auto xl:overflow-x-visible">
           <table className="w-full border-separate border-spacing-0 text-left text-sm">
-            <thead className="bg-slate-900/95 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <thead className="bg-surface-muted/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               <tr>
-                <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                   {t('billing.col.invoice')}
                 </th>
-                <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                   {t('billing.col.customer')}
                 </th>
-                <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                   {t('billing.col.package')}
                 </th>
-                <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                   {t('billing.col.amount')}
                 </th>
-                <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                   {t('billing.col.dueDate')}
                 </th>
-                <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                   {t('billing.col.status')}
                 </th>
-                <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5 text-right">
+                <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5 text-right">
                   {t('billing.col.actions')}
                 </th>
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-white/[0.06]">
               {isLoading ? (
                 Array.from({ length: 6 }).map((_, idx) => (
                   <tr key={idx}>
@@ -228,7 +228,7 @@ export function InvoiceTable({
                 <tr>
                   <td colSpan={7} className="p-4">
                     <EmptyState
-                      icon={<Receipt className="h-4 w-4 text-slate-400" aria-hidden="true" />}
+                      icon={<Receipt className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
                       message={t('billing.emptyInvoices')}
                     />
                   </td>

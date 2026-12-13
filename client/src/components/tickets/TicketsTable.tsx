@@ -6,12 +6,11 @@ import { IconActionButton } from '@/components/ui/IconActionButton';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { useI18n, type Locale } from '@/contexts/I18nContext';
 import type { TicketItem, TicketStatus } from '@/types/netops';
 
-function formatCompactDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('id-ID', {
-    day: '2-digit',
-    month: 'short',
+function formatCompactTime(iso: string, locale: Locale): string {
+  return new Date(iso).toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-GB', {
     hour: '2-digit',
     minute: '2-digit',
   });
@@ -34,6 +33,8 @@ export function TicketsTable({
   onSelectTicket,
   onStatusChange,
 }: TicketsTableProps) {
+  const { locale, t, formatDate } = useI18n();
+
   return (
     <SurfaceCard noPadding className="overflow-hidden">
       <div
@@ -43,33 +44,33 @@ export function TicketsTable({
         className="overflow-x-auto xl:overflow-x-visible"
       >
         <table className="w-full border-separate border-spacing-0 text-left text-sm">
-          <thead className="bg-slate-900/95 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <thead className="bg-surface-muted/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             <tr>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
-                Tiket
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
+                {t('tickets.col.ticket')}
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
-                Pelanggan
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
+                {t('tickets.col.customer')}
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
-                Prioritas
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
+                {t('tickets.col.priority')}
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
-                Sumber
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
+                {t('tickets.col.source')}
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
-                Status
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
+                {t('tickets.col.status')}
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
-                Dibuat
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
+                {t('tickets.col.createdAt')}
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5 text-right">
-                Aksi
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5 text-right">
+                {t('tickets.col.actions')}
               </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-white/[0.06]">
             {isLoading ? (
               Array.from({ length: 4 }).map((_, idx) => (
                 <tr key={idx}>
@@ -100,8 +101,8 @@ export function TicketsTable({
               <tr>
                 <td colSpan={7} className="p-4">
                   <EmptyState
-                    icon={<TicketIcon className="h-4 w-4 text-slate-400" aria-hidden="true" />}
-                    message="Belum ada tiket gangguan yang sesuai filter"
+                    icon={<TicketIcon className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
+                    message={t('tickets.empty')}
                   />
                 </td>
               </tr>
@@ -112,18 +113,18 @@ export function TicketsTable({
                 return (
                   <tr
                     key={ticket.id}
-                    className="transition-colors hover:bg-slate-800/40"
+                    className="transition-colors hover:bg-white/[0.03]"
                   >
                     <th scope="row" className="px-3 py-2.5 font-normal">
                       <button
                         type="button"
                         onClick={() => onSelectTicket(ticket.id)}
-                        className="block max-w-[240px] truncate text-left text-sm font-medium text-slate-100 transition-colors hover:text-sky-400 focus-visible:outline-2 focus-visible:outline-sky-500 rounded cursor-pointer"
+                        className="block max-w-[240px] truncate text-left text-sm font-medium text-zinc-100 transition-colors hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-accent-soft rounded cursor-pointer"
                         title={ticket.title}
                       >
                         {ticket.title}
                       </button>
-                      <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500">
+                      <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
                         #{ticket.id.slice(0, 8)}
                       </div>
                     </th>
@@ -131,11 +132,11 @@ export function TicketsTable({
                     <td className="px-3 py-2.5">
                       <div
                         title={ticket.customer.fullName}
-                        className="max-w-[140px] truncate text-sm font-medium text-slate-100"
+                        className="max-w-[140px] truncate text-sm font-medium text-zinc-100"
                       >
                         {ticket.customer.fullName}
                       </div>
-                      <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-400">
+                      <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-400">
                         {ticket.customer.ontSn}
                       </div>
                     </td>
@@ -146,36 +147,36 @@ export function TicketsTable({
 
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       {ticket.createdBy === 'ai' ? (
-                        <Badge variant="sky" className="px-2 py-0 text-[11px]">
+                        <Badge variant="crimson" className="px-2 py-0 text-[11px]">
                           <Bot className="h-3 w-3" aria-hidden="true" />
-                          AI
+                          {t('tickets.source.ai')}
                         </Badge>
                       ) : (
                         <Badge variant="slate" className="px-2 py-0 text-[11px]">
                           <User className="h-3 w-3" aria-hidden="true" />
-                          Manual
+                          {t('tickets.source.manual')}
                         </Badge>
                       )}
                     </td>
 
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       <Select
-                        aria-label={`Ubah status tiket ${ticket.title}`}
+                        aria-label={t('tickets.statusSelectAria', { title: ticket.title })}
                         value={ticket.status}
                         disabled={isUpdating}
                         onChange={(e) =>
                           onStatusChange(ticket.id, e.target.value as TicketStatus)
                         }
-                        className="h-8 w-32 bg-slate-950/70 text-xs"
+                        className="h-8 w-32 bg-surface-muted/90 text-xs"
                       >
-                        <option value="open">Open</option>
-                        <option value="in_progress">In Progress</option>
-                        <option value="resolved">Resolved</option>
+                        <option value="open">{t('tickets.status.open')}</option>
+                        <option value="in_progress">{t('tickets.status.in_progress')}</option>
+                        <option value="resolved">{t('tickets.status.resolved')}</option>
                       </Select>
                     </td>
 
-                    <td className="px-3 py-2.5 font-mono text-xs tabular-nums text-slate-400 whitespace-nowrap">
-                      {formatCompactDateTime(ticket.createdAt)}
+                    <td className="px-3 py-2.5 font-mono text-xs tabular-nums text-zinc-400 whitespace-nowrap">
+                      {formatDate(ticket.createdAt)}, {formatCompactTime(ticket.createdAt, locale)}
                     </td>
 
                     <td className="px-3 py-2.5 text-right whitespace-nowrap">
@@ -183,7 +184,7 @@ export function TicketsTable({
                         tooltipSide={idx === 0 ? 'bottom' : 'top'}
                         tooltipAlign="right"
                         icon={<Eye className="h-4 w-4" aria-hidden="true" />}
-                        label="Lihat Detail"
+                        label={t('tickets.action.viewDetail')}
                         onClick={() => onSelectTicket(ticket.id)}
                       />
                     </td>

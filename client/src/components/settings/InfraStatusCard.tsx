@@ -2,12 +2,13 @@ import type { ReactNode } from 'react';
 import { StatusPill } from '@/components/noc/StatusPill';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 
 export interface InfraMetricItem {
   label: string;
   value: ReactNode;
-  highlight?: 'sky' | 'emerald';
+  highlight?: 'accent' | 'emerald';
   breakAll?: boolean;
   scrollX?: boolean;
   colSpan?: 1 | 2;
@@ -32,6 +33,8 @@ export function InfraStatusCard({
   footerAction,
   error,
 }: InfraStatusCardProps) {
+  const { t } = useI18n();
+
   return (
     <SurfaceCard
       title={
@@ -45,7 +48,7 @@ export function InfraStatusCard({
           <Skeleton className="h-5 w-24" />
         ) : (
           <StatusPill
-            label={connected ? 'CONNECTED' : 'ERROR'}
+            label={connected ? t('settings.infra.connected') : t('settings.infra.error')}
             tone={connected ? 'emerald' : 'rose'}
           />
         )
@@ -60,21 +63,21 @@ export function InfraStatusCard({
         </div>
       ) : (
         <>
-          <dl className="grid grid-cols-2 gap-3 rounded-lg border border-slate-800 bg-slate-950/60 p-3.5 text-xs">
+          <dl className="grid grid-cols-2 gap-3 rounded-lg border border-white/[0.07] bg-surface-muted/80 p-3.5 text-xs">
             {metrics.map((metric) => (
               <div
                 key={metric.label}
                 className={cn(metric.colSpan === 2 && 'col-span-2', 'min-w-0')}
               >
-                <dt className="text-slate-400">{metric.label}</dt>
+                <dt className="text-zinc-400">{metric.label}</dt>
                 <dd
                   className={cn(
                     'mt-1 font-mono tabular-nums',
-                    metric.highlight === 'sky'
-                      ? 'text-sm font-semibold text-sky-400'
+                    metric.highlight === 'accent'
+                      ? 'text-sm font-semibold text-accent-soft'
                       : metric.highlight === 'emerald'
                         ? 'text-sm font-semibold text-emerald-400'
-                        : 'text-slate-100',
+                        : 'text-zinc-100',
                     metric.breakAll && 'break-all',
                     metric.scrollX && 'whitespace-nowrap overflow-x-auto'
                   )}
@@ -90,7 +93,7 @@ export function InfraStatusCard({
           </dl>
 
           {error && (
-            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+            <div className="rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-2 text-xs text-rose-300">
               {error}
             </div>
           )}

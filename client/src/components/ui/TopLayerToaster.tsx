@@ -51,7 +51,18 @@ export function TopLayerToaster() {
       {...(supportsPopover ? { popover: 'manual' } : {})}
       className="top-layer-toaster pointer-events-none fixed inset-0 m-0 h-dvh w-dvw max-h-none max-w-none overflow-visible border-0 bg-transparent p-0"
     >
-      <Toaster position="top-right" theme="dark" richColors />
+      <Toaster
+        position="top-right"
+        theme="dark"
+        richColors
+        toastOptions={{
+          style: {
+            background: 'var(--color-surface)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            color: '#f4f4f5',
+          },
+        }}
+      />
     </div>
   );
 }

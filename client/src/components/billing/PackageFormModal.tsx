@@ -127,7 +127,7 @@ export function PackageFormModal({
     >
       <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-3.5">
         <div className="space-y-1.5">
-          <label htmlFor="pkg-name" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="pkg-name" className="block text-xs font-medium text-zinc-300">
             {t('billing.package.name')}
           </label>
           <Input
@@ -152,7 +152,7 @@ export function PackageFormModal({
         </div>
 
         <div className="space-y-1.5">
-          <label htmlFor="pkg-profile" className="block text-xs font-medium text-slate-300">
+          <label htmlFor="pkg-profile" className="block text-xs font-medium text-zinc-300">
             {t('billing.package.mikrotikProfile')}
           </label>
           <Input
@@ -178,7 +178,7 @@ export function PackageFormModal({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label htmlFor="pkg-speed" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="pkg-speed" className="block text-xs font-medium text-zinc-300">
               {t('billing.package.speedMbps')}
             </label>
             <Input
@@ -204,7 +204,7 @@ export function PackageFormModal({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="pkg-price" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="pkg-price" className="block text-xs font-medium text-zinc-300">
               {t('billing.package.monthlyPrice')}
             </label>
             <Input
@@ -231,12 +231,12 @@ export function PackageFormModal({
         </div>
 
         {editingPackage && (
-          <label className="flex items-center gap-2 pt-1 text-xs font-medium text-slate-300 cursor-pointer">
+          <label className="flex items-center gap-2 pt-1 text-xs font-medium text-zinc-300 cursor-pointer">
             <input
               type="checkbox"
               checked={isActive}
               onChange={(e) => setIsActive(e.target.checked)}
-              className="h-4 w-4 rounded border-slate-700 bg-slate-950 accent-sky-500"
+              className="h-4 w-4 rounded border-white/15 bg-surface-muted accent-accent"
             />
             <span>{t('billing.package.active')}</span>
           </label>
@@ -245,7 +245,7 @@ export function PackageFormModal({
         {submitError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+            className="flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-2 text-xs text-rose-300"
           >
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
             <span>{submitError}</span>

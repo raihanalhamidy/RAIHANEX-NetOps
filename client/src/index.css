@@ -3,14 +3,28 @@
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-canvas: #090709;
+  --color-surface: #120e11;
+  --color-surface-elevated: #1b1419;
+  --color-surface-muted: #0d0a0c;
+  --color-accent: #c81e2b;
+  --color-accent-hover: #dc2626;
+  --color-accent-soft: #f87171;
 }
 
 :root {
   color-scheme: dark;
-  --scrollbar-track: #0f172a;
-  --scrollbar-thumb: #334155;
+  --glass-bg: rgba(21, 15, 19, 0.78);
+  --glass-bg-strong: rgba(17, 12, 16, 0.88);
+  --solid-surface-bg: rgba(18, 14, 17, 0.94);
+  --border-subtle: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-accent: rgba(220, 38, 38, 0.36);
+  --scrollbar-track: #0c090b;
+  --scrollbar-thumb: #33262c;
   scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-  accent-color: #0ea5e9;
+  accent-color: #c81e2b;
 }
 
 @supports not (scrollbar-color: auto) {
@@ -32,8 +46,49 @@
 
 body {
   font-family: var(--font-sans);
-  background-color: #020617;
-  color: #f1f5f9;
+  background-color: var(--color-canvas);
+  background-image:
+    radial-gradient(60rem 42rem at 8% -8%, rgba(153, 27, 27, 0.16), transparent 62%),
+    radial-gradient(48rem 36rem at 92% 4%, rgba(136, 19, 55, 0.09), transparent 60%);
+  background-attachment: fixed;
+  color: #f4f4f5;
+}
+
+@layer components {
+  .glass-panel {
+    background: var(--glass-bg);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border-subtle);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+      0 12px 28px -16px rgba(0, 0, 0, 0.75);
+  }
+
+  .glass-panel-strong {
+    background: var(--glass-bg-strong);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border: 1px solid var(--border-subtle);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+      0 24px 48px -20px rgba(0, 0, 0, 0.85);
+  }
+
+  .surface-solid {
+    background: var(--solid-surface-bg);
+    border: 1px solid var(--border-subtle);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.04);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass-panel,
+  .glass-panel-strong {
+    background: var(--color-surface);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
 }
 
 /* Mencegah page scroll chaining saat modal dialog terbuka */
@@ -42,14 +97,14 @@ dialog:modal {
 }
 
 dialog::backdrop {
-  background-color: rgba(2, 6, 23, 0.78);
+  background-color: rgba(6, 4, 6, 0.78);
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
 }
 
 dialog.noc-drawer::backdrop {
-  background-color: rgba(2, 6, 23, 0.6);
+  background-color: rgba(6, 4, 6, 0.62);
   backdrop-filter: blur(2px);
 }
 

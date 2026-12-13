@@ -57,12 +57,12 @@ export function InvoiceTableRow({
       : undefined;
 
   return (
-    <tr className="transition-colors hover:bg-slate-800/40">
+    <tr className="transition-colors hover:bg-white/[0.03]">
       <th scope="row" className="px-3 py-2.5 font-normal whitespace-nowrap">
-        <div className="font-mono text-xs font-semibold tabular-nums text-slate-100">
+        <div className="font-mono text-xs font-semibold tabular-nums text-zinc-100">
           {invoice.invoiceNumber}
         </div>
-        <div className="mt-0.5 font-mono text-[11px] tabular-nums text-slate-500">
+        <div className="mt-0.5 font-mono text-[11px] tabular-nums text-zinc-500">
           {invoice.billingPeriod}
         </div>
       </th>
@@ -70,13 +70,13 @@ export function InvoiceTableRow({
       <td className="px-3 py-2.5">
         <div
           title={invoice.customer.fullName}
-          className="max-w-[180px] truncate text-sm font-semibold text-slate-100"
+          className="max-w-[180px] truncate text-sm font-semibold text-zinc-100"
         >
           {invoice.customer.fullName}
         </div>
         <div
           title={invoice.customer.pppoeUsername}
-          className="mt-0.5 max-w-[190px] truncate font-mono text-[11px] text-slate-400"
+          className="mt-0.5 max-w-[190px] truncate font-mono text-[11px] text-zinc-400"
         >
           {invoice.customer.pppoeUsername}
         </div>
@@ -84,21 +84,21 @@ export function InvoiceTableRow({
 
       <td
         title={invoice.packageName}
-        className="px-3 py-2.5 max-w-[130px] truncate text-xs text-slate-300"
+        className="px-3 py-2.5 max-w-[130px] truncate text-xs text-zinc-300"
       >
         {invoice.packageName}
       </td>
 
-      <td className="px-3 py-2.5 font-mono text-xs font-semibold tabular-nums text-slate-100 whitespace-nowrap">
+      <td className="px-3 py-2.5 font-mono text-xs font-semibold tabular-nums text-zinc-100 whitespace-nowrap">
         {formatCurrency(invoice.amount)}
       </td>
 
       <td className="px-3 py-2.5 whitespace-nowrap" title={dueTooltip}>
-        <span className="font-mono text-xs tabular-nums text-slate-200">
+        <span className="font-mono text-xs tabular-nums text-zinc-200">
           {formatDate(invoice.dueDate)}
         </span>
         {invoice.extensionDays > 0 && (
-          <span className="ml-1.5 font-mono text-[11px] tabular-nums text-sky-400">
+          <span className="ml-1.5 font-mono text-[11px] tabular-nums text-accent-soft">
             {t('billing.due.extendedShort', { days: invoice.extensionDays })}
           </span>
         )}
@@ -154,7 +154,7 @@ export function InvoiceTableRow({
             )}
           </div>
         ) : (
-          <span className="font-mono text-xs text-slate-600">—</span>
+          <span className="font-mono text-xs text-zinc-600">—</span>
         )}
       </td>
     </tr>

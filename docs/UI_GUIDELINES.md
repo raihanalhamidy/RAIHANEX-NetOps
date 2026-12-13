@@ -4,26 +4,27 @@ Dokumen ini menjadi acuan baku untuk seluruh komponen, halaman, dan fitur baru p
 
 ---
 
-## 1. Palet Warna & Surface
+## 1. Palet Warna & Surface (Obsidian Crimson Glass)
 
-Aplikasi menggunakan tema gelap (*dark-first*) berdensitas tinggi khas aplikasi operasional NOC ISP:
+Aplikasi menggunakan tema gelap (*dark-first*) **Obsidian Crimson Glass** berdensitas tinggi dengan arsitektur permukaan 3 lapis:
 
-| Elemen | Token Tailwind | Keterangan |
+| Lapisan | Token / Utilitas | Penggunaan |
 | :--- | :--- | :--- |
-| Canvas Utama | `bg-slate-950` | Latar belakang aplikasi penuh |
-| Card / Panel | `bg-slate-900/70 border border-slate-800/80 rounded-xl` | Surface standar (`SurfaceCard`) |
-| Divider Halus | `border-slate-800/60` | Pemisah baris tabel, header, dan footer |
-| Aksen Utama | `sky-500` (`hover:bg-sky-400`) | Tombol aksi utama, indikator aktif, fokus |
+| **Canvas** | `bg-canvas` (`#090709`) | Latar penuh `body` dengan maks. 2 ambient glow merah gelap statis (`background-attachment: fixed`). |
+| **Smoked Glass** | `.glass-panel`, `.glass-panel-strong` | Permukaan semi-transparan (`backdrop-filter: blur(14px)` / `18px`, border `rgba(255, 255, 255, 0.08)`). Khusus sidebar (`AppShell`), modal/drawer (`Dialog`), kartu KPI/highlight (`SurfaceCard variant="glass"`), dan chat composer. **Dilarang *nested blur*.** Mendukung fallback solid otomatis pada `prefers-reduced-transparency: reduce`. |
+| **Data Solid** | `.surface-solid`, `bg-surface` (`#120e11`) | Permukaan obsidian pekat tanpa blur (`rgba(18, 14, 17, 0.94)`). **Wajib** untuk tabel padat, grafik, daftar log, dan ruang baca chat agar rendering tetap 60 FPS. |
 
-### Warna Semantik Status
+### Pemisahan Brand Accent vs Warna Semantik Status
+
+- **Brand Accent (Deep Crimson):** `bg-accent` (`#c81e2b`), `hover:bg-accent-hover` (`#dc2626`), teks/ikon `text-accent-soft` (`#f87171`), dan ring fokus `outline-accent-soft`. Khusus kontrol interaktif: CTA utama, navigasi aktif, dan badge pending.
 
 | Status | Warna | Penggunaan |
 | :--- | :--- | :--- |
 | Sehat / Live / Online | `emerald` | `ONLINE`, `OK`, `LUNAS`, koneksi `LIVE`, service sehat |
 | Peringatan / Elevated | `amber` | `WARN`, RAM `70–84%`, `STUCK`, `BW FULL`, `DYING GASP`, mode simulasi |
-| Kritis / Gangguan | `rose` | `LOS`, `HIGH RX` (`<= -27 dBm`), RAM `>= 85%` (`HANG`), `CRITICAL`, service mati |
+| Kritis / Gangguan | `rose` | `LOS`, `HIGH RX` (`<= -27 dBm`), RAM `>= 85%` (`HANG`), `CRITICAL`, service mati (translucent tint `rose-500/12`–`15`, terpisah dari CTA solid crimson) |
 | Isolir Billing | `violet` | `ISOLIR` (pembatasan profil billing) |
-| Offline / Netral | `slate` | `OFFLINE`, status sekunder, histori selesai |
+| Offline / Netral | `zinc` / `slate` | `OFFLINE`, status sekunder, histori selesai |
 
 ---
 

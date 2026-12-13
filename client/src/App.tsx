@@ -1,10 +1,12 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Loader2 } from 'lucide-react';
+import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/layout/AppShell';
 import { TopLayerToaster } from './components/ui/TopLayerToaster';
+import { APP_NAME } from './config/brand';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { I18nProvider } from './contexts/I18nContext';
+import { I18nProvider, useI18n } from './contexts/I18nContext';
 import { AuditLogsPage } from './pages/AuditLogsPage';
 import { BillingPage } from './pages/BillingPage';
 import { CopilotPage } from './pages/CopilotPage';
@@ -25,11 +27,13 @@ const queryClient = new QueryClient({
 });
 
 function AuthLoadingScreen() {
+  const { t } = useI18n();
+
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-slate-950 text-slate-300">
-      <div className="flex items-center gap-2.5 rounded-xl border border-slate-800/80 bg-slate-900/70 px-4 py-3 text-xs font-medium">
-        <Loader2 className="h-4 w-4 animate-spin text-sky-400" aria-hidden="true" />
-        <span>Memverifikasi sesi...</span>
+    <div className="flex min-h-dvh items-center justify-center bg-transparent text-zinc-300">
+      <div className="glass-panel flex items-center gap-2.5 rounded-xl px-4 py-3 text-xs font-medium">
+        <Loader2 className="h-4 w-4 animate-spin text-accent-soft" aria-hidden="true" />
+        <span>{t('auth.verifyingSession')}</span>
       </div>
     </div>
   );
@@ -69,6 +73,10 @@ function ProtectedLayout() {
 }
 
 export function App() {
+  useEffect(() => {
+    document.title = APP_NAME;
+  }, []);
+
   return (
     <I18nProvider>
       <QueryClientProvider client={queryClient}>

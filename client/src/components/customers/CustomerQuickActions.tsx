@@ -2,6 +2,7 @@ import { Bot, Gauge, Loader2, Power, RotateCcw, Unlock } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { evaluateRxPower } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import type { CustomerItem, ManualActionType } from '@/types/netops';
 
 interface CustomerQuickActionsProps {
@@ -21,6 +22,7 @@ export function CustomerQuickActions({
   onExecuteAction,
   executingAction,
 }: CustomerQuickActionsProps) {
+  const { t } = useI18n();
   const [confirmAction, setConfirmAction] = useState<ManualActionType | null>(null);
 
   useEffect(() => {
@@ -57,9 +59,9 @@ export function CustomerQuickActions({
   };
 
   return (
-    <section aria-label="Aksi Cepat NOC" className="space-y-2">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-        Aksi Cepat NOC
+    <section aria-label={t('customers.quickActions.title')} className="space-y-2">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+        {t('customers.quickActions.title')}
       </div>
       <div className="grid grid-cols-2 gap-2">
         <Button
@@ -74,7 +76,9 @@ export function CustomerQuickActions({
           ) : (
             <RotateCcw className="h-3.5 w-3.5 text-amber-400" aria-hidden="true" />
           )}
-          {confirmAction === 'kick_pppoe' ? 'Konfirmasi Kick?' : 'Kick PPPoE'}
+          {confirmAction === 'kick_pppoe'
+            ? t('customers.quickActions.confirmKick')
+            : t('customers.quickActions.kickPppoe')}
         </Button>
 
         <Button
@@ -89,7 +93,9 @@ export function CustomerQuickActions({
           ) : (
             <Power className="h-3.5 w-3.5 text-rose-400" aria-hidden="true" />
           )}
-          {confirmAction === 'reboot_ont' ? 'Konfirmasi Reboot?' : 'Reboot ONT'}
+          {confirmAction === 'reboot_ont'
+            ? t('customers.quickActions.confirmReboot')
+            : t('customers.quickActions.rebootOnt')}
         </Button>
 
         {isIsolated && (
@@ -105,7 +111,9 @@ export function CustomerQuickActions({
             ) : (
               <Unlock className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
             )}
-            {confirmAction === 'open_isolation' ? 'Konfirmasi Buka?' : 'Buka Isolir'}
+            {confirmAction === 'open_isolation'
+              ? t('customers.quickActions.confirmOpen')
+              : t('customers.quickActions.openIsolation')}
           </Button>
         )}
 
@@ -119,9 +127,11 @@ export function CustomerQuickActions({
           {isRunning('boost_bandwidth') ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           ) : (
-            <Gauge className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+            <Gauge className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
           )}
-          {confirmAction === 'boost_bandwidth' ? 'Konfirmasi Boost?' : 'Boost Bandwidth'}
+          {confirmAction === 'boost_bandwidth'
+            ? t('customers.quickActions.confirmBoost')
+            : t('customers.quickActions.boostBandwidth')}
         </Button>
 
         <Button
@@ -132,7 +142,7 @@ export function CustomerQuickActions({
           className="col-span-2"
         >
           <Bot className="h-3.5 w-3.5" aria-hidden="true" />
-          Analisa AI Copilot
+          {t('customers.quickActions.analyzeCopilot')}
         </Button>
       </div>
     </section>

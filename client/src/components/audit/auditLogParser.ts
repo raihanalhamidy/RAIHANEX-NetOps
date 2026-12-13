@@ -12,7 +12,15 @@ export interface ParsedAuditRow {
   targetSecondary: string;
 }
 
-export function parseAuditLogRow(log: AuditLogItem): ParsedAuditRow {
+export interface ParseAuditOptions {
+  systemFallback?: string;
+  globalFallback?: string;
+}
+
+export function parseAuditLogRow(
+  log: AuditLogItem,
+  options?: ParseAuditOptions
+): ParsedAuditRow {
   const details = (log.details ?? {}) as Record<string, unknown>;
   const toolName = typeof details.tool === 'string' ? details.tool : null;
   const actionType = typeof details.actionType === 'string' ? details.actionType : null;
@@ -29,7 +37,7 @@ export function parseAuditLogRow(log: AuditLogItem): ParsedAuditRow {
       eventTone = 'rose';
     } else if (toolName === 'propose_action') {
       eventLabel = 'PROPOSED';
-      eventTone = 'sky';
+      eventTone = 'crimson';
     } else {
       eventLabel = 'TOOL CALL';
       eventTone = 'violet';
@@ -41,7 +49,7 @@ export function parseAuditLogRow(log: AuditLogItem): ParsedAuditRow {
   } else if (log.eventType === 'action_approved') {
     actor = 'Admin';
     eventLabel = 'APPROVED';
-    eventTone = 'sky';
+    eventTone = 'crimson';
   } else if (log.eventType === 'action_rejected') {
     actor = 'Admin';
     eventLabel = 'REJECTED';
@@ -73,8 +81,10 @@ export function parseAuditLogRow(log: AuditLogItem): ParsedAuditRow {
   const fallbackUser =
     typeof details.pppoe_username === 'string' ? details.pppoe_username : null;
 
-  const targetPrimary = log.customer?.fullName ?? log.customerName ?? 'Sistem';
-  const targetSecondary = log.customer?.pppoeUsername ?? fallbackUser ?? 'Global';
+  const targetPrimary =
+    log.customer?.fullName ?? log.customerName ?? options?.systemFallback ?? 'System';
+  const targetSecondary =
+    log.customer?.pppoeUsername ?? fallbackUser ?? options?.globalFallback ?? 'Global';
 
   return {
     eventLabel,

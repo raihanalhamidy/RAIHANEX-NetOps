@@ -1,5 +1,6 @@
 import { Activity, AlertTriangle, CheckCircle2, Users } from 'lucide-react';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import type { DashboardSummary } from '@/types/netops';
 
@@ -9,14 +10,13 @@ interface KpiStripProps {
 }
 
 export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
+  const { t } = useI18n();
+
   if (isLoading) {
     return (
-      <section aria-label="Ringkasan KPI" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label={t('dashboard.kpi.sectionAria')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4 space-y-2"
-          >
+          <div key={i} className="glass-panel rounded-xl p-4 space-y-2">
             <Skeleton className="h-3 w-20" />
             <Skeleton className="h-7 w-16" />
             <Skeleton className="h-3 w-24" />
@@ -48,44 +48,46 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
       ? 'bg-rose-500'
       : avgUtilizationPct >= 70
         ? 'bg-amber-500'
-        : 'bg-sky-500';
+        : 'bg-accent';
 
   return (
-    <section aria-label="Ringkasan KPI" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+    <section aria-label={t('dashboard.kpi.sectionAria')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            PELANGGAN
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            {t('dashboard.kpi.customers')}
           </span>
-          <Users className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+          <Users className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
         </div>
-        <div className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-slate-100">
+        <div className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-zinc-100">
           {totalCustomers}
         </div>
-        <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
-          PPPoE: <span className="text-slate-200">{onlinePppoeCount}/{totalCustomers}</span>
+        <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
+          {t('dashboard.kpi.pppoeLabel')}:{' '}
+          <span className="text-zinc-200">{onlinePppoeCount}/{totalCustomers}</span>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            NORMAL
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            {t('dashboard.kpi.normal')}
           </span>
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
         </div>
         <div className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-emerald-400">
           {onlineNormalCount}
         </div>
-        <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
-          Tiket: <span className="text-slate-200">{openTicketsCount}</span>
+        <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
+          {t('dashboard.kpi.ticketsLabel')}:{' '}
+          <span className="text-zinc-200">{openTicketsCount}</span>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            ALERT
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            {t('dashboard.kpi.alert')}
           </span>
           <AlertTriangle
             className={cn(
@@ -102,40 +104,40 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
         <div className={cn('mt-1.5 font-mono text-2xl font-bold tabular-nums', alertColor)}>
           {alertCount}
         </div>
-        <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
-          Kritis:{' '}
-          <span className={criticalAlertCount > 0 ? 'text-rose-400 font-semibold' : 'text-slate-200'}>
+        <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
+          {t('dashboard.kpi.criticalLabel')}:{' '}
+          <span className={criticalAlertCount > 0 ? 'text-rose-400 font-semibold' : 'text-zinc-200'}>
             {criticalAlertCount}
           </span>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            TRAFIK
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+            {t('dashboard.kpi.traffic')}
           </span>
-          <Activity className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+          <Activity className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
         </div>
-        <div className="mt-1.5 truncate font-mono text-lg sm:text-xl font-bold tabular-nums text-sky-400">
+        <div className="mt-1.5 truncate font-mono text-lg sm:text-xl font-bold tabular-nums text-zinc-100">
           {totalTrafficMbps.toFixed(1)}
-          <span className="text-xs font-normal text-slate-400"> / {totalCapacityMbps} Mbps</span>
+          <span className="text-xs font-normal text-zinc-400"> / {totalCapacityMbps} Mbps</span>
         </div>
         <div className="mt-2 flex items-center gap-2">
           <div
             role="progressbar"
-            aria-label="Utilisasi trafik total"
+            aria-label={t('dashboard.kpi.trafficProgressAria')}
             aria-valuenow={avgUtilizationPct}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-1 flex-1 overflow-hidden rounded-full bg-slate-800"
+            className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.08]"
           >
             <div
               className={cn('h-full rounded-full transition-all duration-300', trafficBarColor)}
               style={{ width: `${avgUtilizationPct}%` }}
             />
           </div>
-          <span className="font-mono text-[11px] tabular-nums text-slate-300">
+          <span className="font-mono text-[11px] tabular-nums text-zinc-300">
             {avgUtilizationPct}%
           </span>
         </div>

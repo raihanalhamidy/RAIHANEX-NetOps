@@ -1,17 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { useI18n } from '@/contexts/I18nContext';
 import { netopsApi } from '@/lib/api';
+import type { TranslationKey } from '@/locales/id';
 import type {
   CreateTicketPayload,
   TicketPriority,
   TicketStatus,
 } from '@/types/netops';
 
+const TICKET_STATUS_KEYS: Record<TicketStatus, TranslationKey> = {
+  open: 'tickets.status.open',
+  in_progress: 'tickets.status.in_progress',
+  resolved: 'tickets.status.resolved',
+};
+
 export function useTicketsData(filters: {
   status: TicketStatus | '';
   priority: TicketPriority | '';
 }) {
   const queryClient = useQueryClient();
+  const { t } = useI18n();
 
   const ticketsQuery = useQuery({
     queryKey: ['tickets', { status: filters.status, priority: filters.priority }],
@@ -36,11 +45,11 @@ export function useTicketsData(filters: {
   const createTicketMutation = useMutation({
     mutationFn: (payload: CreateTicketPayload) => netopsApi.createTicket(payload),
     onSuccess: () => {
-      toast.success('Tiket gangguan baru berhasil dibuat.');
+      toast.success(t('tickets.toast.createSuccess'));
       invalidateTickets();
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal membuat tiket.');
+      toast.error(err instanceof Error ? err.message : t('tickets.toast.createError'));
     },
   });
 
@@ -48,11 +57,15 @@ export function useTicketsData(filters: {
     mutationFn: ({ id, status }: { id: string; status: TicketStatus }) =>
       netopsApi.updateTicket(id, { status }),
     onSuccess: (updated) => {
-      toast.success(`Status tiket diperbarui ke "${updated.status}".`);
+      toast.success(
+        t('tickets.toast.updateStatusSuccess', {
+          status: t(TICKET_STATUS_KEYS[updated.status]),
+        })
+      );
       invalidateTickets();
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal memperbarui status tiket.');
+      toast.error(err instanceof Error ? err.message : t('tickets.toast.updateStatusError'));
     },
   });
 

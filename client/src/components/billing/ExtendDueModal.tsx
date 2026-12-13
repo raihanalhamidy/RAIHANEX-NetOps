@@ -82,17 +82,17 @@ export function ExtendDueModal({
     >
       {invoice && (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/70 px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] bg-surface-muted/80 px-3.5 py-2.5">
             <div className="min-w-0">
-              <div className="truncate text-sm font-semibold text-slate-100">
+              <div className="truncate text-sm font-semibold text-zinc-100">
                 {invoice.customer.fullName}
               </div>
-              <div className="mt-0.5 font-mono text-[11px] text-slate-400">
+              <div className="mt-0.5 font-mono text-[11px] text-zinc-400">
                 {invoice.invoiceNumber}
               </div>
             </div>
             <div className="text-right shrink-0">
-              <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+              <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
                 {t('billing.extend.currentDue')}
               </div>
               <div className="mt-0.5 font-mono text-xs font-semibold tabular-nums text-amber-400">
@@ -108,8 +108,8 @@ export function ExtendDueModal({
               className={cn(
                 'h-8 flex-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer',
                 mode === 'days'
-                  ? 'border-sky-500/60 bg-sky-500/15 text-sky-300'
-                  : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+                  ? 'border-accent/50 bg-accent/15 text-zinc-100'
+                  : 'border-white/[0.08] bg-surface-muted/80 text-zinc-400 hover:border-white/15 hover:text-zinc-200'
               )}
             >
               {t('billing.extend.modeDays')}
@@ -120,8 +120,8 @@ export function ExtendDueModal({
               className={cn(
                 'h-8 flex-1 rounded-lg border text-xs font-medium transition-colors cursor-pointer',
                 mode === 'date'
-                  ? 'border-sky-500/60 bg-sky-500/15 text-sky-300'
-                  : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+                  ? 'border-accent/50 bg-accent/15 text-zinc-100'
+                  : 'border-white/[0.08] bg-surface-muted/80 text-zinc-400 hover:border-white/15 hover:text-zinc-200'
               )}
             >
               {t('billing.extend.modeDate')}
@@ -131,7 +131,7 @@ export function ExtendDueModal({
           {mode === 'days' ? (
             <div className="space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <label htmlFor="extend-days" className="text-xs font-medium text-slate-300">
+                <label htmlFor="extend-days" className="text-xs font-medium text-zinc-300">
                   {t('billing.extend.daysLabel')}
                 </label>
                 <div className="flex items-center gap-1.5">
@@ -141,8 +141,8 @@ export function ExtendDueModal({
                     className={cn(
                       'rounded-md border px-2 py-1 font-mono text-xs transition-colors cursor-pointer',
                       extendDays === '3'
-                        ? 'border-sky-500/60 bg-sky-500/15 text-sky-300'
-                        : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+                        ? 'border-accent/50 bg-accent/15 text-zinc-100'
+                        : 'border-white/[0.08] bg-surface-muted/80 text-zinc-400 hover:border-white/15 hover:text-zinc-200'
                     )}
                   >
                     {t('billing.extend.preset3')}
@@ -153,8 +153,8 @@ export function ExtendDueModal({
                     className={cn(
                       'rounded-md border px-2 py-1 font-mono text-xs transition-colors cursor-pointer',
                       extendDays === '7'
-                        ? 'border-sky-500/60 bg-sky-500/15 text-sky-300'
-                        : 'border-slate-800 bg-slate-950 text-slate-400 hover:text-slate-200'
+                        ? 'border-accent/50 bg-accent/15 text-zinc-100'
+                        : 'border-white/[0.08] bg-surface-muted/80 text-zinc-400 hover:border-white/15 hover:text-zinc-200'
                     )}
                   >
                     {t('billing.extend.preset7')}
@@ -183,7 +183,7 @@ export function ExtendDueModal({
                 </p>
               ) : (
                 projectedDueDate && (
-                  <p className="font-mono text-[11px] text-sky-400">
+                  <p className="font-mono text-[11px] text-accent-soft">
                     {t('billing.extend.preview', { date: formatDate(projectedDueDate) })}
                   </p>
                 )
@@ -191,7 +191,7 @@ export function ExtendDueModal({
             </div>
           ) : (
             <div className="space-y-1.5">
-              <label htmlFor="extend-date" className="block text-xs font-medium text-slate-300">
+              <label htmlFor="extend-date" className="block text-xs font-medium text-zinc-300">
                 {t('billing.extend.dateLabel')}
               </label>
               <Input
@@ -217,7 +217,7 @@ export function ExtendDueModal({
           )}
 
           <div className="space-y-1.5">
-            <label htmlFor="extend-note" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="extend-note" className="block text-xs font-medium text-zinc-300">
               {t('billing.extend.noteLabel')}
             </label>
             <Textarea
@@ -233,7 +233,7 @@ export function ExtendDueModal({
           {submitError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+              className="flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-2 text-xs text-rose-300"
             >
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
               <span>{submitError}</span>

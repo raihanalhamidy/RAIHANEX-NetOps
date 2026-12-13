@@ -2,12 +2,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { toast } from 'sonner';
+import { useI18n } from '@/contexts/I18nContext';
 import { netopsApi } from '@/lib/api';
 import type { ActionRequestItem, ToolInvocationItem } from '@/types/netops';
 import { billingKeys } from './useBilling';
 
 export function useCopilotChat() {
   const queryClient = useQueryClient();
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
   const [activeSessionId, setActiveSessionId] = useState<string | null>(null);
   const [inputText, setInputText] = useState('');
@@ -83,36 +85,36 @@ export function useCopilotChat() {
   const deleteSessionMutation = useMutation({
     mutationFn: (id: string) => netopsApi.deleteChatSession(id),
     onSuccess: (_deleted, deletedId) => {
-      toast.success('Sesi percakapan dihapus.');
+      toast.success(t('copilot.toast.deleteSuccess'));
       if (activeSessionId === deletedId) {
         setActiveSessionId(null);
       }
       void queryClient.invalidateQueries({ queryKey: ['chat-sessions'] });
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menghapus sesi.');
+      toast.error(err instanceof Error ? err.message : t('copilot.toast.deleteError'));
     },
   });
 
   const approveMutation = useMutation({
     mutationFn: (actionId: string) => netopsApi.approveAction(actionId),
     onSuccess: () => {
-      toast.success('Aksi AI disetujui dan dieksekusi.');
+      toast.success(t('copilot.toast.approveSuccess'));
       invalidateAfterDecision();
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menyetujui aksi.');
+      toast.error(err instanceof Error ? err.message : t('copilot.toast.approveError'));
     },
   });
 
   const rejectMutation = useMutation({
     mutationFn: (actionId: string) => netopsApi.rejectAction(actionId),
     onSuccess: () => {
-      toast.success('Usulan aksi AI ditolak dan dicatat ke audit log.');
+      toast.success(t('copilot.toast.rejectSuccess'));
       invalidateAfterDecision();
     },
     onError: (err) => {
-      toast.error(err instanceof Error ? err.message : 'Gagal menolak aksi.');
+      toast.error(err instanceof Error ? err.message : t('copilot.toast.rejectError'));
     },
   });
 
@@ -130,7 +132,7 @@ export function useCopilotChat() {
         setActiveSessionId(created.id);
         void queryClient.invalidateQueries({ queryKey: ['chat-sessions'] });
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Gagal memulai sesi chat.');
+        toast.error(err instanceof Error ? err.message : t('copilot.toast.createSessionError'));
         return;
       }
     }
@@ -172,7 +174,7 @@ export function useCopilotChat() {
       await queryClient.invalidateQueries({ queryKey: ['chat-messages', finalSessionId] });
       invalidateAfterChat(finalSessionId);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : 'Gagal mengirim pesan ke AI Copilot.');
+      toast.error(err instanceof Error ? err.message : t('copilot.toast.sendError'));
     } finally {
       setIsStreaming(false);
       setPendingUserMessage(null);
@@ -218,7 +220,7 @@ export function useCopilotChat() {
         void queryClient.invalidateQueries({ queryKey: ['chat-sessions'] });
         await sendMessageToCopilot(enrichedPrompt, created.id);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : 'Gagal memulai analisa AI otomatis.');
+        toast.error(err instanceof Error ? err.message : t('copilot.toast.autoAnalyzeError'));
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -235,7 +237,7 @@ export function useCopilotChat() {
   const sessions = sessionsQuery.data ?? [];
   const storedMessages = messagesQuery.data?.messages ?? [];
   const activeSession = sessions.find((s) => s.id === activeSessionId);
-  const activeTitle = activeSession?.title ?? 'Percakapan Baru';
+  const activeTitle = activeSession?.title ?? t('copilot.session.untitled');
 
   const busyActionId = approveMutation.isPending
     ? (approveMutation.variables ?? null)

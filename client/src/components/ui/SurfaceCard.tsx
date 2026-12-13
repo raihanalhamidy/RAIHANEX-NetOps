@@ -5,6 +5,7 @@ interface SurfaceCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title'>
   title?: ReactNode;
   subtitle?: string;
   actions?: ReactNode;
+  variant?: 'solid' | 'glass';
   noPadding?: boolean;
   headerClassName?: string;
   bodyClassName?: string;
@@ -14,6 +15,7 @@ export function SurfaceCard({
   title,
   subtitle,
   actions,
+  variant = 'solid',
   noPadding = false,
   headerClassName,
   bodyClassName,
@@ -26,7 +28,8 @@ export function SurfaceCard({
   return (
     <section
       className={cn(
-        'rounded-xl border border-slate-800/80 bg-slate-900/70 text-slate-100',
+        'rounded-xl text-zinc-100',
+        variant === 'glass' ? 'glass-panel' : 'surface-solid',
         className
       )}
       {...props}
@@ -34,18 +37,18 @@ export function SurfaceCard({
       {hasHeader && (
         <header
           className={cn(
-            'flex items-center justify-between gap-3 border-b border-slate-800/60 px-4 py-3',
+            'flex items-center justify-between gap-3 border-b border-white/[0.07] px-4 py-3',
             headerClassName
           )}
         >
           <div className="min-w-0">
             {title && (
-              <h2 className="truncate text-sm font-semibold tracking-tight text-slate-100">
+              <h2 className="truncate text-sm font-semibold tracking-tight text-zinc-100">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p className="mt-0.5 truncate text-xs text-slate-400">{subtitle}</p>
+              <p className="mt-0.5 truncate text-xs text-zinc-400">{subtitle}</p>
             )}
           </div>
           {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}

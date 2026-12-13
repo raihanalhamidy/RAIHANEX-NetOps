@@ -27,13 +27,13 @@ export function PageHeader({
     >
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 id={titleId} className="truncate text-xl font-bold tracking-tight text-slate-100">
+          <h1 id={titleId} className="truncate text-xl font-bold tracking-tight text-zinc-100">
             {title}
           </h1>
           {badge}
         </div>
         {subtitle && (
-          <p className="mt-0.5 truncate text-xs text-slate-400">{subtitle}</p>
+          <p className="mt-0.5 truncate text-xs text-zinc-400">{subtitle}</p>
         )}
       </div>
 
