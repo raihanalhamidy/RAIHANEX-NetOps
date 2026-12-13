@@ -1,24 +1,34 @@
 import { FileClock, Ticket } from 'lucide-react';
 import { useState } from 'react';
-import { parseAuditLogRow } from '@/components/audit/auditLogParser';
+import { parseAuditLogRow, type AuditActor } from '@/components/audit/auditLogParser';
 import { StatusPill } from '@/components/noc/StatusPill';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { formatRelativeSeconds } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
-import type {
-  AuditLogItem,
-  CustomerTicketSummary,
-  TicketStatus,
+import type { TranslationKey } from '@/locales/id';
+import {
+  ACTION_LABEL_KEYS,
+  type ActionType,
+  type AuditLogItem,
+  type CustomerTicketSummary,
+  type TicketStatus,
 } from '@/types/netops';
 
 const TICKET_STATUS_META: Record<
   TicketStatus,
-  { label: string; tone: 'amber' | 'crimson' | 'emerald' }
+  { labelKey: TranslationKey; tone: 'amber' | 'crimson' | 'emerald' }
 > = {
-  open: { label: 'OPEN', tone: 'amber' },
-  in_progress: { label: 'PROSES', tone: 'crimson' },
-  resolved: { label: 'SELESAI', tone: 'emerald' },
+  open: { labelKey: 'customers.history.ticketStatus.open', tone: 'amber' },
+  in_progress: { labelKey: 'customers.history.ticketStatus.in_progress', tone: 'crimson' },
+  resolved: { labelKey: 'customers.history.ticketStatus.resolved', tone: 'emerald' },
+};
+
+const ACTOR_LABEL_KEYS: Record<AuditActor, TranslationKey> = {
+  AI: 'audit.actor.ai',
+  Admin: 'audit.actor.admin',
+  System: 'audit.actor.system',
 };
 
 interface CustomerHistoryTabsProps {
@@ -32,16 +42,17 @@ export function CustomerHistoryTabs({
   auditLogs,
   isLoading,
 }: CustomerHistoryTabsProps) {
+  const { locale, t, formatDate } = useI18n();
   const [activeTab, setActiveTab] = useState<'tickets' | 'audit'>('tickets');
 
   const recentTickets = tickets.slice(0, 5);
   const recentLogs = auditLogs.slice(0, 5);
 
   return (
-    <section aria-label="Riwayat Pelanggan" className="space-y-3">
+    <section aria-label={t('customers.history.sectionAria')} className="space-y-3">
       <div
         role="tablist"
-        aria-label="Riwayat tiket dan audit log"
+        aria-label={t('customers.history.tablistAria')}
         className="grid grid-cols-2 rounded-lg border border-white/[0.08] bg-surface-muted/80 p-0.5"
       >
         <button
@@ -57,7 +68,7 @@ export function CustomerHistoryTabs({
           )}
         >
           <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Tiket</span>
+          <span>{t('customers.history.tabTickets')}</span>
           <span className="font-mono text-[10px] tabular-nums text-zinc-400">
             {recentTickets.length}
           </span>
@@ -76,7 +87,7 @@ export function CustomerHistoryTabs({
           )}
         >
           <FileClock className="h-3.5 w-3.5" aria-hidden="true" />
-          <span>Audit Log</span>
+          <span>{t('customers.history.tabAudit')}</span>
           <span className="font-mono text-[10px] tabular-nums text-zinc-400">
             {recentLogs.length}
           </span>
@@ -93,7 +104,7 @@ export function CustomerHistoryTabs({
         recentTickets.length === 0 ? (
           <EmptyState
             icon={<Ticket className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
-            message="Belum ada tiket gangguan"
+            message={t('customers.history.emptyTickets')}
           />
         ) : (
           <ul className="space-y-2">
@@ -108,13 +119,16 @@ export function CustomerHistoryTabs({
                     <span className="truncate text-xs font-medium text-zinc-100">
                       {ticket.title}
                     </span>
-                    <span className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-400">
-                      {formatRelativeSeconds(ticket.createdAt)}
+                    <span
+                      title={formatDate(ticket.createdAt)}
+                      className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-400"
+                    >
+                      {formatRelativeSeconds(ticket.createdAt, locale)}
                     </span>
                   </div>
                   <div className="mt-1.5 flex items-center gap-1.5">
                     <StatusPill ticketPriority={ticket.priority} />
-                    <StatusPill label={statusMeta.label} tone={statusMeta.tone} />
+                    <StatusPill label={t(statusMeta.labelKey)} tone={statusMeta.tone} />
                   </div>
                 </li>
               );
@@ -124,12 +138,19 @@ export function CustomerHistoryTabs({
       ) : recentLogs.length === 0 ? (
         <EmptyState
           icon={<FileClock className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
-          message="Belum ada catatan audit log"
+          message={t('customers.history.emptyAudit')}
         />
       ) : (
         <ul className="space-y-2">
           {recentLogs.map((log) => {
-            const parsed = parseAuditLogRow(log);
+            const parsed = parseAuditLogRow(log, {
+              systemFallback: t('audit.systemTarget'),
+              globalFallback: t('audit.globalTarget'),
+            });
+            const actionLabel =
+              parsed.actionName && parsed.actionName in ACTION_LABEL_KEYS
+                ? t(ACTION_LABEL_KEYS[parsed.actionName as ActionType])
+                : parsed.actionName;
             return (
               <li
                 key={log.id}
@@ -139,16 +160,19 @@ export function CustomerHistoryTabs({
                   <div className="flex items-center gap-1.5 min-w-0">
                     <StatusPill label={parsed.eventLabel} tone={parsed.eventTone} />
                     <span className="rounded border border-white/10 bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
-                      {parsed.actor}
+                      {t(ACTOR_LABEL_KEYS[parsed.actor])}
                     </span>
-                    {parsed.actionName && (
+                    {actionLabel && (
                       <span className="truncate font-mono text-[11px] text-accent-soft">
-                        {parsed.actionName}
+                        {actionLabel}
                       </span>
                     )}
                   </div>
-                  <span className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-400">
-                    {formatRelativeSeconds(log.createdAt)}
+                  <span
+                    title={formatDate(log.createdAt)}
+                    className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-400"
+                  >
+                    {formatRelativeSeconds(log.createdAt, locale)}
                   </span>
                 </div>
               </li>

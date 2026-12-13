@@ -326,6 +326,18 @@ export interface DashboardSummary {
   recentAuditLogs: AuditLogItem[];
 }
 
+export const SCENARIO_LABEL_KEYS: Record<ScenarioTag, TranslationKey> = {
+  normal: 'scenario.normal',
+  isolated: 'scenario.isolated',
+  pppoe_stuck: 'scenario.pppoe_stuck',
+  ont_hang: 'scenario.ont_hang',
+  high_attenuation: 'scenario.high_attenuation',
+  los: 'scenario.los',
+  dying_gasp: 'scenario.dying_gasp',
+  bandwidth_full: 'scenario.bandwidth_full',
+  offline: 'scenario.offline',
+};
+
 export const SCENARIO_OPTIONS: Array<{
   value: ScenarioTag;
   label: string;

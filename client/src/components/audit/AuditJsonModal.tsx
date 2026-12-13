@@ -5,13 +5,11 @@ import { parseAuditLogRow } from '@/components/audit/auditLogParser';
 import { StatusPill } from '@/components/noc/StatusPill';
 import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
-import type { AuditLogItem } from '@/types/netops';
+import { useI18n, type Locale } from '@/contexts/I18nContext';
+import { ACTION_LABEL_KEYS, type ActionType, type AuditLogItem } from '@/types/netops';
 
-function formatFullDateTime(iso: string): string {
-  return new Date(iso).toLocaleString('id-ID', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
+function formatFullTime(iso: string, locale: Locale): string {
+  return new Date(iso).toLocaleTimeString(locale === 'id' ? 'id-ID' : 'en-GB', {
     hour: '2-digit',
     minute: '2-digit',
     second: '2-digit',
@@ -24,6 +22,7 @@ interface AuditJsonModalProps {
 }
 
 export function AuditJsonModal({ log, onClose }: AuditJsonModalProps) {
+  const { locale, t, formatDate } = useI18n();
   const [copied, setCopied] = useState(false);
   const copyTimerRef = useRef<number | null>(null);
 
@@ -42,7 +41,7 @@ export function AuditJsonModal({ log, onClose }: AuditJsonModalProps) {
     try {
       await navigator.clipboard.writeText(JSON.stringify(log.details, null, 2));
       setCopied(true);
-      toast.success('Payload JSON disalin ke clipboard.');
+      toast.success(t('audit.toast.copySuccess'));
       if (copyTimerRef.current !== null) {
         window.clearTimeout(copyTimerRef.current);
       }
@@ -51,17 +50,27 @@ export function AuditJsonModal({ log, onClose }: AuditJsonModalProps) {
         copyTimerRef.current = null;
       }, 1800);
     } catch {
-      toast.error('Gagal menyalin JSON.');
+      toast.error(t('audit.toast.copyError'));
     }
   };
 
-  const parsed = log ? parseAuditLogRow(log) : null;
+  const parsed = log
+    ? parseAuditLogRow(log, {
+        systemFallback: t('audit.systemTarget'),
+        globalFallback: t('audit.globalTarget'),
+      })
+    : null;
+
+  const actionLabel =
+    parsed?.actionName && parsed.actionName in ACTION_LABEL_KEYS
+      ? t(ACTION_LABEL_KEYS[parsed.actionName as ActionType])
+      : parsed?.actionName;
 
   return (
     <Dialog
       open={Boolean(log)}
       onClose={onClose}
-      title="Payload JSON Audit Log"
+      title={t('audit.modal.title')}
       className="max-w-2xl"
     >
       {log && parsed && (
@@ -69,14 +78,14 @@ export function AuditJsonModal({ log, onClose }: AuditJsonModalProps) {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
             <div className="flex items-center gap-2">
               <StatusPill label={parsed.eventLabel} tone={parsed.eventTone} />
-              {parsed.actionName && (
+              {actionLabel && (
                 <span className="rounded border border-white/10 bg-surface-muted px-2 py-0.5 font-mono text-xs text-zinc-200">
-                  {parsed.actionName}
+                  {actionLabel}
                 </span>
               )}
             </div>
             <span className="font-mono tabular-nums">
-              {formatFullDateTime(log.createdAt)}
+              {formatDate(log.createdAt)}, {formatFullTime(log.createdAt, locale)}
             </span>
           </div>
 
@@ -95,11 +104,11 @@ export function AuditJsonModal({ log, onClose }: AuditJsonModalProps) {
               ) : (
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              {copied ? 'Tersalin' : 'Copy JSON'}
+              {copied ? t('audit.modal.copied') : t('audit.modal.copy')}
             </Button>
 
             <Button variant="secondary" size="sm" onClick={onClose}>
-              Tutup
+              {t('audit.modal.close')}
             </Button>
           </div>
         </div>

@@ -10,10 +10,12 @@ import { NetworkModeCard } from '@/components/settings/NetworkModeCard';
 import { deriveGenieacsUiUrl } from '@/components/settings/settingsHelpers';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/PageHeader';
+import { useI18n } from '@/contexts/I18nContext';
 import { useSystemSettings } from '@/hooks/useSystemSettings';
 import { cn } from '@/lib/utils';
 
 export function SettingsPage() {
+  const { t } = useI18n();
   const {
     status,
     activeMode,
@@ -42,24 +44,32 @@ export function SettingsPage() {
   }, [location.hash]);
 
   const mikrotikMetrics: InfraMetricItem[] = [
-    { label: 'Host REST API', value: mikrotik?.host ?? '-', breakAll: true },
-    { label: 'Latency', value: mikrotik ? `${mikrotik.latencyMs} ms` : '-' },
-    { label: 'Versi RouterOS', value: mikrotik?.version ?? '-' },
-    { label: 'Uptime Router', value: mikrotik?.uptime ?? '-' },
-    { label: 'PPP Secrets', value: mikrotik?.secretsCount ?? 0, highlight: 'accent' },
-    { label: 'Active Sessions', value: mikrotik?.activeCount ?? 0, highlight: 'emerald' },
+    { label: t('settings.metric.hostRestApi'), value: mikrotik?.host ?? '-', breakAll: true },
+    { label: t('settings.metric.latency'), value: mikrotik ? `${mikrotik.latencyMs} ms` : '-' },
+    { label: t('settings.metric.routerOsVersion'), value: mikrotik?.version ?? '-' },
+    { label: t('settings.metric.routerUptime'), value: mikrotik?.uptime ?? '-' },
+    { label: t('settings.metric.pppSecrets'), value: mikrotik?.secretsCount ?? 0, highlight: 'accent' },
+    {
+      label: t('settings.metric.activeSessions'),
+      value: mikrotik?.activeCount ?? 0,
+      highlight: 'emerald',
+    },
   ];
 
   const genieacsMetrics: InfraMetricItem[] = [
-    { label: 'NBI URL', value: genieacs?.nbiUrl ?? '-', scrollX: true },
-    { label: 'Latency', value: genieacs ? `${genieacs.latencyMs} ms` : '-' },
-    { label: 'ONT Terdaftar', value: genieacs?.devicesCount ?? 0, highlight: 'emerald' },
+    { label: t('settings.metric.nbiUrl'), value: genieacs?.nbiUrl ?? '-', scrollX: true },
+    { label: t('settings.metric.latency'), value: genieacs ? `${genieacs.latencyMs} ms` : '-' },
+    {
+      label: t('settings.metric.registeredOnt'),
+      value: genieacs?.devicesCount ?? 0,
+      highlight: 'emerald',
+    },
   ];
 
   return (
     <div className="space-y-4">
       <PageHeader
-        title="Integrasi & Sistem"
+        title={t('settings.title')}
         actions={
           <>
             <Button
@@ -72,7 +82,7 @@ export function SettingsPage() {
                 className={cn('h-3.5 w-3.5', isTestingConnection && 'animate-pulse')}
                 aria-hidden="true"
               />
-              {isTestingConnection ? 'Menguji...' : 'Test Connection'}
+              {isTestingConnection ? t('settings.action.testing') : t('settings.action.testConnection')}
             </Button>
 
             <Button
@@ -85,7 +95,7 @@ export function SettingsPage() {
                 className={cn('h-3.5 w-3.5', isSyncing && 'animate-spin')}
                 aria-hidden="true"
               />
-              {isSyncing ? 'Menyinkronkan...' : 'Sync & Import'}
+              {isSyncing ? t('settings.action.syncing') : t('settings.action.syncImport')}
             </Button>
           </>
         }
@@ -102,7 +112,7 @@ export function SettingsPage() {
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <InfraStatusCard
-          title="MikroTik RouterOS v7"
+          title={t('settings.infra.mikrotikTitle')}
           icon={<Router className="h-4 w-4 text-accent-soft" aria-hidden="true" />}
           connected={mikrotik?.connected}
           isLoading={isLoading}
@@ -111,7 +121,7 @@ export function SettingsPage() {
         />
 
         <InfraStatusCard
-          title="GenieACS TR-069"
+          title={t('settings.infra.genieacsTitle')}
           icon={<Wifi className="h-4 w-4 text-emerald-400" aria-hidden="true" />}
           connected={genieacs?.connected}
           isLoading={isLoading}
@@ -125,7 +135,7 @@ export function SettingsPage() {
                 rel="noopener noreferrer"
                 className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/12 bg-surface-elevated px-3 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/10 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-accent-soft whitespace-nowrap"
               >
-                Buka GenieACS UI
+                {t('settings.action.openGenieacs')}
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               </a>
             ) : undefined

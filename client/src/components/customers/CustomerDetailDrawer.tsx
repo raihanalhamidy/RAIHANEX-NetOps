@@ -15,7 +15,19 @@ import {
 import { useI18n } from '@/contexts/I18nContext';
 import { useCustomerDetail } from '@/hooks/useCustomersData';
 import { cn } from '@/lib/utils';
-import type { CustomerItem, ManualActionType, PppoeStatus } from '@/types/netops';
+import type { TranslationKey } from '@/locales/id';
+import type {
+  BillingStatus,
+  CustomerItem,
+  ManualActionType,
+  PppoeStatus,
+} from '@/types/netops';
+
+const BILLING_STATUS_LABEL_KEYS: Record<BillingStatus, TranslationKey> = {
+  paid: 'billing.status.paid',
+  unpaid: 'billing.status.unpaid',
+  isolated: 'billing.status.isolated',
+};
 
 const PPPOE_PILL: Record<PppoeStatus, { label: string; tone: 'emerald' | 'slate' | 'amber' }> = {
   online: { label: 'ONLINE', tone: 'emerald' },
@@ -42,7 +54,7 @@ export function CustomerDetailDrawer({
   onExecuteAction,
   executingAction,
 }: CustomerDetailDrawerProps) {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -138,9 +150,9 @@ export function CustomerDetailDrawer({
                   ·
                 </span>
                 <span className="font-mono text-[11px] text-zinc-400">
-                  Billing:{' '}
+                  {t('customers.drawer.billingPrefix')}:{' '}
                   <span className={cn('font-semibold', TONE_TEXT_CLASSES[billingMeta.tone])}>
-                    {billingMeta.label}
+                    {t(BILLING_STATUS_LABEL_KEYS[activeCustomer.billingStatus])}
                   </span>
                 </span>
               </div>
@@ -158,10 +170,10 @@ export function CustomerDetailDrawer({
 
           <div className="flex-1 space-y-4 overflow-y-auto p-4">
             {/* Grid Telemetri Live 2x2 */}
-            <section aria-label="Telemetri Live" className="grid grid-cols-2 gap-2.5">
+            <section aria-label={t('customers.drawer.telemetryAria')} className="grid grid-cols-2 gap-2.5">
               <div className="rounded-lg border border-white/[0.07] bg-surface-muted/80 p-3">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  PPPoE
+                  {t('customers.drawer.pppoeLabel')}
                 </div>
                 <div
                   className="mt-1 truncate font-mono text-xs text-zinc-100"
@@ -186,14 +198,14 @@ export function CustomerDetailDrawer({
                     {PPPOE_PILL[ns.pppoeStatus].label}
                   </span>
                   <span className="font-mono text-[11px] tabular-nums text-zinc-400">
-                    {formatUptimeCompact(ns.uptimeSeconds)}
+                    {formatUptimeCompact(ns.uptimeSeconds, locale)}
                   </span>
                 </div>
               </div>
 
               <div className="rounded-lg border border-white/[0.07] bg-surface-muted/80 p-3">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  ONT SN
+                  {t('customers.drawer.ontSnLabel')}
                 </div>
                 <div className="mt-1 truncate font-mono text-xs tabular-nums text-zinc-100">
                   {activeCustomer.ontSn}
@@ -205,7 +217,7 @@ export function CustomerDetailDrawer({
 
               <div className="rounded-lg border border-white/[0.07] bg-surface-muted/80 p-3">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  RAM ONT
+                  {t('customers.drawer.ramLabel')}
                 </div>
                 <div className="mt-2">
                   <RamUsageBar usagePct={ns.ontRamUsagePct} className="w-full" />
@@ -214,7 +226,7 @@ export function CustomerDetailDrawer({
 
               <div className="rounded-lg border border-white/[0.07] bg-surface-muted/80 p-3">
                 <div className="text-[10px] font-semibold uppercase tracking-wider text-zinc-400">
-                  Trafik
+                  {t('customers.drawer.trafficLabel')}
                 </div>
                 <div className="mt-1.5 font-mono text-sm font-semibold tabular-nums text-zinc-100">
                   {Number(ns.currentTrafficMbps).toFixed(1)} / {activeCustomer.package.speedMbps} Mbps

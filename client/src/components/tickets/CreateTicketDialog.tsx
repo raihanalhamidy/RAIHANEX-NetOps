@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/Button';
 import { Dialog } from '@/components/ui/Dialog';
 import { Input, Textarea } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
+import { useI18n } from '@/contexts/I18nContext';
 import type {
   CreateTicketPayload,
   CustomerItem,
@@ -32,6 +33,7 @@ export function CreateTicketDialog({
   isSubmitting,
   onSubmit,
 }: CreateTicketDialogProps) {
+  const { t } = useI18n();
   const [formState, setFormState] = useState<CreateTicketPayload>(INITIAL_TICKET_FORM);
   const [formErrors, setFormErrors] = useState<
     Partial<Record<keyof CreateTicketPayload, string>>
@@ -55,10 +57,11 @@ export function CreateTicketDialog({
   }, [open, customers, formState.customerId]);
 
   const validateField = (field: keyof CreateTicketPayload, value: string): string => {
-    if (field === 'customerId' && !value) return 'Pilih pelanggan terkait.';
-    if (field === 'title' && value.trim().length < 3) return 'Judul tiket minimal 3 karakter.';
-    if (field === 'description' && value.trim().length < 5)
-      return 'Deskripsi minimal 5 karakter.';
+    if (field === 'customerId' && !value) return t('tickets.create.errCustomer');
+    if (field === 'title' && value.trim().length < 3) return t('tickets.create.errTitle');
+    if (field === 'description' && value.trim().length < 5) {
+      return t('tickets.create.errDescription');
+    }
     return '';
   };
 
@@ -84,7 +87,7 @@ export function CreateTicketDialog({
       await onSubmit(formState);
       onClose();
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Gagal membuat tiket.');
+      setSubmitError(err instanceof Error ? err.message : t('tickets.create.errSubmit'));
     }
   };
 
@@ -93,7 +96,7 @@ export function CreateTicketDialog({
       open={open}
       disableDismiss={isSubmitting}
       onClose={onClose}
-      title="Buat Tiket Gangguan"
+      title={t('tickets.create.title')}
     >
       <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-4">
         <div>
@@ -101,7 +104,7 @@ export function CreateTicketDialog({
             htmlFor="ticket-customerId"
             className="mb-1 block text-xs font-medium text-zinc-300"
           >
-            Pelanggan <span className="text-rose-400">*</span>
+            {t('tickets.create.customer')} <span className="text-rose-400">*</span>
           </label>
           <Select
             id="ticket-customerId"
@@ -116,7 +119,7 @@ export function CreateTicketDialog({
             }}
             aria-invalid={Boolean(formErrors.customerId)}
           >
-            <option value="">Pilih Pelanggan</option>
+            <option value="">{t('tickets.create.customerPlaceholder')}</option>
             {customers.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.fullName} — {c.ontSn}
@@ -132,7 +135,7 @@ export function CreateTicketDialog({
 
         <div>
           <label htmlFor="ticket-title" className="mb-1 block text-xs font-medium text-zinc-300">
-            Judul Tiket <span className="text-rose-400">*</span>
+            {t('tickets.create.ticketTitle')} <span className="text-rose-400">*</span>
           </label>
           <Input
             id="ticket-title"
@@ -151,7 +154,7 @@ export function CreateTicketDialog({
               }
             }}
             aria-invalid={Boolean(formErrors.title)}
-            placeholder="Penarikan Ulang Dropcore ODP-02"
+            placeholder={t('tickets.create.ticketTitlePlaceholder')}
           />
           {formErrors.title && (
             <p role="alert" className="mt-1 text-xs text-rose-400">
@@ -165,7 +168,7 @@ export function CreateTicketDialog({
             htmlFor="ticket-priority"
             className="mb-1 block text-xs font-medium text-zinc-300"
           >
-            Prioritas
+            {t('tickets.create.priority')}
           </label>
           <Select
             id="ticket-priority"
@@ -175,10 +178,10 @@ export function CreateTicketDialog({
               setFormState((s) => ({ ...s, priority: e.target.value as TicketPriority }))
             }
           >
-            <option value="low">Low</option>
-            <option value="medium">Medium</option>
-            <option value="high">High</option>
-            <option value="critical">Critical</option>
+            <option value="low">{t('tickets.priority.low')}</option>
+            <option value="medium">{t('tickets.priority.medium')}</option>
+            <option value="high">{t('tickets.priority.high')}</option>
+            <option value="critical">{t('tickets.priority.critical')}</option>
           </Select>
         </div>
 
@@ -187,7 +190,7 @@ export function CreateTicketDialog({
             htmlFor="ticket-description"
             className="mb-1 block text-xs font-medium text-zinc-300"
           >
-            Deskripsi Masalah <span className="text-rose-400">*</span>
+            {t('tickets.create.description')} <span className="text-rose-400">*</span>
           </label>
           <Textarea
             id="ticket-description"
@@ -206,7 +209,7 @@ export function CreateTicketDialog({
               }
             }}
             aria-invalid={Boolean(formErrors.description)}
-            placeholder="Hasil pengecekan awal dan instruksi teknisi..."
+            placeholder={t('tickets.create.descriptionPlaceholder')}
           />
           {formErrors.description && (
             <p role="alert" className="mt-1 text-xs text-rose-400">
@@ -227,10 +230,10 @@ export function CreateTicketDialog({
 
         <div className="flex items-center justify-end gap-2 border-t border-white/[0.08] pt-4">
           <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
-            Tutup
+            {t('tickets.action.close')}
           </Button>
           <Button type="submit" variant="primary" disabled={isSubmitting}>
-            {isSubmitting ? 'Menyimpan...' : 'Simpan Tiket'}
+            {isSubmitting ? t('tickets.create.submitting') : t('tickets.create.submit')}
           </Button>
         </div>
       </form>

@@ -6,11 +6,13 @@ import { Button } from '@/components/ui/Button';
 import { IconActionButton } from '@/components/ui/IconActionButton';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Select } from '@/components/ui/Select';
+import { useI18n } from '@/contexts/I18nContext';
 import { useAuditLogsData } from '@/hooks/useAuditLogsData';
 import { cn } from '@/lib/utils';
 import type { AuditEventType, AuditLogItem } from '@/types/netops';
 
 export function AuditLogsPage() {
+  const { t } = useI18n();
   const tableTitleId = useId();
   const [eventFilter, setEventFilter] = useState<AuditEventType | ''>('');
   const [selectedLog, setSelectedLog] = useState<AuditLogItem | null>(null);
@@ -21,12 +23,12 @@ export function AuditLogsPage() {
     <div className="space-y-4">
       <PageHeader
         titleId={tableTitleId}
-        title="Audit Log AI"
+        title={t('audit.title')}
         actions={
           <>
             <div className="w-48">
               <label htmlFor="audit-event-filter" className="sr-only">
-                Filter jenis event audit
+                {t('audit.filterAria')}
               </label>
               <Select
                 id="audit-event-filter"
@@ -35,12 +37,12 @@ export function AuditLogsPage() {
                 onChange={(e) => setEventFilter(e.target.value as AuditEventType | '')}
                 className="h-8 bg-surface-muted/85 text-xs"
               >
-                <option value="">Semua Event</option>
-                <option value="tool_call">Tool Call / Proposed</option>
-                <option value="diagnosis">Diagnosis</option>
-                <option value="action_approved">Approved</option>
-                <option value="action_rejected">Rejected</option>
-                <option value="action_executed">Executed</option>
+                <option value="">{t('audit.filter.all')}</option>
+                <option value="tool_call">{t('audit.filter.toolCall')}</option>
+                <option value="diagnosis">{t('audit.filter.diagnosis')}</option>
+                <option value="action_approved">{t('audit.filter.approved')}</option>
+                <option value="action_rejected">{t('audit.filter.rejected')}</option>
+                <option value="action_executed">{t('audit.filter.executed')}</option>
               </Select>
             </div>
 
@@ -53,7 +55,7 @@ export function AuditLogsPage() {
                   aria-hidden="true"
                 />
               }
-              label="Refresh Audit Log"
+              label={t('audit.action.refresh')}
               disabled={isFetching}
               onClick={refresh}
             />
@@ -68,10 +70,10 @@ export function AuditLogsPage() {
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
-            <span>Gagal memuat catatan audit log.</span>
+            <span>{t('audit.loadError')}</span>
           </div>
           <Button size="sm" variant="outline" onClick={refresh}>
-            Coba Lagi
+            {t('common.retry')}
           </Button>
         </div>
       )}

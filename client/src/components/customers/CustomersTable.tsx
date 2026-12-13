@@ -12,8 +12,10 @@ import {
   TONE_TEXT_CLASSES,
   formatUptimeCompact,
 } from '@/config/noc-thresholds';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 import {
+  SCENARIO_LABEL_KEYS,
   SCENARIO_OPTIONS,
   type CustomerItem,
   type PppoeStatus,
@@ -52,6 +54,8 @@ export function CustomersTable({
   onScenarioChange,
   onAnalyzeCustomer,
 }: CustomersTableProps) {
+  const { locale, t } = useI18n();
+
   return (
     <SurfaceCard noPadding className="overflow-hidden">
       <div
@@ -64,19 +68,19 @@ export function CustomersTable({
           <thead className="bg-surface-muted/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             <tr>
               <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
-                Pelanggan
+                {t('customers.col.customer')}
               </th>
               <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
-                PPPoE & ONT
+                {t('customers.col.pppoeOnt')}
               </th>
               <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
-                Billing
+                {t('customers.col.billing')}
               </th>
               <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
-                Optik
+                {t('customers.col.optical')}
               </th>
               <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
-                RAM & Trafik
+                {t('customers.col.ramTraffic')}
               </th>
               <th
                 scope="col"
@@ -84,7 +88,7 @@ export function CustomersTable({
                   isLiveMode ? 'text-right' : ''
                 }`}
               >
-                {isLiveMode ? 'Aksi' : 'Simulasi'}
+                {isLiveMode ? t('customers.col.actions') : t('customers.col.simulation')}
               </th>
             </tr>
           </thead>
@@ -118,7 +122,7 @@ export function CustomersTable({
                 <td colSpan={6} className="p-4">
                   <EmptyState
                     icon={<Users className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
-                    message="Tidak ada data pelanggan yang sesuai filter"
+                    message={t('customers.empty')}
                   />
                 </td>
               </tr>
@@ -181,7 +185,7 @@ export function CustomersTable({
                       <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-zinc-400 whitespace-nowrap">
                         <span>{customer.ontSn}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{formatUptimeCompact(ns.uptimeSeconds)}</span>
+                        <span>{formatUptimeCompact(ns.uptimeSeconds, locale)}</span>
                       </div>
                     </td>
 
@@ -214,7 +218,7 @@ export function CustomersTable({
                           variant="primary"
                           tooltipAlign="right"
                           icon={<Bot className="h-4 w-4" aria-hidden="true" />}
-                          label="Analisa AI"
+                          label={t('customers.action.analyzeAi')}
                           onClick={(e) => {
                             e.stopPropagation();
                             onAnalyzeCustomer(customer);
@@ -222,7 +226,7 @@ export function CustomersTable({
                         />
                       ) : (
                         <Select
-                          aria-label={`Skenario simulasi untuk ${customer.fullName}`}
+                          aria-label={t('customers.scenarioAria', { name: customer.fullName })}
                           value={ns.scenarioTag}
                           disabled={isSimulating}
                           onClick={(e) => e.stopPropagation()}
@@ -233,7 +237,7 @@ export function CustomersTable({
                         >
                           {SCENARIO_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>
-                              {opt.label}
+                              {t(SCENARIO_LABEL_KEYS[opt.value])}
                             </option>
                           ))}
                         </Select>

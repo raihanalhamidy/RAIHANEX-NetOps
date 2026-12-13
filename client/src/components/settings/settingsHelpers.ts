@@ -1,3 +1,5 @@
+import type { Locale } from '@/contexts/I18nContext';
+
 export function deriveGenieacsUiUrl(nbiUrl?: string | null): string | null {
   const trimmed = nbiUrl?.trim();
   if (!trimmed) return null;
@@ -13,11 +15,15 @@ export function deriveGenieacsUiUrl(nbiUrl?: string | null): string | null {
   }
 }
 
-export function formatSyncDateTime(iso: string | null | undefined): string {
-  if (!iso) return 'Belum pernah';
+export function formatSyncDateTime(
+  iso: string | null | undefined,
+  locale: Locale = 'id',
+  neverLabel = 'Belum pernah'
+): string {
+  if (!iso) return neverLabel;
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
-  return date.toLocaleString('id-ID', {
+  return date.toLocaleString(locale === 'id' ? 'id-ID' : 'en-GB', {
     dateStyle: 'medium',
     timeStyle: 'medium',
   });

@@ -8,11 +8,18 @@ import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { Select } from '@/components/ui/Select';
+import { useI18n } from '@/contexts/I18nContext';
 import { useCustomersData } from '@/hooks/useCustomersData';
 import { cn } from '@/lib/utils';
-import { SCENARIO_OPTIONS, type CustomerItem, type ScenarioTag } from '@/types/netops';
+import {
+  SCENARIO_LABEL_KEYS,
+  SCENARIO_OPTIONS,
+  type CustomerItem,
+  type ScenarioTag,
+} from '@/types/netops';
 
 export function CustomersPage() {
+  const { t } = useI18n();
   const navigate = useNavigate();
   const tableTitleId = useId();
   const [searchTerm, setSearchTerm] = useState('');
@@ -44,7 +51,10 @@ export function CustomersPage() {
     customers.find((item) => item.id === selectedCustomerId) ?? null;
 
   const handleAnalyzeCustomer = (customer: CustomerItem) => {
-    const prompt = `Tolong analisa kondisi jaringan pelanggan ${customer.fullName} (${customer.pppoeUsername})`;
+    const prompt = t('customers.analyzePrompt', {
+      name: customer.fullName,
+      pppoe: customer.pppoeUsername,
+    });
     navigate(
       `/copilot?customerId=${encodeURIComponent(customer.id)}&autoPrompt=${encodeURIComponent(prompt)}`
     );
@@ -54,7 +64,7 @@ export function CustomersPage() {
     <div className="space-y-4">
       <PageHeader
         titleId={tableTitleId}
-        title={isLiveMode ? 'Pelanggan' : 'Pelanggan & Simulasi'}
+        title={isLiveMode ? t('customers.titleLive') : t('customers.titleSim')}
         actions={
           <>
             {isLiveMode && (
@@ -68,12 +78,12 @@ export function CustomersPage() {
                   className={cn('h-3.5 w-3.5', isSyncing && 'animate-spin')}
                   aria-hidden="true"
                 />
-                {isSyncing ? 'Sync...' : 'Sync'}
+                {isSyncing ? t('customers.action.syncing') : t('customers.action.sync')}
               </Button>
             )}
             <Button size="sm" variant="primary" onClick={() => setModalOpen(true)}>
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-              Pelanggan
+              {t('customers.action.add')}
             </Button>
           </>
         }
@@ -82,7 +92,7 @@ export function CustomersPage() {
       <search className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
         <div className="relative flex-1">
           <label htmlFor="customer-search" className="sr-only">
-            Cari pelanggan
+            {t('customers.searchLabel')}
           </label>
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
@@ -94,7 +104,7 @@ export function CustomersPage() {
             type="search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Cari nama, username PPPoE, atau SN ONT..."
+            placeholder={t('customers.searchPlaceholder')}
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck={false}
@@ -105,7 +115,7 @@ export function CustomersPage() {
         <div className="flex w-full items-center gap-2 sm:w-56">
           <SlidersHorizontal className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
           <label htmlFor="scenario-filter" className="sr-only">
-            Filter status jaringan
+            {t('customers.filterLabel')}
           </label>
           <Select
             id="scenario-filter"
@@ -114,10 +124,12 @@ export function CustomersPage() {
             onChange={(e) => setScenarioFilter(e.target.value as ScenarioTag | '')}
             className="h-9 bg-surface-muted/85 text-sm"
           >
-            <option value="">{isLiveMode ? 'Semua Status' : 'Semua Skenario'}</option>
+            <option value="">
+              {isLiveMode ? t('customers.filterAllStatus') : t('customers.filterAllScenario')}
+            </option>
             {SCENARIO_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                {t(SCENARIO_LABEL_KEYS[opt.value])}
               </option>
             ))}
           </Select>
@@ -131,10 +143,10 @@ export function CustomersPage() {
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
-            <span>Gagal memuat data pelanggan.</span>
+            <span>{t('customers.loadError')}</span>
           </div>
           <Button size="sm" variant="outline" onClick={refetch}>
-            Coba Lagi
+            {t('common.retry')}
           </Button>
         </div>
       )}

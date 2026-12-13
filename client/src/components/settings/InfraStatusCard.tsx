@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { StatusPill } from '@/components/noc/StatusPill';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
+import { useI18n } from '@/contexts/I18nContext';
 import { cn } from '@/lib/utils';
 
 export interface InfraMetricItem {
@@ -32,6 +33,8 @@ export function InfraStatusCard({
   footerAction,
   error,
 }: InfraStatusCardProps) {
+  const { t } = useI18n();
+
   return (
     <SurfaceCard
       title={
@@ -45,7 +48,7 @@ export function InfraStatusCard({
           <Skeleton className="h-5 w-24" />
         ) : (
           <StatusPill
-            label={connected ? 'CONNECTED' : 'ERROR'}
+            label={connected ? t('settings.infra.connected') : t('settings.infra.error')}
             tone={connected ? 'emerald' : 'rose'}
           />
         )
