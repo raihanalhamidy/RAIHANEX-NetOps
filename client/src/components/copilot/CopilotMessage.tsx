@@ -126,7 +126,7 @@ export function MarkdownMessage({ content }: { content: string }) {
             </th>
           ),
           td: ({ children }) => (
-            <td className="border-b border-slate-800/70 px-3 py-2 text-slate-200 align-top">
+            <td className="border-b border-slate-800/70 px-3 py-2 text-slate-200 align-top whitespace-nowrap tabular-nums">
               {children}
             </td>
           ),
@@ -140,7 +140,7 @@ export function MarkdownMessage({ content }: { content: string }) {
               );
             }
             return (
-              <code className="rounded bg-slate-800/85 px-1.5 py-0.5 font-mono text-[13px] text-sky-300">
+              <code className="rounded bg-slate-800/85 px-1.5 py-0.5 font-mono text-[13px] text-sky-300 whitespace-nowrap">
                 {children}
               </code>
             );

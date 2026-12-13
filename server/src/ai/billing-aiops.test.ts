@@ -372,23 +372,28 @@ describe('AIOps Billing-Aware Copilot — Tools & HITL Execution', () => {
     );
   });
 
-  it('get_billing_overview mendelegasikan ke getBillingSummary + listInvoices dengan batas limit dan mencatat audit log', async () => {
+  it('get_billing_overview mendelegasikan ke getBillingSummary + listInvoices dengan breakdown total eksplisit dan mencatat audit log', async () => {
     mockGetBillingSummary.mockResolvedValueOnce({
       period: '2026-12',
-      totalInvoices: 2,
-      totalBilledAmount: 500_000,
+      totalInvoices: 3,
+      totalBilledAmount: 650_000,
       totalPaidAmount: 250_000,
-      totalOutstandingAmount: 250_000,
+      totalOutstandingAmount: 400_000,
       paidCount: 1,
-      unpaidCount: 0,
+      unpaidCount: 1,
       overdueCount: 1,
       voidCount: 0,
       isolatedCustomersCount: 1,
       totalCustomersCount: 14,
     });
+    mockState.invoiceLookupOverride = [
+      { status: 'overdue', amount: 250_000 },
+      { status: 'unpaid', amount: 150_000 },
+    ];
     mockListInvoices.mockResolvedValueOnce([
       {
         ...mockState.invoices[0],
+        amount: 250_000,
         customer: {
           id: UUID_CUST_1,
           fullName: 'Rina Marlina',
@@ -400,12 +405,15 @@ describe('AIOps Billing-Aware Copilot — Tools & HITL Execution', () => {
         payments: [],
       },
       {
-        ...mockState.invoices[1],
+        ...mockState.invoices[0],
+        id: UUID_INV_2,
+        invoiceNumber: 'INV-202612-0002',
+        amount: 175_000,
         customer: {
-          id: UUID_CUST_1,
-          fullName: 'Rina Marlina',
-          pppoeUsername: 'rina.marlina@raihanex.net',
-          phone: '081234560008',
+          id: UUID_CUST_2,
+          fullName: 'Hendra Wijaya',
+          pppoeUsername: 'hendra.wijaya@raihanex.net',
+          phone: '081234560007',
           billingStatus: 'isolated',
           billingDueDay: 10,
         },
@@ -423,12 +431,24 @@ describe('AIOps Billing-Aware Copilot — Tools & HITL Execution', () => {
     expect(mockGetBillingSummary).toHaveBeenCalledWith('2026-12');
     expect(mockListInvoices).toHaveBeenCalledWith({ period: '2026-12', status: 'overdue' });
     expect(res.total_matching_invoices).toBe(2);
+    expect(res.filtered_invoice_count).toBe(2);
+    expect(res.filtered_total_amount).toBe(425_000);
     expect(res.returned_count).toBe(1);
+    expect(res.outstanding_breakdown).toEqual({
+      unpaid_only_count: 1,
+      unpaid_only_amount: 150_000,
+      overdue_count: 1,
+      overdue_amount: 250_000,
+      total_outstanding_amount: 400_000,
+    });
     expect((res.invoices as unknown[]).length).toBe(1);
     expect(mockRecordAuditLog).toHaveBeenCalledWith(
       expect.objectContaining({
         eventType: 'tool_call',
-        details: expect.objectContaining({ tool: 'get_billing_overview' }),
+        details: expect.objectContaining({
+          tool: 'get_billing_overview',
+          filteredTotalAmount: 425_000,
+        }),
       })
     );
   });

@@ -183,27 +183,57 @@ export function createBillingTools(sessionId: string | null) {
           .describe('Jumlah maksimal baris tagihan yang dikembalikan (1-50, default 20)'),
       }),
       execute: async ({ billing_period, status, limit }) => {
-        const [summary, invoiceRows] = await Promise.all([
+        const openConditions = [inArray(invoices.status, ['unpaid', 'overdue'])];
+        if (billing_period) {
+          openConditions.push(eq(invoices.billingPeriod, billing_period));
+        }
+
+        const [summary, invoiceRows, openPeriodInvoices] = await Promise.all([
           getBillingSummary(billing_period),
           listInvoices({
             period: billing_period,
             status: status === 'all' ? undefined : status,
           }),
+          db
+            .select({
+              status: invoices.status,
+              amount: invoices.amount,
+            })
+            .from(invoices)
+            .where(and(...openConditions)),
         ]);
 
+        let unpaidOnlyCount = 0;
+        let unpaidOnlyAmount = 0;
+        let overdueCount = 0;
+        let overdueAmount = 0;
+
+        for (const row of openPeriodInvoices) {
+          if (row.status === 'overdue') {
+            overdueCount += 1;
+            overdueAmount += row.amount;
+          } else {
+            unpaidOnlyCount += 1;
+            unpaidOnlyAmount += row.amount;
+          }
+        }
+
+        const filteredInvoiceCount = invoiceRows.length;
+        const filteredTotalAmount = invoiceRows.reduce((sum, inv) => sum + inv.amount, 0);
         const sliced = invoiceRows.slice(0, limit);
 
         await recordAuditLog({
           customerId: null,
           sessionId,
           eventType: 'tool_call',
-          summary: `Tool get_billing_overview dipanggil (periode: ${billing_period ?? 'semua'}, status: ${status}, cocok: ${invoiceRows.length} invoice).`,
+          summary: `Tool get_billing_overview dipanggil (periode: ${billing_period ?? 'semua'}, status: ${status}, cocok: ${filteredInvoiceCount} invoice).`,
           details: {
             tool: 'get_billing_overview',
             billingPeriod: billing_period ?? null,
             status,
             limit,
-            totalMatching: invoiceRows.length,
+            totalMatching: filteredInvoiceCount,
+            filteredTotalAmount,
           },
         });
 
@@ -211,8 +241,17 @@ export function createBillingTools(sessionId: string | null) {
           billing_period: billing_period ?? null,
           status_filter: status,
           summary,
-          total_matching_invoices: invoiceRows.length,
+          total_matching_invoices: filteredInvoiceCount,
+          filtered_invoice_count: filteredInvoiceCount,
+          filtered_total_amount: filteredTotalAmount,
           returned_count: sliced.length,
+          outstanding_breakdown: {
+            unpaid_only_count: unpaidOnlyCount,
+            unpaid_only_amount: unpaidOnlyAmount,
+            overdue_count: overdueCount,
+            overdue_amount: overdueAmount,
+            total_outstanding_amount: unpaidOnlyAmount + overdueAmount,
+          },
           invoices: sliced.map((inv) => ({
             invoice_id: inv.id,
             invoice_number: inv.invoiceNumber,
