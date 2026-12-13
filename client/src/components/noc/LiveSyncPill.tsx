@@ -31,14 +31,14 @@ export function LiveSyncPill({
   return (
     <div
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/90 px-2.5 py-1 text-xs text-slate-300',
+        'inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-surface-muted/85 px-2.5 py-1 text-xs text-zinc-300',
         className
       )}
     >
       <span
         className={cn(
           'h-1.5 w-1.5 shrink-0 rounded-full',
-          lastSyncedAt ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'
+          lastSyncedAt ? 'bg-emerald-400 animate-pulse' : 'bg-zinc-500'
         )}
         aria-hidden="true"
       />
@@ -53,10 +53,10 @@ export function LiveSyncPill({
           disabled={isSyncing}
           aria-label="Sinkronkan sekarang"
           title="Sinkronkan sekarang"
-          className="ml-0.5 rounded-full p-0.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-sky-400 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
+          className="ml-0.5 rounded-full p-0.5 text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-accent-soft disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
         >
           <RefreshCw
-            className={cn('h-3 w-3', isSyncing && 'animate-spin text-sky-400')}
+            className={cn('h-3 w-3', isSyncing && 'animate-spin text-accent-soft')}
             aria-hidden="true"
           />
         </button>

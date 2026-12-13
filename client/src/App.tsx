@@ -26,9 +26,9 @@ const queryClient = new QueryClient({
 
 function AuthLoadingScreen() {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-slate-950 text-slate-300">
-      <div className="flex items-center gap-2.5 rounded-xl border border-slate-800/80 bg-slate-900/70 px-4 py-3 text-xs font-medium">
-        <Loader2 className="h-4 w-4 animate-spin text-sky-400" aria-hidden="true" />
+    <div className="flex min-h-dvh items-center justify-center bg-transparent text-zinc-300">
+      <div className="glass-panel flex items-center gap-2.5 rounded-xl px-4 py-3 text-xs font-medium">
+        <Loader2 className="h-4 w-4 animate-spin text-accent-soft" aria-hidden="true" />
         <span>Memverifikasi sesi...</span>
       </div>
     </div>

@@ -44,9 +44,9 @@ export function CopilotPage() {
   };
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-slate-950 overflow-hidden">
+    <div className="flex h-full min-h-0 flex-col bg-transparent overflow-hidden">
       {/* Top Bar Minimalis */}
-      <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-800/80 bg-slate-950/90 px-3 sm:px-4">
+      <header className="glass-panel sticky top-0 z-20 flex h-14 shrink-0 items-center justify-between gap-3 border-x-0 border-t-0 border-b border-white/[0.08] px-3 sm:px-4">
         <div className="flex items-center gap-2.5 min-w-0">
           <Button
             size="sm"
@@ -66,20 +66,20 @@ export function CopilotPage() {
             <span className="hidden sm:inline">Riwayat</span>
           </Button>
 
-          <div className="h-4 w-px bg-slate-800 shrink-0" aria-hidden="true" />
+          <div className="h-4 w-px bg-white/10 shrink-0" aria-hidden="true" />
 
           <h1
             title={chat.activeTitle}
-            className="truncate text-sm font-semibold text-slate-100 max-w-[140px] sm:max-w-[260px] md:max-w-sm"
+            className="truncate text-sm font-semibold text-zinc-100 max-w-[140px] sm:max-w-[260px] md:max-w-sm"
           >
             {chat.activeTitle}
           </h1>
 
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-slate-800 bg-slate-900/80 px-2 py-0.5 text-[11px] font-medium text-slate-300">
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-white/10 bg-surface-muted/85 px-2 py-0.5 text-[11px] font-medium text-zinc-300">
             <span
               className={cn(
                 'h-1.5 w-1.5 rounded-full',
-                chat.isStreaming ? 'bg-sky-400 animate-pulse' : 'bg-emerald-400'
+                chat.isStreaming ? 'bg-accent-soft animate-pulse' : 'bg-emerald-400'
               )}
               aria-hidden="true"
             />
@@ -93,7 +93,7 @@ export function CopilotPage() {
             variant="outline"
             disabled={chat.isStreaming}
             onClick={startNewChat}
-            className="whitespace-nowrap border-slate-700/80"
+            className="whitespace-nowrap border-white/12"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             <span className="hidden sm:inline">Chat Baru</span>
@@ -113,14 +113,14 @@ export function CopilotPage() {
             className={cn(
               'whitespace-nowrap',
               chat.pendingActions.length > 0
-                ? 'border-amber-500/40 bg-amber-500/10 text-amber-200 hover:bg-amber-500/20'
-                : 'border-slate-700/80'
+                ? 'border-amber-500/40 bg-amber-500/12 text-amber-200 hover:bg-amber-500/20'
+                : 'border-white/12'
             )}
           >
             <ShieldAlert
               className={cn(
                 'h-3.5 w-3.5',
-                chat.pendingActions.length > 0 ? 'text-amber-400' : 'text-slate-400'
+                chat.pendingActions.length > 0 ? 'text-amber-400' : 'text-zinc-400'
               )}
               aria-hidden="true"
             />
@@ -129,8 +129,8 @@ export function CopilotPage() {
               className={cn(
                 'inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 font-mono text-[11px] font-semibold tabular-nums',
                 chat.pendingActions.length > 0
-                  ? 'bg-amber-500 text-slate-950 animate-pulse'
-                  : 'bg-slate-800 text-slate-400'
+                  ? 'bg-amber-500 text-zinc-950 animate-pulse'
+                  : 'bg-white/[0.08] text-zinc-400'
               )}
             >
               {chat.pendingActions.length}
@@ -156,7 +156,7 @@ export function CopilotPage() {
         {/* Kolom Tengah: Percakapan + Floating Composer */}
         <section
           aria-label="Area percakapan AI Copilot"
-          className="flex min-w-0 flex-1 flex-col min-h-0 bg-slate-950"
+          className="flex min-w-0 flex-1 flex-col min-h-0 bg-transparent"
         >
           <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain [scrollbar-gutter:stable]">
             <div className="mx-auto flex min-h-full w-full max-w-3xl flex-col px-4 py-6">

@@ -40,12 +40,12 @@ export function InlineActionCard({
   return (
     <div
       className={cn(
-        'rounded-xl border p-3.5 space-y-2.5 transition-colors',
-        isPending
-          ? 'border-amber-500/35 bg-slate-900/75'
+        'surface-solid rounded-xl p-3.5 space-y-2.5 transition-colors',
+        presentation.warning
+          ? 'border-amber-500/35'
           : isFailed
-            ? 'border-rose-500/35 bg-slate-900/70'
-            : 'border-slate-800/80 bg-slate-900/60'
+            ? 'border-rose-500/35'
+            : 'border-white/10'
       )}
     >
       {/* Header: label aksi + pelanggan + maksimal 1 StatusPill */}
@@ -58,17 +58,17 @@ export function InlineActionCard({
             )}
             aria-hidden="true"
           />
-          <span className="text-xs font-semibold text-slate-100">
+          <span className="text-xs font-semibold text-zinc-100">
             {presentation.label}
           </span>
-          <span className="text-slate-600" aria-hidden="true">
+          <span className="text-zinc-600" aria-hidden="true">
             •
           </span>
-          <span className="truncate text-xs font-medium text-slate-200">
+          <span className="truncate text-xs font-medium text-zinc-200">
             {customerName}
           </span>
           {pppoeUsername && (
-            <span className="truncate font-mono text-[11px] tabular-nums text-slate-400">
+            <span className="truncate font-mono text-[11px] tabular-nums text-zinc-400">
               {pppoeUsername}
             </span>
           )}
@@ -80,21 +80,21 @@ export function InlineActionCard({
       {/* Body: alasan + parameter ringkas + peringatan billing jika ada */}
       <div className="space-y-2">
         {reason && (
-          <p className="text-xs leading-relaxed text-slate-300">{reason}</p>
+          <p className="text-xs leading-relaxed text-zinc-300">{reason}</p>
         )}
 
         {presentation.fields.length > 0 && (
-          <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 rounded-lg border border-slate-800/70 bg-slate-950/60 px-3 py-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-x-4 gap-y-1.5 rounded-lg border border-white/[0.06] bg-surface-muted/80 px-3 py-2 sm:grid-cols-2">
             {presentation.fields.map((field) =>
               field.fullWidth ? (
                 <div
                   key={`${field.label}-${field.value}`}
-                  className="sm:col-span-2 flex flex-col gap-0.5 border-t border-slate-800/60 pt-1.5 first:border-t-0 first:pt-0 text-[11px] min-w-0"
+                  className="sm:col-span-2 flex flex-col gap-0.5 border-t border-white/[0.06] pt-1.5 first:border-t-0 first:pt-0 text-[11px] min-w-0"
                 >
-                  <span className="text-slate-400">{field.label}</span>
+                  <span className="text-zinc-400">{field.label}</span>
                   <span
                     className={cn(
-                      'break-words text-left leading-relaxed text-slate-200',
+                      'break-words text-left leading-relaxed text-zinc-200',
                       field.mono && 'font-mono tabular-nums'
                     )}
                   >
@@ -106,11 +106,11 @@ export function InlineActionCard({
                   key={`${field.label}-${field.value}`}
                   className="flex items-baseline justify-between gap-2 text-[11px] min-w-0"
                 >
-                  <span className="shrink-0 text-slate-400">{field.label}</span>
+                  <span className="shrink-0 text-zinc-400">{field.label}</span>
                   <span
                     title={field.value}
                     className={cn(
-                      'truncate text-right text-slate-200',
+                      'truncate text-right text-zinc-200',
                       field.mono && 'font-mono tabular-nums'
                     )}
                   >
@@ -123,7 +123,7 @@ export function InlineActionCard({
         )}
 
         {presentation.warning && (
-          <div className="flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-300">
+          <div className="flex items-start gap-2 rounded-lg border border-amber-500/35 bg-amber-500/12 px-2.5 py-1.5 text-[11px] text-amber-300">
             <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
             <span>{presentation.warning}</span>
           </div>
@@ -132,7 +132,7 @@ export function InlineActionCard({
 
       {/* Footer: tombol persetujuan 1-klik saat pending */}
       {isPending && (
-        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-slate-800/60 pt-2.5">
+        <div className="flex flex-wrap items-center justify-end gap-2 border-t border-white/[0.07] pt-2.5">
           <Button
             size="sm"
             variant="danger"

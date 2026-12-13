@@ -30,7 +30,7 @@ export function RamUsageBar({ usagePct, showBar = true, className }: RamUsageBar
           aria-valuenow={pct}
           aria-valuemin={0}
           aria-valuemax={100}
-          className="h-1 flex-1 min-w-[40px] overflow-hidden rounded-full bg-slate-800"
+          className="h-1 flex-1 min-w-[40px] overflow-hidden rounded-full bg-white/[0.08]"
         >
           <div
             className={cn('h-full rounded-full transition-all duration-300', TONE_BAR_CLASSES[tone])}

@@ -11,6 +11,7 @@ import {
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import {
+  SCENARIO_STATUS_MAP,
   TONE_HEX_COLORS,
   getScenarioChartColor,
   getScenarioShortLabel,
@@ -26,13 +27,16 @@ interface NetworkChartsPanelProps {
 }
 
 const TOOLTIP_STYLE = {
-  backgroundColor: '#0f172a',
-  border: '1px solid #334155',
-  borderRadius: '0.5rem',
-  color: '#f1f5f9',
+  backgroundColor: '#140f12',
+  border: '1px solid rgba(255, 255, 255, 0.12)',
+  borderRadius: '10px',
+  color: '#f4f4f5',
   fontSize: '12px',
   fontFamily: 'var(--font-mono)',
 };
+
+const getBarColor = (rawName: string) =>
+  rawName in SCENARIO_STATUS_MAP ? getScenarioChartColor(rawName) : TONE_HEX_COLORS.crimson;
 
 export function NetworkChartsPanel({
   scenarioDistribution,
@@ -83,7 +87,7 @@ export function NetworkChartsPanel({
       ) : (
         <>
           <div>
-            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <h3 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               Distribusi Status
             </h3>
             <div className="h-40 w-full min-w-0">
@@ -92,31 +96,32 @@ export function NetworkChartsPanel({
                   data={statusChartData}
                   margin={{ top: 4, right: 8, left: -22, bottom: 0 }}
                 >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" vertical={false} />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="rgba(255, 255, 255, 0.06)"
+                    vertical={false}
+                  />
                   <XAxis
                     dataKey="label"
-                    tick={{ fill: '#94a3b8', fontSize: 10, fontFamily: 'var(--font-mono)' }}
-                    axisLine={{ stroke: '#334155' }}
+                    tick={{ fill: '#a1a1aa', fontSize: 10, fontFamily: 'var(--font-mono)' }}
+                    axisLine={{ stroke: 'rgba(255, 255, 255, 0.10)' }}
                     tickLine={false}
                     interval="preserveStartEnd"
                   />
                   <YAxis
                     allowDecimals={false}
-                    tick={{ fill: '#94a3b8', fontSize: 10, fontFamily: 'var(--font-mono)' }}
+                    tick={{ fill: '#a1a1aa', fontSize: 10, fontFamily: 'var(--font-mono)' }}
                     axisLine={false}
                     tickLine={false}
                   />
                   <Tooltip
-                    cursor={{ fill: 'rgba(148, 163, 184, 0.08)' }}
+                    cursor={{ fill: 'rgba(255, 255, 255, 0.04)' }}
                     contentStyle={TOOLTIP_STYLE}
                     formatter={(value: number) => [`${value}`, 'Perangkat']}
                   />
                   <Bar dataKey="count" name="Perangkat" radius={[4, 4, 0, 0]}>
                     {statusChartData.map((entry) => (
-                      <Cell
-                        key={entry.rawName}
-                        fill={getScenarioChartColor(entry.rawName)}
-                      />
+                      <Cell key={entry.rawName} fill={getBarColor(entry.rawName)} />
                     ))}
                   </Bar>
                 </BarChart>
@@ -124,19 +129,19 @@ export function NetworkChartsPanel({
             </div>
           </div>
 
-          <div className="border-t border-slate-800/60 pt-3.5">
+          <div className="border-t border-white/[0.07] pt-3.5">
             <div className="mb-2 flex items-center justify-between gap-2">
-              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+              <h3 className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
                 Top Trafik (Mbps)
               </h3>
               {isAllOnlineIdle && (
-                <span className="font-mono text-[10px] text-slate-500">
+                <span className="font-mono text-[10px] text-zinc-500">
                   Pelanggan online idle (0 Mbps)
                 </span>
               )}
             </div>
             {topTrafficData.length === 0 ? (
-              <div className="flex h-36 items-center justify-center rounded-lg border border-dashed border-slate-800/80 bg-slate-950/40 text-xs text-slate-500">
+              <div className="flex h-36 items-center justify-center rounded-lg border border-dashed border-white/10 bg-surface-muted/50 text-xs text-zinc-500">
                 Tidak ada pelanggan PPPoE online.
               </div>
             ) : (
@@ -147,24 +152,28 @@ export function NetworkChartsPanel({
                     layout="vertical"
                     margin={{ top: 0, right: 12, left: 4, bottom: 0 }}
                   >
-                    <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" horizontal={false} />
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(255, 255, 255, 0.06)"
+                      horizontal={false}
+                    />
                     <XAxis
                       type="number"
                       domain={isAllOnlineIdle ? [0, 1] : [0, 'auto']}
-                      tick={{ fill: '#94a3b8', fontSize: 10, fontFamily: 'var(--font-mono)' }}
-                      axisLine={{ stroke: '#334155' }}
+                      tick={{ fill: '#a1a1aa', fontSize: 10, fontFamily: 'var(--font-mono)' }}
+                      axisLine={{ stroke: 'rgba(255, 255, 255, 0.10)' }}
                       tickLine={false}
                     />
                     <YAxis
                       type="category"
                       dataKey="name"
                       width={64}
-                      tick={{ fill: '#cbd5e1', fontSize: 11 }}
+                      tick={{ fill: '#e4e4e7', fontSize: 11 }}
                       axisLine={false}
                       tickLine={false}
                     />
                     <Tooltip
-                      cursor={{ fill: 'rgba(56, 189, 248, 0.08)' }}
+                      cursor={{ fill: 'rgba(220, 38, 38, 0.08)' }}
                       contentStyle={TOOLTIP_STYLE}
                       labelFormatter={(_label, payload) => {
                         const row = payload?.[0]?.payload as { fullName?: string } | undefined;
@@ -174,7 +183,7 @@ export function NetworkChartsPanel({
                     />
                     <Bar
                       dataKey="traffic"
-                      fill={TONE_HEX_COLORS.sky}
+                      fill={TONE_HEX_COLORS.crimson}
                       radius={[0, 4, 4, 0]}
                     />
                   </BarChart>

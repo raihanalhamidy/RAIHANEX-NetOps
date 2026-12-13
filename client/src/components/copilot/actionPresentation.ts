@@ -7,14 +7,14 @@ import {
 } from '@/types/netops';
 
 export const ACTION_BADGE_VARIANT: Record<ActionType, BadgeVariant> = {
-  kick_pppoe: 'sky',
+  kick_pppoe: 'crimson',
   reboot_ont: 'amber',
   open_isolation: 'emerald',
-  boost_bandwidth: 'sky',
+  boost_bandwidth: 'crimson',
   create_ticket: 'rose',
   isolate_customer: 'violet',
   extend_due_date: 'amber',
-  create_single_invoice: 'sky',
+  create_single_invoice: 'crimson',
   pay_invoice: 'emerald',
 };
 

@@ -52,24 +52,24 @@ export function ActiveAlertsPanel({
           />
         </div>
       ) : (
-        <div className="max-h-[372px] divide-y divide-slate-800/60 overflow-y-auto overflow-x-hidden overscroll-contain">
+        <div className="max-h-[372px] divide-y divide-white/[0.06] overflow-y-auto overflow-x-hidden overscroll-contain">
           {alerts.map((alert, idx) => {
             const ramEval = evaluateRamUsage(alert.ontRamUsagePct);
 
             return (
               <div
                 key={alert.customerId}
-                className="flex items-center justify-between gap-2.5 px-4 py-2.5 transition-colors hover:bg-slate-800/30"
+                className="flex items-center justify-between gap-2.5 px-4 py-2.5 transition-colors hover:bg-white/[0.03]"
               >
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex items-center gap-2 min-w-0">
-                    <span className="truncate text-sm font-semibold text-slate-100">
+                    <span className="truncate text-sm font-semibold text-zinc-100">
                       {alert.fullName}
                     </span>
                     <StatusPill scenario={alert.scenarioTag} className="shrink-0" />
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums text-slate-400 min-w-0">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-[11px] tabular-nums text-zinc-400 min-w-0">
                     <span className="truncate">{alert.ontSn}</span>
                     <RxPowerBadge
                       rxPowerDbm={alert.rxPowerDbm}
@@ -79,7 +79,7 @@ export function ActiveAlertsPanel({
                     <span className={cn('whitespace-nowrap', TONE_TEXT_CLASSES[ramEval.tone])}>
                       RAM {ramEval.pct}%
                     </span>
-                    <span className="whitespace-nowrap text-slate-300">
+                    <span className="whitespace-nowrap text-zinc-300">
                       {alert.currentTrafficMbps.toFixed(1)}/{alert.speedMbps} Mbps
                     </span>
                   </div>

@@ -13,10 +13,7 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
     return (
       <section aria-label="Ringkasan KPI" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4 space-y-2"
-          >
+          <div key={i} className="glass-panel rounded-xl p-4 space-y-2">
             <Skeleton className="h-3 w-20" />
             <Skeleton className="h-7 w-16" />
             <Skeleton className="h-3 w-24" />
@@ -48,28 +45,28 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
       ? 'bg-rose-500'
       : avgUtilizationPct >= 70
         ? 'bg-amber-500'
-        : 'bg-sky-500';
+        : 'bg-accent';
 
   return (
     <section aria-label="Ringkasan KPI" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             PELANGGAN
           </span>
-          <Users className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+          <Users className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
         </div>
-        <div className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-slate-100">
+        <div className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-zinc-100">
           {totalCustomers}
         </div>
-        <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
-          PPPoE: <span className="text-slate-200">{onlinePppoeCount}/{totalCustomers}</span>
+        <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
+          PPPoE: <span className="text-zinc-200">{onlinePppoeCount}/{totalCustomers}</span>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             NORMAL
           </span>
           <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
@@ -77,14 +74,14 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
         <div className="mt-1.5 font-mono text-2xl font-bold tabular-nums text-emerald-400">
           {onlineNormalCount}
         </div>
-        <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
-          Tiket: <span className="text-slate-200">{openTicketsCount}</span>
+        <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
+          Tiket: <span className="text-zinc-200">{openTicketsCount}</span>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             ALERT
           </span>
           <AlertTriangle
@@ -102,24 +99,24 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
         <div className={cn('mt-1.5 font-mono text-2xl font-bold tabular-nums', alertColor)}>
           {alertCount}
         </div>
-        <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
+        <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
           Kritis:{' '}
-          <span className={criticalAlertCount > 0 ? 'text-rose-400 font-semibold' : 'text-slate-200'}>
+          <span className={criticalAlertCount > 0 ? 'text-rose-400 font-semibold' : 'text-zinc-200'}>
             {criticalAlertCount}
           </span>
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="glass-panel rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             TRAFIK
           </span>
-          <Activity className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+          <Activity className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
         </div>
-        <div className="mt-1.5 truncate font-mono text-lg sm:text-xl font-bold tabular-nums text-sky-400">
+        <div className="mt-1.5 truncate font-mono text-lg sm:text-xl font-bold tabular-nums text-zinc-100">
           {totalTrafficMbps.toFixed(1)}
-          <span className="text-xs font-normal text-slate-400"> / {totalCapacityMbps} Mbps</span>
+          <span className="text-xs font-normal text-zinc-400"> / {totalCapacityMbps} Mbps</span>
         </div>
         <div className="mt-2 flex items-center gap-2">
           <div
@@ -128,14 +125,14 @@ export function KpiStrip({ kpi, isLoading }: KpiStripProps) {
             aria-valuenow={avgUtilizationPct}
             aria-valuemin={0}
             aria-valuemax={100}
-            className="h-1 flex-1 overflow-hidden rounded-full bg-slate-800"
+            className="h-1 flex-1 overflow-hidden rounded-full bg-white/[0.08]"
           >
             <div
               className={cn('h-full rounded-full transition-all duration-300', trafficBarColor)}
               style={{ width: `${avgUtilizationPct}%` }}
             />
           </div>
-          <span className="font-mono text-[11px] tabular-nums text-slate-300">
+          <span className="font-mono text-[11px] tabular-nums text-zinc-300">
             {avgUtilizationPct}%
           </span>
         </div>

@@ -42,12 +42,12 @@ export function PendingActionsPanel({
       ) : actions.length === 0 ? (
         <div className="p-4">
           <EmptyState
-            icon={<Bot className="h-4 w-4 text-slate-400" aria-hidden="true" />}
+            icon={<Bot className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
             message="Tidak ada usulan aksi AI menunggu persetujuan"
           />
         </div>
       ) : (
-        <div className="divide-y divide-slate-800/60">
+        <div className="p-3 space-y-2">
           {actions.map((action, idx) => {
             const isBusy = busyActionId === action.id;
             const tooltipSide = idx === 0 ? 'bottom' : 'top';
@@ -55,19 +55,19 @@ export function PendingActionsPanel({
             return (
               <div
                 key={action.id}
-                className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-slate-800/30"
+                className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] bg-surface-muted/80 px-3.5 py-2.5 transition-colors hover:border-white/15"
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusPill label={presentation.label} tone={presentation.variant} />
-                    <span className="truncate text-sm font-semibold text-slate-100">
+                    <span className="truncate text-sm font-semibold text-zinc-100">
                       {action.customer.fullName}
                     </span>
-                    <span className="font-mono text-[11px] tabular-nums text-slate-400">
+                    <span className="font-mono text-[11px] tabular-nums text-zinc-400">
                       {action.customer.ontSn}
                     </span>
                   </div>
-                  <p title={action.reason} className="truncate text-xs text-slate-400">
+                  <p title={action.reason} className="truncate text-xs text-zinc-400">
                     {action.reason}
                   </p>
                   {presentation.warning && (
