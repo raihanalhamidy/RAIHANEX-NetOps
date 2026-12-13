@@ -102,12 +102,12 @@ export function Dialog({
       aria-labelledby={titleId}
       {...({ closedby: disableDismiss ? 'none' : 'any' } as Record<string, string>)}
       className={cn(
-        'm-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border border-slate-800 bg-slate-900 p-0 text-slate-100 shadow-2xl open:flex open:flex-col',
+        'glass-panel-strong m-auto w-[calc(100%-2rem)] max-w-lg rounded-xl border-white/10 p-0 text-zinc-100 shadow-2xl open:flex open:flex-col',
         className
       )}
     >
-      <div className="flex items-center justify-between border-b border-slate-800 px-5 py-4">
-        <h1 id={titleId} className="text-base font-semibold text-slate-100">
+      <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+        <h1 id={titleId} className="text-base font-semibold text-zinc-100">
           {title}
         </h1>
         <button
@@ -117,7 +117,7 @@ export function Dialog({
             if (!disableDismiss) dialogRef.current?.close();
           }}
           aria-label={t('common.closeDialog')}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 transition-colors hover:bg-slate-800 hover:text-slate-100 focus-visible:outline-2 focus-visible:outline-sky-500 cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-zinc-400 transition-colors hover:bg-white/[0.08] hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-accent-soft cursor-pointer disabled:cursor-not-allowed disabled:opacity-45"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

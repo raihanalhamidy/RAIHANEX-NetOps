@@ -12,16 +12,16 @@ export function EmptyState({ icon, message, action, className }: EmptyStateProps
   return (
     <div
       className={cn(
-        'flex flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-slate-800/80 bg-slate-950/40 px-4 py-8 text-center',
+        'flex flex-col items-center justify-center gap-2.5 rounded-xl border border-dashed border-white/10 bg-surface-muted/50 px-4 py-8 text-center',
         className
       )}
     >
       {icon && (
-        <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-slate-800 bg-slate-900 text-slate-400">
+        <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-surface-elevated text-zinc-400">
           {icon}
         </div>
       )}
-      <p className="text-xs font-medium text-slate-400">{message}</p>
+      <p className="text-xs font-medium text-zinc-400">{message}</p>
       {action && <div className="pt-1">{action}</div>}
     </div>
   );

@@ -5,12 +5,13 @@ type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 
 type ButtonSize = 'sm' | 'md' | 'icon';
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
-  primary: 'bg-sky-500 text-slate-950 hover:bg-sky-400 font-semibold',
-  secondary: 'bg-slate-800 text-slate-100 hover:bg-slate-700 border border-slate-700',
-  outline: 'border border-slate-700 bg-transparent text-slate-200 hover:bg-slate-800',
-  ghost: 'bg-transparent text-slate-300 hover:bg-slate-800 hover:text-slate-100',
-  danger: 'bg-rose-500/15 text-rose-400 border border-rose-500/30 hover:bg-rose-500/25',
-  success: 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/25',
+  primary:
+    'bg-accent text-white hover:bg-accent-hover border border-white/10 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] font-semibold',
+  secondary: 'bg-surface-elevated text-zinc-100 hover:bg-white/10 border border-white/10',
+  outline: 'border border-white/12 bg-transparent text-zinc-200 hover:bg-white/[0.06]',
+  ghost: 'bg-transparent text-zinc-300 hover:bg-white/[0.06] hover:text-zinc-100',
+  danger: 'bg-rose-500/12 text-rose-300 border border-rose-500/35 hover:bg-rose-500/22',
+  success: 'bg-emerald-500/12 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-500/22',
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
@@ -35,7 +36,7 @@ export function Button({
     <button
       type={type}
       className={cn(
-        'inline-flex items-center justify-center gap-2 font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500',
+        'inline-flex items-center justify-center gap-2 font-medium transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-soft',
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
         className

@@ -61,11 +61,7 @@ export function AppShell({ children }: AppShellProps) {
   const navItems = [
     { to: '/', label: t('nav.dashboard'), icon: LayoutDashboard, end: true },
     { to: '/copilot', label: t('nav.copilot'), icon: Bot, badge: pendingCount },
-    {
-      to: '/customers',
-      label: isLiveMode ? t('nav.customers') : t('nav.customersSim'),
-      icon: Users,
-    },
+    { to: '/customers', label: isLiveMode ? t('nav.customers') : t('nav.customersSim'), icon: Users },
     { to: '/billing', label: t('nav.billing'), icon: Receipt },
     { to: '/tickets', label: t('nav.tickets'), icon: Ticket },
     { to: '/audit-logs', label: t('nav.auditLogs'), icon: FileClock },
@@ -73,23 +69,19 @@ export function AppShell({ children }: AppShellProps) {
   ];
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-slate-900/90 border-r border-slate-800/80">
+    <div className="glass-panel flex h-full flex-col justify-between border-y-0 border-l-0 border-r border-white/[0.08]">
       <div>
-        <div className="flex items-center justify-between gap-2 border-b border-slate-800/60 px-4 py-3.5">
+        <div className="flex items-center justify-between gap-2 border-b border-white/[0.07] px-4 py-3.5">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent/15 border border-accent/35 text-accent-soft">
               <Network className="h-4 w-4" aria-hidden="true" />
             </div>
             <div className="min-w-0">
-              <div className="truncate text-sm font-bold tracking-tight text-slate-100">
+              <div className="truncate text-sm font-bold tracking-tight text-zinc-100">
                 RAIHANEX NetOps
               </div>
               <div className="mt-0.5 flex items-center gap-1.5">
-                <StatusPill
-                  label={networkMode}
-                  tone={isLiveMode ? 'emerald' : 'amber'}
-                  pulse={isLiveMode}
-                />
+                <StatusPill label={networkMode} tone={isLiveMode ? 'emerald' : 'amber'} pulse={isLiveMode} />
               </div>
             </div>
           </div>
@@ -98,7 +90,7 @@ export function AppShell({ children }: AppShellProps) {
             type="button"
             onClick={() => setMobileOpen(false)}
             aria-label={t('nav.closeMenu')}
-            className="lg:hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+            className="lg:hidden rounded-lg p-1.5 text-zinc-400 hover:bg-white/[0.06] hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-accent-soft"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
@@ -115,10 +107,10 @@ export function AppShell({ children }: AppShellProps) {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   cn(
-                    'flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors',
+                    'flex items-center justify-between gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-accent-soft',
                     isActive
-                      ? 'bg-sky-500/15 text-sky-400 border border-sky-500/30'
-                      : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100 border border-transparent'
+                      ? 'bg-accent/15 text-zinc-50 border border-accent/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]'
+                      : 'text-zinc-400 hover:bg-white/[0.05] hover:text-zinc-100 border border-transparent'
                   )
                 }
               >
@@ -127,7 +119,7 @@ export function AppShell({ children }: AppShellProps) {
                   <span className="truncate">{item.label}</span>
                 </span>
                 {typeof item.badge === 'number' && item.badge > 0 && (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sky-500 px-1.5 font-mono text-[11px] font-semibold tabular-nums text-slate-950">
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 font-mono text-[11px] font-semibold tabular-nums text-white">
                     {item.badge}
                   </span>
                 )}
@@ -137,15 +129,15 @@ export function AppShell({ children }: AppShellProps) {
         </nav>
       </div>
 
-      <div className="border-t border-slate-800/60 p-3 space-y-2">
+      <div className="border-t border-white/[0.07] p-3 space-y-2">
         <InfraHealthStrip items={indicators} />
 
         <div className="flex items-center justify-between px-1">
-          <span className="text-[11px] font-medium text-slate-500">{t('nav.language')}</span>
+          <span className="text-[11px] font-medium text-zinc-500">{t('nav.language')}</span>
           <div
             role="group"
             aria-label={t('nav.language')}
-            className="inline-flex rounded-md border border-slate-800 bg-slate-950/80 p-0.5 font-mono text-[10px]"
+            className="inline-flex rounded-md border border-white/[0.08] bg-surface-muted/80 p-0.5 font-mono text-[10px]"
           >
             {(['id', 'en'] as const).map((code) => (
               <button
@@ -156,8 +148,8 @@ export function AppShell({ children }: AppShellProps) {
                 className={cn(
                   'rounded px-2 py-0.5 font-semibold uppercase transition-colors cursor-pointer',
                   locale === code
-                    ? 'bg-sky-500/20 text-sky-300'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'bg-accent/20 text-zinc-100 border border-accent/30'
+                    : 'border border-transparent text-zinc-400 hover:text-zinc-200'
                 )}
               >
                 {code}
@@ -167,14 +159,11 @@ export function AppShell({ children }: AppShellProps) {
         </div>
 
         {user && (
-          <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-800/80 bg-slate-950/60 px-2.5 py-2">
+          <div className="flex items-center justify-between gap-2 rounded-lg border border-white/[0.08] bg-surface-muted/70 px-2.5 py-2">
             <div className="min-w-0">
-              <div className="truncate text-xs font-semibold text-slate-100">{user.name}</div>
+              <div className="truncate text-xs font-semibold text-zinc-100">{user.name}</div>
               <div className="mt-1 flex items-center gap-1.5">
-                <StatusPill
-                  label={user.role}
-                  tone={user.role === 'admin' ? 'sky' : 'slate'}
-                />
+                <StatusPill label={user.role} tone={user.role === 'admin' ? 'crimson' : 'slate'} />
               </div>
             </div>
 
@@ -184,7 +173,7 @@ export function AppShell({ children }: AppShellProps) {
               onClick={() => void handleLogout()}
               title={t('nav.logout')}
               aria-label={t('nav.logoutAria')}
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-slate-800 bg-slate-900 px-2.5 text-xs font-medium text-slate-300 transition-colors hover:border-rose-500/30 hover:bg-rose-500/10 hover:text-rose-300 disabled:opacity-50 cursor-pointer"
+              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-surface-elevated px-2.5 text-xs font-medium text-zinc-300 transition-colors hover:border-rose-500/35 hover:bg-rose-500/12 hover:text-rose-300 focus-visible:outline-2 focus-visible:outline-accent-soft disabled:opacity-50 cursor-pointer"
             >
               <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('nav.logout')}</span>
@@ -198,26 +187,22 @@ export function AppShell({ children }: AppShellProps) {
   return (
     <div
       className={cn(
-        'bg-slate-950 text-slate-100 flex flex-col lg:flex-row',
+        'bg-transparent text-zinc-100 flex flex-col lg:flex-row',
         isCopilotRoute ? 'h-dvh overflow-hidden' : 'min-h-screen'
       )}
     >
       {/* Mobile Header */}
-      <header className="sticky top-0 z-30 shrink-0 flex items-center justify-between border-b border-slate-800 bg-slate-950/95 px-4 py-3 backdrop-blur lg:hidden">
+      <header className="glass-panel sticky top-0 z-30 shrink-0 flex items-center justify-between border-x-0 border-t-0 border-b border-white/[0.08] px-4 py-3 lg:hidden">
         <div className="flex items-center gap-2.5">
-          <Network className="h-5 w-5 text-sky-400" aria-hidden="true" />
+          <Network className="h-5 w-5 text-accent-soft" aria-hidden="true" />
           <span className="text-sm font-bold tracking-tight">RAIHANEX NetOps</span>
-          <StatusPill
-            label={networkMode}
-            tone={isLiveMode ? 'emerald' : 'amber'}
-            pulse={isLiveMode}
-          />
+          <StatusPill label={networkMode} tone={isLiveMode ? 'emerald' : 'amber'} pulse={isLiveMode} />
         </div>
         <button
           type="button"
           onClick={() => setMobileOpen(true)}
           aria-label={t('nav.openMenu')}
-          className="rounded-lg border border-slate-800 bg-slate-900 p-2 text-slate-200 hover:bg-slate-800"
+          className="rounded-lg border border-white/10 bg-surface-elevated p-2 text-zinc-200 hover:bg-white/10"
         >
           <Menu className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -228,7 +213,7 @@ export function AppShell({ children }: AppShellProps) {
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="w-72 max-w-[85vw] h-full">{sidebarContent}</div>
           <div
-            className="flex-1 bg-slate-950/75 backdrop-blur-xs"
+            className="flex-1 bg-canvas/75 backdrop-blur-xs"
             onClick={() => setMobileOpen(false)}
             aria-hidden="true"
           />

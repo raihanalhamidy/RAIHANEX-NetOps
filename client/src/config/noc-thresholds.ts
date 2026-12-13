@@ -6,7 +6,7 @@ import type {
   TicketPriority,
 } from '@/types/netops';
 
-export type NocTone = 'emerald' | 'amber' | 'rose' | 'sky' | 'violet' | 'slate';
+export type NocTone = 'emerald' | 'amber' | 'rose' | 'sky' | 'violet' | 'slate' | 'crimson';
 
 export const TONE_BADGE_CLASSES: Record<NocTone, string> = {
   emerald: 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400',
@@ -14,7 +14,8 @@ export const TONE_BADGE_CLASSES: Record<NocTone, string> = {
   rose: 'border-rose-500/30 bg-rose-500/15 text-rose-400',
   sky: 'border-sky-500/30 bg-sky-500/15 text-sky-400',
   violet: 'border-violet-500/30 bg-violet-500/15 text-violet-400',
-  slate: 'border-slate-700/80 bg-slate-800/80 text-slate-300',
+  slate: 'border-white/10 bg-white/[0.06] text-zinc-300',
+  crimson: 'border-accent/35 bg-accent/15 text-accent-soft',
 };
 
 export const TONE_DOT_CLASSES: Record<NocTone, string> = {
@@ -23,7 +24,8 @@ export const TONE_DOT_CLASSES: Record<NocTone, string> = {
   rose: 'bg-rose-400',
   sky: 'bg-sky-400',
   violet: 'bg-violet-400',
-  slate: 'bg-slate-400',
+  slate: 'bg-zinc-400',
+  crimson: 'bg-accent-soft',
 };
 
 export const TONE_TEXT_CLASSES: Record<NocTone, string> = {
@@ -32,7 +34,8 @@ export const TONE_TEXT_CLASSES: Record<NocTone, string> = {
   rose: 'text-rose-400',
   sky: 'text-sky-400',
   violet: 'text-violet-400',
-  slate: 'text-slate-400',
+  slate: 'text-zinc-400',
+  crimson: 'text-accent-soft',
 };
 
 export const TONE_BAR_CLASSES: Record<NocTone, string> = {
@@ -41,7 +44,8 @@ export const TONE_BAR_CLASSES: Record<NocTone, string> = {
   rose: 'bg-rose-500',
   sky: 'bg-sky-500',
   violet: 'bg-violet-500',
-  slate: 'bg-slate-500',
+  slate: 'bg-zinc-500',
+  crimson: 'bg-accent',
 };
 
 export const TONE_HEX_COLORS: Record<NocTone, string> = {
@@ -50,7 +54,8 @@ export const TONE_HEX_COLORS: Record<NocTone, string> = {
   rose: '#f43f5e',
   sky: '#0ea5e9',
   violet: '#8b5cf6',
-  slate: '#64748b',
+  slate: '#71717a',
+  crimson: '#c81e2b',
 };
 
 /** Ambang batas daya optik FTTH (dBm) */

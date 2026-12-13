@@ -64,7 +64,7 @@ export function StatusPill({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase whitespace-nowrap',
+        'inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wider uppercase whitespace-nowrap shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]',
         TONE_BADGE_CLASSES[resolvedTone],
         className
       )}
