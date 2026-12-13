@@ -98,7 +98,11 @@ CREATE TABLE IF NOT EXISTS ai_action_requests (
             'reboot_ont',
             'open_isolation',
             'boost_bandwidth',
-            'create_ticket'
+            'create_ticket',
+            'isolate_customer',
+            'extend_due_date',
+            'create_single_invoice',
+            'pay_invoice'
         )
     ),
     reason TEXT NOT NULL,

@@ -12,6 +12,7 @@ import {
   index,
   uniqueIndex,
 } from 'drizzle-orm/pg-core';
+import type { ActionType } from '../types/domain.js';
 
 // 1. Tabel packages
 export const packages = pgTable('packages', {
@@ -109,7 +110,7 @@ export const aiActionRequests = pgTable(
       .notNull()
       .references(() => customers.id, { onDelete: 'cascade' }),
     sessionId: uuid('session_id').references(() => chatSessions.id, { onDelete: 'set null' }),
-    actionType: text('action_type').notNull(),
+    actionType: text('action_type').$type<ActionType>().notNull(),
     reason: text('reason').notNull(),
     payload: jsonb('payload').$type<Record<string, unknown>>().notNull().default({}),
     status: text('status').notNull().default('pending'),

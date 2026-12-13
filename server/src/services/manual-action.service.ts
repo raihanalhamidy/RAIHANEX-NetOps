@@ -2,19 +2,13 @@ import { eq } from 'drizzle-orm';
 import { getNetworkAdapter, type NetworkActionResult } from '../adapters/network.adapter.js';
 import { db } from '../db/index.js';
 import { customers } from '../db/schema.js';
+import { MANUAL_ACTION_TYPES, type ManualActionType } from '../types/domain.js';
 import { AppError } from '../utils/apiResponse.js';
 import { recordAuditLog } from './audit.service.js';
 import { getCustomerDetail } from './customer.service.js';
 import { getNetworkMode } from './network-mode.service.js';
 
-export const MANUAL_ACTION_TYPES = [
-  'kick_pppoe',
-  'reboot_ont',
-  'open_isolation',
-  'boost_bandwidth',
-] as const;
-
-export type ManualActionType = (typeof MANUAL_ACTION_TYPES)[number];
+export { MANUAL_ACTION_TYPES, type ManualActionType };
 
 export interface ExecuteManualActionInput {
   customerId: string;
