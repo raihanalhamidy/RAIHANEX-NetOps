@@ -1,23 +1,13 @@
-import { Check, ShieldAlert, X } from 'lucide-react';
+import { AlertTriangle, Check, Loader2, ShieldAlert, X } from 'lucide-react';
 import { useEffect } from 'react';
 import { StatusPill } from '@/components/noc/StatusPill';
-import { Badge, type BadgeVariant } from '@/components/ui/Badge';
+import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Skeleton } from '@/components/ui/Skeleton';
+import { TONE_DOT_CLASSES } from '@/config/noc-thresholds';
 import { cn } from '@/lib/utils';
-import {
-  ACTION_LABELS,
-  type ActionRequestItem,
-  type ActionType,
-} from '@/types/netops';
-
-const ACTION_BADGE_VARIANT: Record<ActionType, BadgeVariant> = {
-  kick_pppoe: 'sky',
-  reboot_ont: 'amber',
-  open_isolation: 'emerald',
-  boost_bandwidth: 'sky',
-  create_ticket: 'rose',
-};
+import type { ActionRequestItem } from '@/types/netops';
+import { getActionPresentation } from './actionPresentation';
 
 function formatShortDateTime(iso: string): string {
   return new Date(iso).toLocaleString('id-ID', {
@@ -95,13 +85,14 @@ export function CopilotActionDrawer({
           Array.from({ length: 3 }).map((_, idx) => <Skeleton key={idx} className="h-28 w-full" />)
         ) : actions.length === 0 ? (
           <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-slate-800 p-4 text-center text-xs text-slate-400">
-            Belum ada usulan aksi jaringan dari AI Copilot.
+            Belum ada usulan aksi jaringan atau billing dari AI Copilot.
           </div>
         ) : (
           actions.map((action) => {
             const isPending = action.status === 'pending';
             const isFailed = action.status === 'failed';
             const isBusy = busyActionId === action.id;
+            const presentation = getActionPresentation(action.actionType, action.payload);
 
             return (
               <div
@@ -116,22 +107,63 @@ export function CopilotActionDrawer({
                 )}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <Badge variant={ACTION_BADGE_VARIANT[action.actionType]}>
-                    {ACTION_LABELS[action.actionType]}
-                  </Badge>
-                  <StatusPill actionStatus={action.status} />
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={cn(
+                        'h-2 w-2 shrink-0 rounded-full',
+                        TONE_DOT_CLASSES[presentation.variant]
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span className="truncate text-xs font-semibold text-slate-100">
+                      {presentation.label}
+                    </span>
+                  </div>
+                  <StatusPill actionStatus={action.status} pulse={isPending} />
                 </div>
 
                 <div>
                   <div className="text-sm font-semibold text-slate-100">
                     {action.customer.fullName}
                   </div>
-                  <div className="font-mono text-xs text-slate-400">
+                  <div className="font-mono text-xs tabular-nums text-slate-400">
                     {action.customer.pppoeUsername}
                   </div>
                 </div>
 
                 <p className="text-xs leading-relaxed text-slate-300">{action.reason}</p>
+
+                {presentation.fields.length > 0 && (
+                  <div className="space-y-1 rounded-lg border border-slate-800/70 bg-slate-900/60 px-2.5 py-2">
+                    {presentation.fields.map((field) => (
+                      <div
+                        key={`${field.label}-${field.value}`}
+                        className="flex items-baseline justify-between gap-2 text-[11px] min-w-0"
+                      >
+                        <span className="shrink-0 text-slate-400">{field.label}</span>
+                        <span
+                          title={field.value}
+                          className={cn(
+                            'truncate text-right text-slate-200',
+                            field.mono && 'font-mono tabular-nums'
+                          )}
+                        >
+                          {field.value}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {presentation.warning && (
+                  <div className="flex items-start gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1.5 text-[11px] text-amber-300">
+                    <AlertTriangle
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-400"
+                      aria-hidden="true"
+                    />
+                    <span>{presentation.warning}</span>
+                  </div>
+                )}
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
                   <span className="font-mono text-[10px] tabular-nums text-slate-500 whitespace-nowrap">
@@ -142,13 +174,17 @@ export function CopilotActionDrawer({
                     <div className="flex flex-wrap items-center gap-1.5">
                       <Button
                         size="sm"
-                        variant="success"
+                        variant="primary"
                         disabled={isBusy}
                         onClick={() => onApprove(action.id)}
                         className="whitespace-nowrap"
                       >
-                        <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                        Approve & Eksekusi
+                        {isBusy ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        Setujui
                       </Button>
                       <Button
                         size="sm"
@@ -158,7 +194,7 @@ export function CopilotActionDrawer({
                         className="whitespace-nowrap"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
-                        Reject
+                        Tolak
                       </Button>
                     </div>
                   )}

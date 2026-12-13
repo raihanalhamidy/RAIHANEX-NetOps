@@ -1,8 +1,11 @@
 import { Bot, ChevronRight, Loader2, Wrench } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { Badge } from '@/components/ui/Badge';
 import { cn } from '@/lib/utils';
-import type { ToolInvocationItem } from '@/types/netops';
+import type { ActionRequestItem, ToolInvocationItem } from '@/types/netops';
+import { extractProposedActionsFromTools } from './actionPresentation';
+import { InlineActionCard } from './InlineActionCard';
 
 /**
  * Menghapus sisa tag HTML mentah di luar blok kode backtick agar Markdown selalu tampil bersih.
@@ -88,6 +91,7 @@ export function MarkdownMessage({ content }: { content: string }) {
   return (
     <div className="space-y-2.5 text-sm leading-relaxed text-slate-200">
       <ReactMarkdown
+        remarkPlugins={[remarkGfm]}
         components={{
           p: ({ children }) => <p className="leading-relaxed">{children}</p>,
           ul: ({ children }) => <ul className="list-disc pl-5 space-y-1.5">{children}</ul>,
@@ -107,18 +111,24 @@ export function MarkdownMessage({ content }: { content: string }) {
           ),
           hr: () => <hr className="my-3 border-slate-800" />,
           table: ({ children }) => (
-            <div className="overflow-x-auto rounded-lg border border-slate-800">
-              <table className="w-full border-collapse text-left text-xs">{children}</table>
+            <div className="w-full overflow-x-auto rounded-lg border border-slate-800 bg-slate-950/50">
+              <table className="w-full border-collapse text-left text-xs tabular-nums">
+                {children}
+              </table>
             </div>
           ),
           thead: ({ children }) => (
             <thead className="bg-slate-900/90 text-slate-300">{children}</thead>
           ),
           th: ({ children }) => (
-            <th className="border-b border-slate-800 px-3 py-2 font-semibold">{children}</th>
+            <th className="border-b border-slate-800 px-3 py-2 font-semibold whitespace-nowrap">
+              {children}
+            </th>
           ),
           td: ({ children }) => (
-            <td className="border-b border-slate-800/70 px-3 py-2 text-slate-200">{children}</td>
+            <td className="border-b border-slate-800/70 px-3 py-2 text-slate-200 align-top whitespace-nowrap tabular-nums">
+              {children}
+            </td>
           ),
           code: ({ className, children }) => {
             const isBlock = Boolean(className?.includes('language-'));
@@ -130,7 +140,7 @@ export function MarkdownMessage({ content }: { content: string }) {
               );
             }
             return (
-              <code className="rounded bg-slate-800/85 px-1.5 py-0.5 font-mono text-[13px] text-sky-300">
+              <code className="rounded bg-slate-800/85 px-1.5 py-0.5 font-mono text-[13px] text-sky-300 whitespace-nowrap">
                 {children}
               </code>
             );
@@ -162,11 +172,21 @@ export function AssistantChatMessage({
   content,
   toolInvocations = [],
   isStreaming = false,
+  actionsById,
+  busyActionId = null,
+  onApproveAction,
+  onRejectAction,
 }: {
   content: string;
   toolInvocations?: ToolInvocationItem[];
   isStreaming?: boolean;
+  actionsById?: Map<string, ActionRequestItem>;
+  busyActionId?: string | null;
+  onApproveAction?: (actionId: string) => void;
+  onRejectAction?: (actionId: string) => void;
 }) {
+  const proposedActions = extractProposedActionsFromTools(toolInvocations);
+
   return (
     <div className="flex items-start gap-3">
       <div
@@ -179,13 +199,30 @@ export function AssistantChatMessage({
         <Bot className="h-4 w-4" />
       </div>
 
-      <div className="min-w-0 flex-1 pt-0.5">
-        <ToolCallPill invocations={toolInvocations} isStreaming={isStreaming} />
-        {content ? (
-          <MarkdownMessage content={content} />
-        ) : isStreaming ? (
-          <CopilotTypingIndicator />
-        ) : null}
+      <div className="min-w-0 flex-1 space-y-3 pt-0.5">
+        <div>
+          <ToolCallPill invocations={toolInvocations} isStreaming={isStreaming} />
+          {content ? (
+            <MarkdownMessage content={content} />
+          ) : isStreaming ? (
+            <CopilotTypingIndicator />
+          ) : null}
+        </div>
+
+        {proposedActions.length > 0 && onApproveAction && onRejectAction && (
+          <div className="space-y-2.5">
+            {proposedActions.map((proposal) => (
+              <InlineActionCard
+                key={proposal.actionRequestId}
+                proposal={proposal}
+                liveAction={actionsById?.get(proposal.actionRequestId)}
+                busyActionId={busyActionId}
+                onApprove={onApproveAction}
+                onReject={onRejectAction}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

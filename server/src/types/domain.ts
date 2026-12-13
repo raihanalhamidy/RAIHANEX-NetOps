@@ -20,12 +20,21 @@ export const SCENARIO_TAGS = [
 ] as const;
 export type ScenarioTag = (typeof SCENARIO_TAGS)[number];
 
-export const ACTION_TYPES = [
+export const MANUAL_ACTION_TYPES = [
   'kick_pppoe',
   'reboot_ont',
   'open_isolation',
   'boost_bandwidth',
+] as const;
+export type ManualActionType = (typeof MANUAL_ACTION_TYPES)[number];
+
+export const ACTION_TYPES = [
+  ...MANUAL_ACTION_TYPES,
   'create_ticket',
+  'isolate_customer',
+  'extend_due_date',
+  'create_single_invoice',
+  'pay_invoice',
 ] as const;
 export type ActionType = (typeof ACTION_TYPES)[number];
 
