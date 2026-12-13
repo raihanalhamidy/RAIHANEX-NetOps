@@ -36,7 +36,7 @@ function FormField({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-medium text-slate-300">
+      <label htmlFor={id} className="mb-1 block text-xs font-medium text-zinc-300">
         {label} {required && <span className="text-rose-400">*</span>}
       </label>
       {children}
@@ -258,14 +258,14 @@ export function CreateCustomerDialog({
         {submitError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+            className="flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-2 text-xs text-rose-300"
           >
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
             <span>{submitError}</span>
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-4">
+        <div className="flex items-center justify-end gap-2 border-t border-white/[0.08] pt-4">
           <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
             Tutup
           </Button>

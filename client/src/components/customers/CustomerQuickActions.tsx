@@ -58,7 +58,7 @@ export function CustomerQuickActions({
 
   return (
     <section aria-label="Aksi Cepat NOC" className="space-y-2">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
         Aksi Cepat NOC
       </div>
       <div className="grid grid-cols-2 gap-2">
@@ -119,7 +119,7 @@ export function CustomerQuickActions({
           {isRunning('boost_bandwidth') ? (
             <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
           ) : (
-            <Gauge className="h-3.5 w-3.5 text-sky-400" aria-hidden="true" />
+            <Gauge className="h-3.5 w-3.5 text-accent-soft" aria-hidden="true" />
           )}
           {confirmAction === 'boost_bandwidth' ? 'Konfirmasi Boost?' : 'Boost Bandwidth'}
         </Button>

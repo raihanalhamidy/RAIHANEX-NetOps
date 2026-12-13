@@ -66,11 +66,11 @@ export function AuditJsonModal({ log, onClose }: AuditJsonModalProps) {
     >
       {log && parsed && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-400">
             <div className="flex items-center gap-2">
               <StatusPill label={parsed.eventLabel} tone={parsed.eventTone} />
               {parsed.actionName && (
-                <span className="rounded border border-slate-700 bg-slate-950 px-2 py-0.5 font-mono text-xs text-slate-200">
+                <span className="rounded border border-white/10 bg-surface-muted px-2 py-0.5 font-mono text-xs text-zinc-200">
                   {parsed.actionName}
                 </span>
               )}
@@ -80,11 +80,11 @@ export function AuditJsonModal({ log, onClose }: AuditJsonModalProps) {
             </span>
           </div>
 
-          <pre className="max-h-96 overflow-auto rounded-lg border border-slate-800 bg-slate-950 p-3.5 font-mono text-xs text-emerald-300/95">
+          <pre className="max-h-96 overflow-auto rounded-lg border border-white/[0.08] bg-surface-muted p-3.5 font-mono text-xs text-zinc-300">
             {JSON.stringify(log.details, null, 2)}
           </pre>
 
-          <div className="flex items-center justify-between gap-2 border-t border-slate-800 pt-3">
+          <div className="flex items-center justify-between gap-2 border-t border-white/[0.08] pt-3">
             <Button
               variant="outline"
               size="sm"

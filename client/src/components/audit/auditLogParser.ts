@@ -29,7 +29,7 @@ export function parseAuditLogRow(log: AuditLogItem): ParsedAuditRow {
       eventTone = 'rose';
     } else if (toolName === 'propose_action') {
       eventLabel = 'PROPOSED';
-      eventTone = 'sky';
+      eventTone = 'crimson';
     } else {
       eventLabel = 'TOOL CALL';
       eventTone = 'violet';
@@ -41,7 +41,7 @@ export function parseAuditLogRow(log: AuditLogItem): ParsedAuditRow {
   } else if (log.eventType === 'action_approved') {
     actor = 'Admin';
     eventLabel = 'APPROVED';
-    eventTone = 'sky';
+    eventTone = 'crimson';
   } else if (log.eventType === 'action_rejected') {
     actor = 'Admin';
     eventLabel = 'REJECTED';

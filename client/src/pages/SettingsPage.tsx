@@ -46,7 +46,7 @@ export function SettingsPage() {
     { label: 'Latency', value: mikrotik ? `${mikrotik.latencyMs} ms` : '-' },
     { label: 'Versi RouterOS', value: mikrotik?.version ?? '-' },
     { label: 'Uptime Router', value: mikrotik?.uptime ?? '-' },
-    { label: 'PPP Secrets', value: mikrotik?.secretsCount ?? 0, highlight: 'sky' },
+    { label: 'PPP Secrets', value: mikrotik?.secretsCount ?? 0, highlight: 'accent' },
     { label: 'Active Sessions', value: mikrotik?.activeCount ?? 0, highlight: 'emerald' },
   ];
 
@@ -103,7 +103,7 @@ export function SettingsPage() {
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <InfraStatusCard
           title="MikroTik RouterOS v7"
-          icon={<Router className="h-4 w-4 text-sky-400" aria-hidden="true" />}
+          icon={<Router className="h-4 w-4 text-accent-soft" aria-hidden="true" />}
           connected={mikrotik?.connected}
           isLoading={isLoading}
           metrics={mikrotikMetrics}
@@ -123,7 +123,7 @@ export function SettingsPage() {
                 href={genieacsUiUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-900 px-3 text-xs font-medium text-slate-200 transition-colors hover:bg-slate-800 hover:text-slate-100 whitespace-nowrap"
+                className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-white/12 bg-surface-elevated px-3 text-xs font-medium text-zinc-200 transition-colors hover:bg-white/10 hover:text-zinc-100 focus-visible:outline-2 focus-visible:outline-accent-soft whitespace-nowrap"
               >
                 Buka GenieACS UI
                 <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />

@@ -12,7 +12,7 @@ import { SurfaceCard } from '@/components/ui/SurfaceCard';
 import type { AuditLogItem } from '@/types/netops';
 
 const ACTOR_BADGE: Record<AuditActor, { variant: BadgeVariant; icon: typeof Bot }> = {
-  AI: { variant: 'sky', icon: Bot },
+  AI: { variant: 'crimson', icon: Bot },
   Admin: { variant: 'amber', icon: UserCheck },
   System: { variant: 'slate', icon: Cpu },
 };
@@ -49,30 +49,30 @@ export function AuditLogsTable({
         className="overflow-x-auto xl:overflow-x-visible"
       >
         <table className="w-full border-separate border-spacing-0 text-left text-sm">
-          <thead className="bg-slate-900/95 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <thead className="bg-surface-muted/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             <tr>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                 Waktu
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                 Event
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                 Aktor
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                 Aksi
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                 Target
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5 text-right">
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5 text-right">
                 JSON
               </th>
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-white/[0.06]">
             {isLoading ? (
               Array.from({ length: 6 }).map((_, idx) => (
                 <tr key={idx}>
@@ -100,7 +100,7 @@ export function AuditLogsTable({
               <tr>
                 <td colSpan={6} className="p-4">
                   <EmptyState
-                    icon={<FileClock className="h-4 w-4 text-slate-400" aria-hidden="true" />}
+                    icon={<FileClock className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
                     message="Belum ada catatan audit untuk filter yang dipilih"
                   />
                 </td>
@@ -112,10 +112,10 @@ export function AuditLogsTable({
                 const ActorIcon = actorCfg.icon;
 
                 return (
-                  <tr key={log.id} className="transition-colors hover:bg-slate-800/40">
+                  <tr key={log.id} className="transition-colors hover:bg-white/[0.03]">
                     <th
                       scope="row"
-                      className="px-3 py-2.5 font-mono text-xs font-normal tabular-nums text-slate-300 whitespace-nowrap"
+                      className="px-3 py-2.5 font-mono text-xs font-normal tabular-nums text-zinc-300 whitespace-nowrap"
                     >
                       {formatAuditTimestamp(log.createdAt)}
                     </th>
@@ -133,24 +133,24 @@ export function AuditLogsTable({
 
                     <td className="px-3 py-2.5 whitespace-nowrap">
                       {parsed.actionName ? (
-                        <span className="inline-flex rounded border border-slate-700/80 bg-slate-950/80 px-2 py-0.5 font-mono text-xs text-slate-200">
+                        <span className="inline-flex rounded border border-white/10 bg-surface-muted/90 px-2 py-0.5 font-mono text-xs text-zinc-200">
                           {parsed.actionName}
                         </span>
                       ) : (
-                        <span className="font-mono text-xs text-slate-500">-</span>
+                        <span className="font-mono text-xs text-zinc-500">-</span>
                       )}
                     </td>
 
                     <td className="px-3 py-2.5">
                       <div
                         title={parsed.targetPrimary}
-                        className="max-w-[170px] truncate text-sm font-medium text-slate-100"
+                        className="max-w-[170px] truncate text-sm font-medium text-zinc-100"
                       >
                         {parsed.targetPrimary}
                       </div>
                       <div
                         title={parsed.targetSecondary}
-                        className="max-w-[170px] truncate font-mono text-[11px] text-slate-400"
+                        className="max-w-[170px] truncate font-mono text-[11px] text-zinc-400"
                       >
                         {parsed.targetSecondary}
                       </div>

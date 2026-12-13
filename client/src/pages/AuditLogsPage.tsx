@@ -33,7 +33,7 @@ export function AuditLogsPage() {
                 name="event_type"
                 value={eventFilter}
                 onChange={(e) => setEventFilter(e.target.value as AuditEventType | '')}
-                className="h-8 bg-slate-900/70 text-xs"
+                className="h-8 bg-surface-muted/85 text-xs"
               >
                 <option value="">Semua Event</option>
                 <option value="tool_call">Tool Call / Proposed</option>
@@ -49,7 +49,7 @@ export function AuditLogsPage() {
               tooltipAlign="right"
               icon={
                 <RefreshCw
-                  className={cn('h-4 w-4', isFetching && 'animate-spin text-sky-400')}
+                  className={cn('h-4 w-4', isFetching && 'animate-spin text-accent-soft')}
                   aria-hidden="true"
                 />
               }
@@ -64,7 +64,7 @@ export function AuditLogsPage() {
       {isError && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
+          className="flex items-center justify-between gap-3 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3.5 py-2.5 text-xs text-rose-300"
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />

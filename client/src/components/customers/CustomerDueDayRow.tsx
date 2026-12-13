@@ -48,7 +48,7 @@ export function CustomerDueDayRow({
 
   return (
     <div className="flex items-center justify-between gap-2">
-      <span className="text-xs text-slate-400">{t('billing.drawer.dueDayLabel')}</span>
+      <span className="text-xs text-zinc-400">{t('billing.drawer.dueDayLabel')}</span>
 
       {editingDue ? (
         <div className="flex items-center gap-1.5">
@@ -93,7 +93,7 @@ export function CustomerDueDayRow({
         </div>
       ) : (
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs font-semibold tabular-nums text-slate-100">
+          <span className="font-mono text-xs font-semibold tabular-nums text-zinc-100">
             {t('billing.drawer.dueDayValue', { day: currentDueDay })}
           </span>
           <IconActionButton

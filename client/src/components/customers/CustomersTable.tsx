@@ -7,7 +7,12 @@ import { IconActionButton } from '@/components/ui/IconActionButton';
 import { Select } from '@/components/ui/Select';
 import { Skeleton } from '@/components/ui/Skeleton';
 import { SurfaceCard } from '@/components/ui/SurfaceCard';
-import { formatUptimeCompact } from '@/config/noc-thresholds';
+import {
+  TONE_DOT_CLASSES,
+  TONE_TEXT_CLASSES,
+  formatUptimeCompact,
+} from '@/config/noc-thresholds';
+import { cn } from '@/lib/utils';
 import {
   SCENARIO_OPTIONS,
   type CustomerItem,
@@ -56,26 +61,26 @@ export function CustomersTable({
         className="overflow-x-auto xl:overflow-x-visible"
       >
         <table className="w-full border-separate border-spacing-0 text-left text-sm">
-          <thead className="bg-slate-900/95 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <thead className="bg-surface-muted/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             <tr>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                 Pelanggan
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                 PPPoE & ONT
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                 Billing
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                 Optik
               </th>
-              <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+              <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                 RAM & Trafik
               </th>
               <th
                 scope="col"
-                className={`border-b border-slate-800/80 px-3 py-2.5 ${
+                className={`border-b border-white/[0.08] px-3 py-2.5 ${
                   isLiveMode ? 'text-right' : ''
                 }`}
               >
@@ -84,7 +89,7 @@ export function CustomersTable({
             </tr>
           </thead>
 
-          <tbody className="divide-y divide-slate-800/60">
+          <tbody className="divide-y divide-white/[0.06]">
             {isLoading ? (
               Array.from({ length: 6 }).map((_, idx) => (
                 <tr key={idx}>
@@ -112,7 +117,7 @@ export function CustomersTable({
               <tr>
                 <td colSpan={6} className="p-4">
                   <EmptyState
-                    icon={<Users className="h-4 w-4 text-slate-400" aria-hidden="true" />}
+                    icon={<Users className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
                     message="Tidak ada data pelanggan yang sesuai filter"
                   />
                 </td>
@@ -128,8 +133,8 @@ export function CustomersTable({
                   <tr
                     key={customer.id}
                     onClick={() => onSelectCustomer(customer)}
-                    className={`cursor-pointer transition-colors hover:bg-slate-800/40 ${
-                      selectedCustomerId === customer.id ? 'bg-sky-500/10' : ''
+                    className={`cursor-pointer transition-colors hover:bg-white/[0.03] ${
+                      selectedCustomerId === customer.id ? 'bg-accent/10' : ''
                     }`}
                   >
                     <th scope="row" className="px-3 py-2.5 font-normal">
@@ -140,13 +145,13 @@ export function CustomersTable({
                           e.stopPropagation();
                           onSelectCustomer(customer);
                         }}
-                        className="block max-w-[148px] 2xl:max-w-[180px] truncate text-left text-sm font-semibold text-slate-100 hover:text-sky-400 focus-visible:outline-2 focus-visible:outline-sky-500 cursor-pointer"
+                        className="block max-w-[148px] 2xl:max-w-[180px] truncate text-left text-sm font-semibold text-zinc-100 hover:text-accent-soft focus-visible:outline-2 focus-visible:outline-accent-soft cursor-pointer"
                       >
                         {customer.fullName}
                       </button>
                       <div
                         title={customer.package.name}
-                        className="mt-0.5 max-w-[148px] 2xl:max-w-[180px] truncate text-xs text-slate-400"
+                        className="mt-0.5 max-w-[148px] 2xl:max-w-[180px] truncate text-xs text-zinc-400"
                       >
                         {customer.package.name}
                       </div>
@@ -156,13 +161,24 @@ export function CustomersTable({
                       <div className="flex items-center gap-1.5">
                         <span
                           title={customer.pppoeUsername}
-                          className="max-w-[230px] xl:max-w-[260px] 2xl:max-w-none truncate font-mono text-xs text-slate-200"
+                          className="max-w-[230px] xl:max-w-[260px] 2xl:max-w-none truncate font-mono text-xs text-zinc-200"
                         >
                           {customer.pppoeUsername}
                         </span>
-                        <StatusPill label={pppoeMeta.label} tone={pppoeMeta.tone} />
+                        <span
+                          className={cn(
+                            'inline-flex shrink-0 items-center gap-1 font-mono text-[10px] font-semibold tracking-wider uppercase',
+                            TONE_TEXT_CLASSES[pppoeMeta.tone]
+                          )}
+                        >
+                          <span
+                            className={cn('h-1.5 w-1.5 rounded-full', TONE_DOT_CLASSES[pppoeMeta.tone])}
+                            aria-hidden="true"
+                          />
+                          {pppoeMeta.label}
+                        </span>
                       </div>
-                      <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-slate-400 whitespace-nowrap">
+                      <div className="mt-1 flex items-center gap-1.5 font-mono text-[11px] tabular-nums text-zinc-400 whitespace-nowrap">
                         <span>{customer.ontSn}</span>
                         <span aria-hidden="true">·</span>
                         <span>{formatUptimeCompact(ns.uptimeSeconds)}</span>
@@ -182,7 +198,7 @@ export function CustomersTable({
 
                     <td className="px-3 py-2.5">
                       <RamUsageBar usagePct={ns.ontRamUsagePct} />
-                      <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400 whitespace-nowrap">
+                      <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400 whitespace-nowrap">
                         {traffic.toFixed(1)}/{customer.package.speedMbps} Mbps
                       </div>
                     </td>
@@ -213,7 +229,7 @@ export function CustomersTable({
                           onChange={(e) =>
                             onScenarioChange(customer.id, e.target.value as ScenarioTag)
                           }
-                          className="h-8 w-[132px] bg-slate-950/70 text-xs"
+                          className="h-8 w-[132px] bg-surface-muted/90 text-xs"
                         >
                           {SCENARIO_OPTIONS.map((opt) => (
                             <option key={opt.value} value={opt.value}>

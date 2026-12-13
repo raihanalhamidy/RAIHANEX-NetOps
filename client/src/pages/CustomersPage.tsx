@@ -85,7 +85,7 @@ export function CustomersPage() {
             Cari pelanggan
           </label>
           <Search
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-400"
             aria-hidden="true"
           />
           <Input
@@ -98,12 +98,12 @@ export function CustomersPage() {
             autoCorrect="off"
             autoCapitalize="none"
             spellCheck={false}
-            className="h-9 bg-slate-900/70 pl-9 text-sm"
+            className="h-9 bg-surface-muted/85 pl-9 text-sm"
           />
         </div>
 
         <div className="flex w-full items-center gap-2 sm:w-56">
-          <SlidersHorizontal className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+          <SlidersHorizontal className="h-4 w-4 shrink-0 text-zinc-400" aria-hidden="true" />
           <label htmlFor="scenario-filter" className="sr-only">
             Filter status jaringan
           </label>
@@ -112,7 +112,7 @@ export function CustomersPage() {
             name="scenario"
             value={scenarioFilter}
             onChange={(e) => setScenarioFilter(e.target.value as ScenarioTag | '')}
-            className="h-9 bg-slate-900/70 text-sm"
+            className="h-9 bg-surface-muted/85 text-sm"
           >
             <option value="">{isLiveMode ? 'Semua Status' : 'Semua Skenario'}</option>
             {SCENARIO_OPTIONS.map((opt) => (
@@ -127,7 +127,7 @@ export function CustomersPage() {
       {isError && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
+          className="flex items-center justify-between gap-3 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3.5 py-2.5 text-xs text-rose-300"
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />

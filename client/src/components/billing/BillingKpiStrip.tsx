@@ -16,10 +16,7 @@ export function BillingKpiStrip({ summary, isLoading }: BillingKpiStripProps) {
     return (
       <section aria-label={t('billing.title')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
-          <div
-            key={i}
-            className="space-y-2 rounded-xl border border-slate-800/80 bg-slate-900/70 p-4"
-          >
+          <div key={i} className="glass-panel space-y-2 rounded-xl p-4">
             <Skeleton className="h-3 w-20" />
             <Skeleton className="h-6 w-28" />
             <Skeleton className="h-3 w-16" />
@@ -39,27 +36,27 @@ export function BillingKpiStrip({ summary, isLoading }: BillingKpiStripProps) {
 
   return (
     <section aria-label={t('billing.title')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-      <div className="min-w-0 rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="glass-panel min-w-0 rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             {t('billing.kpi.totalBilled')}
           </span>
-          <Wallet className="h-3.5 w-3.5 shrink-0 text-sky-400" aria-hidden="true" />
+          <Wallet className="h-3.5 w-3.5 shrink-0 text-accent-soft" aria-hidden="true" />
         </div>
         <div
           title={totalBilledFormatted}
-          className="mt-1.5 truncate font-mono text-lg xl:text-xl font-bold tabular-nums text-slate-100"
+          className="mt-1.5 truncate font-mono text-lg xl:text-xl font-bold tabular-nums text-zinc-100"
         >
           {totalBilledFormatted}
         </div>
-        <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
+        <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
           {t('billing.kpi.invoiceCount', { count: summary?.totalInvoices ?? 0 })}
         </div>
       </div>
 
-      <div className="min-w-0 rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="glass-panel min-w-0 rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             {t('billing.kpi.paid')}
           </span>
           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
@@ -70,14 +67,14 @@ export function BillingKpiStrip({ summary, isLoading }: BillingKpiStripProps) {
         >
           {totalPaidFormatted}
         </div>
-        <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
+        <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
           {t('billing.kpi.invoiceCount', { count: summary?.paidCount ?? 0 })}
         </div>
       </div>
 
-      <div className="min-w-0 rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="glass-panel min-w-0 rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             {t('billing.kpi.unpaid')}
           </span>
           <Clock className="h-3.5 w-3.5 shrink-0 text-amber-400" aria-hidden="true" />
@@ -88,16 +85,16 @@ export function BillingKpiStrip({ summary, isLoading }: BillingKpiStripProps) {
         >
           {totalUnpaidFormatted}
         </div>
-        <div className="mt-1 font-mono text-[11px] tabular-nums text-slate-400">
+        <div className="mt-1 font-mono text-[11px] tabular-nums text-zinc-400">
           {t('billing.kpi.invoiceCount', {
             count: (summary?.unpaidCount ?? 0) + overdueCount,
           })}
         </div>
       </div>
 
-      <div className="min-w-0 rounded-xl border border-slate-800/80 bg-slate-900/70 p-4">
+      <div className="glass-panel min-w-0 rounded-xl p-4 transition-colors hover:border-white/15">
         <div className="flex items-center justify-between gap-2">
-          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          <span className="truncate text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
             {t('billing.kpi.overdueIsolated')}
           </span>
           <AlertTriangle
@@ -124,7 +121,7 @@ export function BillingKpiStrip({ summary, isLoading }: BillingKpiStripProps) {
         >
           {overdueAndIsolated}
         </div>
-        <div className="mt-1 truncate font-mono text-[11px] tabular-nums text-slate-400">
+        <div className="mt-1 truncate font-mono text-[11px] tabular-nums text-zinc-400">
           <span className={overdueCount > 0 ? 'text-rose-400' : undefined}>
             {overdueCount} {t('billing.filter.overdue').toLowerCase()}
           </span>

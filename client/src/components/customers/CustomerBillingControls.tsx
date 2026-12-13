@@ -62,18 +62,18 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
 
   return (
     <section aria-label={t('billing.drawer.title')} className="space-y-2">
-      <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+      <div className="text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
         {t('billing.drawer.title')}
       </div>
 
-      <div className="rounded-lg border border-slate-800/80 bg-slate-900/70 p-3 space-y-2.5">
+      <div className="rounded-lg border border-white/[0.07] bg-surface-muted/80 p-3 space-y-2.5">
         <CustomerDueDayRow
           customerId={customer.id}
           currentDueDay={currentDueDay}
           onError={setErrorMessage}
         />
 
-        <div className="border-t border-slate-800/60 pt-2.5">
+        <div className="border-t border-white/[0.07] pt-2.5">
           {confirmMode ? (
             <div className="space-y-2">
               <Input
@@ -155,7 +155,7 @@ export function CustomerBillingControls({ customer }: CustomerBillingControlsPro
         {errorMessage && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-md border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] text-rose-300"
+            className="flex items-start gap-2 rounded-md border border-rose-500/35 bg-rose-500/12 px-2.5 py-1.5 text-[11px] text-rose-300"
           >
             <AlertCircle className="mt-0.5 h-3 w-3 shrink-0 text-rose-400" aria-hidden="true" />
             <span>{errorMessage}</span>

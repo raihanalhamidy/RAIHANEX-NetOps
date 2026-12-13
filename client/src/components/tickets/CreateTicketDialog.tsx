@@ -99,7 +99,7 @@ export function CreateTicketDialog({
         <div>
           <label
             htmlFor="ticket-customerId"
-            className="mb-1 block text-xs font-medium text-slate-300"
+            className="mb-1 block text-xs font-medium text-zinc-300"
           >
             Pelanggan <span className="text-rose-400">*</span>
           </label>
@@ -131,7 +131,7 @@ export function CreateTicketDialog({
         </div>
 
         <div>
-          <label htmlFor="ticket-title" className="mb-1 block text-xs font-medium text-slate-300">
+          <label htmlFor="ticket-title" className="mb-1 block text-xs font-medium text-zinc-300">
             Judul Tiket <span className="text-rose-400">*</span>
           </label>
           <Input
@@ -163,7 +163,7 @@ export function CreateTicketDialog({
         <div>
           <label
             htmlFor="ticket-priority"
-            className="mb-1 block text-xs font-medium text-slate-300"
+            className="mb-1 block text-xs font-medium text-zinc-300"
           >
             Prioritas
           </label>
@@ -185,7 +185,7 @@ export function CreateTicketDialog({
         <div>
           <label
             htmlFor="ticket-description"
-            className="mb-1 block text-xs font-medium text-slate-300"
+            className="mb-1 block text-xs font-medium text-zinc-300"
           >
             Deskripsi Masalah <span className="text-rose-400">*</span>
           </label>
@@ -218,14 +218,14 @@ export function CreateTicketDialog({
         {submitError && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+            className="flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-2 text-xs text-rose-300"
           >
             <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
             <span>{submitError}</span>
           </div>
         )}
 
-        <div className="flex items-center justify-end gap-2 border-t border-slate-800 pt-4">
+        <div className="flex items-center justify-end gap-2 border-t border-white/[0.08] pt-4">
           <Button type="button" variant="ghost" onClick={onClose} disabled={isSubmitting}>
             Tutup
           </Button>

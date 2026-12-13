@@ -14,10 +14,10 @@ import type {
 
 const TICKET_STATUS_META: Record<
   TicketStatus,
-  { label: string; tone: 'amber' | 'sky' | 'emerald' }
+  { label: string; tone: 'amber' | 'crimson' | 'emerald' }
 > = {
   open: { label: 'OPEN', tone: 'amber' },
-  in_progress: { label: 'PROSES', tone: 'sky' },
+  in_progress: { label: 'PROSES', tone: 'crimson' },
   resolved: { label: 'SELESAI', tone: 'emerald' },
 };
 
@@ -42,7 +42,7 @@ export function CustomerHistoryTabs({
       <div
         role="tablist"
         aria-label="Riwayat tiket dan audit log"
-        className="grid grid-cols-2 rounded-lg border border-slate-800 bg-slate-900/70 p-0.5"
+        className="grid grid-cols-2 rounded-lg border border-white/[0.08] bg-surface-muted/80 p-0.5"
       >
         <button
           type="button"
@@ -50,15 +50,15 @@ export function CustomerHistoryTabs({
           aria-selected={activeTab === 'tickets'}
           onClick={() => setActiveTab('tickets')}
           className={cn(
-            'inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors cursor-pointer',
+            'inline-flex h-7 items-center justify-center gap-1.5 rounded-md border px-2 text-xs font-medium transition-colors cursor-pointer',
             activeTab === 'tickets'
-              ? 'bg-slate-800 text-slate-100'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'border-accent/35 bg-accent/15 text-zinc-100'
+              : 'border-transparent text-zinc-400 hover:text-zinc-200'
           )}
         >
           <Ticket className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Tiket</span>
-          <span className="font-mono text-[10px] tabular-nums text-slate-400">
+          <span className="font-mono text-[10px] tabular-nums text-zinc-400">
             {recentTickets.length}
           </span>
         </button>
@@ -69,15 +69,15 @@ export function CustomerHistoryTabs({
           aria-selected={activeTab === 'audit'}
           onClick={() => setActiveTab('audit')}
           className={cn(
-            'inline-flex h-7 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-colors cursor-pointer',
+            'inline-flex h-7 items-center justify-center gap-1.5 rounded-md border px-2 text-xs font-medium transition-colors cursor-pointer',
             activeTab === 'audit'
-              ? 'bg-slate-800 text-slate-100'
-              : 'text-slate-400 hover:text-slate-200'
+              ? 'border-accent/35 bg-accent/15 text-zinc-100'
+              : 'border-transparent text-zinc-400 hover:text-zinc-200'
           )}
         >
           <FileClock className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Audit Log</span>
-          <span className="font-mono text-[10px] tabular-nums text-slate-400">
+          <span className="font-mono text-[10px] tabular-nums text-zinc-400">
             {recentLogs.length}
           </span>
         </button>
@@ -92,7 +92,7 @@ export function CustomerHistoryTabs({
       ) : activeTab === 'tickets' ? (
         recentTickets.length === 0 ? (
           <EmptyState
-            icon={<Ticket className="h-4 w-4 text-slate-400" aria-hidden="true" />}
+            icon={<Ticket className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
             message="Belum ada tiket gangguan"
           />
         ) : (
@@ -102,13 +102,13 @@ export function CustomerHistoryTabs({
               return (
                 <li
                   key={ticket.id}
-                  className="rounded-lg border border-slate-800/80 bg-slate-900/60 px-3 py-2"
+                  className="rounded-lg border border-white/[0.07] bg-surface-muted/80 px-3 py-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="truncate text-xs font-medium text-slate-100">
+                    <span className="truncate text-xs font-medium text-zinc-100">
                       {ticket.title}
                     </span>
-                    <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-400">
+                    <span className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-400">
                       {formatRelativeSeconds(ticket.createdAt)}
                     </span>
                   </div>
@@ -123,7 +123,7 @@ export function CustomerHistoryTabs({
         )
       ) : recentLogs.length === 0 ? (
         <EmptyState
-          icon={<FileClock className="h-4 w-4 text-slate-400" aria-hidden="true" />}
+          icon={<FileClock className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
           message="Belum ada catatan audit log"
         />
       ) : (
@@ -133,21 +133,21 @@ export function CustomerHistoryTabs({
             return (
               <li
                 key={log.id}
-                className="rounded-lg border border-slate-800/80 bg-slate-900/60 px-3 py-2"
+                className="rounded-lg border border-white/[0.07] bg-surface-muted/80 px-3 py-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <StatusPill label={parsed.eventLabel} tone={parsed.eventTone} />
-                    <span className="rounded border border-slate-700/80 bg-slate-950/80 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">
+                    <span className="rounded border border-white/10 bg-surface-elevated px-1.5 py-0.5 font-mono text-[10px] text-zinc-300">
                       {parsed.actor}
                     </span>
                     {parsed.actionName && (
-                      <span className="truncate font-mono text-[11px] text-sky-300">
+                      <span className="truncate font-mono text-[11px] text-accent-soft">
                         {parsed.actionName}
                       </span>
                     )}
                   </div>
-                  <span className="shrink-0 font-mono text-[10px] tabular-nums text-slate-400">
+                  <span className="shrink-0 font-mono text-[10px] tabular-nums text-zinc-400">
                     {formatRelativeSeconds(log.createdAt)}
                   </span>
                 </div>

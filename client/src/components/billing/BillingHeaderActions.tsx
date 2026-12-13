@@ -41,7 +41,7 @@ export function BillingHeaderActions({
           id="billing-period"
           value={period}
           onChange={(e) => onPeriodChange(e.target.value)}
-          className="h-8 bg-slate-900/70 font-mono text-xs tabular-nums"
+          className="h-8 bg-surface-muted/85 font-mono text-xs tabular-nums"
         >
           <option value="">{t('billing.allPeriods')}</option>
           {periodOptions.map((opt) => (

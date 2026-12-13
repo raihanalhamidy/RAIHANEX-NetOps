@@ -85,28 +85,28 @@ export function PackagesPanel({
       <SurfaceCard noPadding className="overflow-hidden">
         <div className="overflow-x-auto xl:overflow-x-visible">
           <table className="w-full border-separate border-spacing-0 text-left text-sm">
-            <thead className="bg-slate-900/95 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+            <thead className="bg-surface-muted/80 text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
               <tr>
-                <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                   {t('billing.col.name')}
                 </th>
-                <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                   {t('billing.col.mikrotikProfile')}
                 </th>
-                <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                   {t('billing.col.speed')}
                 </th>
-                <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5">
+                <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5">
                   {t('billing.col.price')}
                 </th>
                 {isAdmin && (
-                  <th scope="col" className="border-b border-slate-800/80 px-3 py-2.5 text-right">
+                  <th scope="col" className="border-b border-white/[0.08] px-3 py-2.5 text-right">
                     {t('billing.col.actions')}
                   </th>
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-white/[0.06]">
               {isLoading ? (
                 Array.from({ length: 4 }).map((_, idx) => (
                   <tr key={idx}>
@@ -149,7 +149,7 @@ export function PackagesPanel({
                 <tr>
                   <td colSpan={colSpan} className="p-4">
                     <EmptyState
-                      icon={<Package className="h-4 w-4 text-slate-400" aria-hidden="true" />}
+                      icon={<Package className="h-4 w-4 text-zinc-400" aria-hidden="true" />}
                       message={t('billing.emptyPackages')}
                     />
                   </td>
@@ -159,22 +159,22 @@ export function PackagesPanel({
                   const isDeleting = deletingId === pkg.id;
                   const tooltipSide = idx === 0 ? 'bottom' : 'top';
                   return (
-                    <tr key={pkg.id} className="transition-colors hover:bg-slate-800/40">
-                      <th scope="row" className="px-3 py-2.5 font-semibold text-slate-100">
+                    <tr key={pkg.id} className="transition-colors hover:bg-white/[0.03]">
+                      <th scope="row" className="px-3 py-2.5 font-semibold text-zinc-100">
                         <span
                           title={!pkg.isActive ? t('billing.package.inactiveTooltip') : undefined}
-                          className={pkg.isActive ? '' : 'text-slate-500 line-through'}
+                          className={pkg.isActive ? '' : 'text-zinc-500 line-through'}
                         >
                           {pkg.name}
                         </span>
                       </th>
-                      <td className="px-3 py-2.5 font-mono text-xs text-slate-300">
+                      <td className="px-3 py-2.5 font-mono text-xs text-zinc-300">
                         {pkg.mikrotikProfile}
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-xs tabular-nums text-slate-200 whitespace-nowrap">
+                      <td className="px-3 py-2.5 font-mono text-xs tabular-nums text-zinc-200 whitespace-nowrap">
                         {pkg.speedMbps} Mbps
                       </td>
-                      <td className="px-3 py-2.5 font-mono text-xs font-semibold tabular-nums text-slate-100 whitespace-nowrap">
+                      <td className="px-3 py-2.5 font-mono text-xs font-semibold tabular-nums text-zinc-100 whitespace-nowrap">
                         {formatCurrency(pkg.monthlyPrice)}
                       </td>
                       {isAdmin && (

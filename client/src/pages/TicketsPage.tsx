@@ -58,7 +58,7 @@ export function TicketsPage() {
             name="status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as TicketStatus | '')}
-            className="h-9 bg-slate-900/70 text-sm"
+            className="h-9 bg-surface-muted/85 text-sm"
           >
             <option value="">Semua Status</option>
             <option value="open">Open</option>
@@ -76,7 +76,7 @@ export function TicketsPage() {
             name="priority"
             value={priorityFilter}
             onChange={(e) => setPriorityFilter(e.target.value as TicketPriority | '')}
-            className="h-9 bg-slate-900/70 text-sm"
+            className="h-9 bg-surface-muted/85 text-sm"
           >
             <option value="">Semua Prioritas</option>
             <option value="low">Low</option>
@@ -90,7 +90,7 @@ export function TicketsPage() {
       {isError && (
         <div
           role="alert"
-          className="flex items-center justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3.5 py-2.5 text-xs text-rose-300"
+          className="flex items-center justify-between gap-3 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3.5 py-2.5 text-xs text-rose-300"
         >
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />

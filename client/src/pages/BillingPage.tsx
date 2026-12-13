@@ -113,7 +113,7 @@ export function BillingPage() {
       <div
         role="tablist"
         aria-label={t('billing.title')}
-        className="inline-flex rounded-lg border border-slate-800 bg-slate-900/70 p-1"
+        className="inline-flex rounded-lg border border-white/[0.08] bg-surface-muted/80 p-1"
       >
         {(['invoices', 'packages'] as const).map((key) => {
           const active = tab === key;
@@ -125,10 +125,10 @@ export function BillingPage() {
               aria-selected={active}
               onClick={() => setTab(key)}
               className={cn(
-                'rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
+                'rounded-md border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer',
                 active
-                  ? 'bg-sky-500/20 text-sky-300'
-                  : 'text-slate-400 hover:text-slate-200'
+                  ? 'border-accent/35 bg-accent/15 text-zinc-100'
+                  : 'border-transparent text-zinc-400 hover:text-zinc-200'
               )}
             >
               {t(key === 'invoices' ? 'billing.tab.invoices' : 'billing.tab.packages')}

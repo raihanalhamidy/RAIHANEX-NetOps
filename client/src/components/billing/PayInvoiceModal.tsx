@@ -62,12 +62,12 @@ export function PayInvoiceModal({
     >
       {invoice && (
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-          <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-800 bg-slate-950/70 px-3.5 py-2.5">
+          <div className="flex items-center justify-between gap-3 rounded-lg border border-white/[0.07] bg-surface-muted/80 px-3.5 py-2.5">
             <div className="min-w-0">
-              <div className="truncate text-sm font-semibold text-slate-100">
+              <div className="truncate text-sm font-semibold text-zinc-100">
                 {invoice.customer.fullName}
               </div>
-              <div className="mt-0.5 truncate font-mono text-[11px] text-slate-400">
+              <div className="mt-0.5 truncate font-mono text-[11px] text-zinc-400">
                 {invoice.invoiceNumber} · {invoice.packageName}
               </div>
             </div>
@@ -77,7 +77,7 @@ export function PayInvoiceModal({
           </div>
 
           <div className="space-y-1.5">
-            <span className="block text-xs font-medium text-slate-300">
+            <span className="block text-xs font-medium text-zinc-300">
               {t('billing.pay.method')}
             </span>
             <div className="grid grid-cols-4 gap-2">
@@ -91,8 +91,8 @@ export function PayInvoiceModal({
                     className={cn(
                       'h-9 rounded-lg border text-xs font-medium transition-colors cursor-pointer',
                       selected
-                        ? 'border-sky-500/60 bg-sky-500/15 text-sky-300'
-                        : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+                        ? 'border-accent/50 bg-accent/15 text-zinc-100'
+                        : 'border-white/[0.08] bg-surface-muted/80 text-zinc-400 hover:border-white/15 hover:text-zinc-200'
                     )}
                   >
                     {t(opt.labelKey)}
@@ -103,7 +103,7 @@ export function PayInvoiceModal({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="pay-reference" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="pay-reference" className="block text-xs font-medium text-zinc-300">
               {t('billing.pay.reference')}
             </label>
             <Input
@@ -117,7 +117,7 @@ export function PayInvoiceModal({
           </div>
 
           <div className="space-y-1.5">
-            <label htmlFor="pay-note" className="block text-xs font-medium text-slate-300">
+            <label htmlFor="pay-note" className="block text-xs font-medium text-zinc-300">
               {t('billing.pay.note')}
             </label>
             <Textarea
@@ -133,7 +133,7 @@ export function PayInvoiceModal({
           {submitError && (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300"
+              className="flex items-start gap-2 rounded-lg border border-rose-500/35 bg-rose-500/12 px-3 py-2 text-xs text-rose-300"
             >
               <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-rose-400" aria-hidden="true" />
               <span>{submitError}</span>
